@@ -7,6 +7,7 @@ import { boxesToCuboids, doorBox, type Cuboid } from '../game/logic/meadowCollid
 import { MEADOW_REACH, type MeadowSpot } from '../game/logic/meadowInteract'
 import { SHADOW_HALF } from '../game/logic/shadowFocus'
 import { insideRoom, sealedRooms } from '../game/logic/indoorShadow'
+import { batchStatic } from './staticBatch'
 import type { EunjiRange } from './vendor/range.js'
 import { ROOMS, WALL_H, createWorld, type EunjiPickup, type EunjiWorld } from './vendor/world.js'
 
@@ -74,7 +75,11 @@ export function meadowDayNight(): DayNight {
  */
 export function meadowReady(): Promise<void> {
   const w = meadowWorld()
-  ready ??= Promise.allSettled([w.furnitureReady, w.outdoor.ready, w.town.ready]).then(() => dropIndoorShadows(w))
+  ready ??= Promise.allSettled([w.furnitureReady, w.outdoor.ready, w.town.ready]).then(() => {
+    dropIndoorShadows(w)
+    // 그림자 설정이 정해진 뒤 안 움직이는 물체를 합친다. 문·따는 버섯·호박·사격장 표적은 움직이거나 숨으니 뺀다
+    batchStatic(w.group, [...w.doors.map((d) => d.group), ...w.outdoor.pickups.map((p) => p.obj), ...w.range.targets.map((t) => t.pivot)])
+  })
   return ready
 }
 let ready: Promise<void> | null = null
