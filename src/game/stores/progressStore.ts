@@ -9,7 +9,7 @@ import { GEAR } from '../data/gear'
 import { GUNS, MAX_RESERVE, type GunId } from '../data/guns'
 import { findSpecies } from '../data/fish'
 import { MEADOW_DOORS } from '../data/meadow'
-import { MINE_WALLS } from '../data/mine'
+import { MINE_SCONCES, MINE_WALLS, SCONCE_COST } from '../data/mine'
 import { MAX_PICK_TIER } from '../data/pickaxe'
 import { upgradePick, type UpgradeBlock } from '../logic/smith'
 import { ITEM_IDS, getRecipe, type ItemId, type MeadowDishId } from '../data/meadowItems'
@@ -93,6 +93,8 @@ type ProgressData = {
   mineWalls: boolean[]
   /** 곡괭이 등급 (data/pickaxe PICKAXES 순서: 0 돌 · 1 구리 · 2 철). 마을 대장간에서 올린다 */
   pickTier: number
+  /** 아래층에서 불을 켠 횃불 받침 (MINE_SCONCES 순서). 켠 불은 다음에 와도 켜져 있다 */
+  mineTorches: boolean[]
 }
 
 
@@ -168,6 +170,8 @@ type ProgressActions = {
   countOreMined: () => number
   /** 금 간 벽을 무너뜨렸다 (index: MINE_WALLS 순서) */
   openMineWall: (index: number) => void
+  /** 아래층 횃불 받침에 불을 켠다: 돌 SCONCE_COST 개를 낸다. 이미 켰거나 돌이 모자라면 false */
+  lightMineTorch: (index: number) => boolean
   /** 대장간: 곡괭이를 한 등급 올린다 (코인과 광석을 낸다). 올렸으면 null, 못 올리면 이유 */
   upgradePickaxe: () => UpgradeBlock | null
 }
@@ -196,6 +200,7 @@ export const INITIAL_PROGRESS: ProgressData = {
   oreMined: 0,
   mineWalls: MINE_WALLS.map(() => false),
   pickTier: 0,
+  mineTorches: MINE_SCONCES.map(() => false),
 }
 
 // --- 저장본 검증: 타입이 틀린 값은 버리고 초기값을 쓴다 ---
@@ -629,6 +634,13 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
 
       openMineWall: (index) => set((s) => (index >= 0 && index < s.mineWalls.length ? { mineWalls: s.mineWalls.map((o, i) => (i === index ? true : o)) } : {})),
 
+      lightMineTorch: (index) => {
+        const s = get()
+        if (s.mineTorches[index] !== false || s.items.stone < SCONCE_COST) return false
+        set({ items: { ...s.items, stone: s.items.stone - SCONCE_COST }, mineTorches: s.mineTorches.map((on, i) => (i === index ? true : on)) })
+        return true
+      },
+
       upgradePickaxe: () => {
         const s = get()
         const r = upgradePick(s.coins, s.items, s.pickTier)
@@ -685,6 +697,7 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
           rangeBest: readCount(saved.rangeBest, current.rangeBest),
           oreMined: readCount(saved.oreMined, current.oreMined),
           mineWalls: readFlags(saved.mineWalls, current.mineWalls),
+          mineTorches: readFlags(saved.mineTorches, current.mineTorches),
           pickTier: Math.min(MAX_PICK_TIER, readCount(saved.pickTier, current.pickTier)),
         }
       },

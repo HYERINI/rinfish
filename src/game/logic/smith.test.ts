@@ -28,7 +28,7 @@ describe('곡괭이 등급 (data/pickaxe)', () => {
     for (const w of MINE_WALLS) expect(w.tier).toBeLessThanOrEqual(MAX_PICK_TIER)
   })
   it('금 간 벽을 부술 곡괭이(구리)는 첫 방에서 나오는 광석만으로 만든다', () => {
-    const firstRoom = new Set(ORE_NODES.filter((n) => !n.deep).map((n) => n.ore))
+    const firstRoom = new Set(ORE_NODES.filter((n) => !n.deep && !n.lower).map((n) => n.ore))
     for (const w of MINE_WALLS) {
       for (let i = 1; i <= w.tier; i++) for (const ore of Object.keys(PICKAXES[i].cost!.ores)) expect(firstRoom.has(ore as keyof typeof ORES)).toBe(true)
     }

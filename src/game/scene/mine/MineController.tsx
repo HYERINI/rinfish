@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { weaponSfx } from '../../audio/weaponSfx'
-import { MINE, MINE_ENTRANCE, MINE_WALLS, ORE_NODES, PICK, WALL_REACH, isUnderground } from '../../data/mine'
+import { MINE_ENTRANCE, MINE_LOWER, MINE_WALLS, ORE_NODES, PICK, WALL_REACH, isUnderground } from '../../data/mine'
 import { takeAttackPress } from '../../input/pointer'
 import { isSameInteractable, type Interactable } from '../../logic/interaction'
 import { canSwing } from '../../logic/melee'
@@ -15,7 +15,7 @@ import { playerGround } from '../playerGround'
 
 /** 맞는 순간 광맥이 이만큼(m) 더 멀어져 있어도 맞은 것으로 친다 (휘두르는 사이 조금 움직였다) */
 const HIT_SLACK = 0.6
-/** 광산 바닥 아래로 이만큼 떨어지면 (충돌체를 뚫고 빠졌다) 입구 앞으로 돌려보낸다 */
+/** 광산 가장 낮은 바닥(아래층) 아래로 이만큼 떨어지면 (충돌체를 뚫고 빠졌다) 입구 앞으로 돌려보낸다 */
 const FALL_LIMIT = 12
 
 /**
@@ -38,7 +38,7 @@ export function MineController() {
     const session = useSessionStore.getState()
     const { x, y, z } = playerRig.position
     const under = isUnderground(y)
-    if (y < MINE.floorY - FALL_LIMIT && session.teleport === null) session.requestTeleport(MINE_ENTRANCE.out)
+    if (y < MINE_LOWER.floorY - FALL_LIMIT && session.teleport === null) session.requestTeleport(MINE_ENTRANCE.out)
     // 지금 칠 수 있는 금 간 벽 (금이 갔고 아직 안 무너졌다)
     const progress = useProgressStore.getState()
     const hittable = MINE_WALLS.map((w, i) => wallStage(progress.oreMined, w.need, progress.mineWalls[i] === true) === 'cracked')

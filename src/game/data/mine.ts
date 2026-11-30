@@ -27,6 +27,48 @@ export const MINE_DEEP = { x0: 125, x1: 143, z0: -36, z1: -18 }
  */
 export const MINE_WALLS: { x: number; z: number; width: number; need: number; hits: number; tier: number }[] = [{ x: 124.5, z: -27, width: 4, need: 8, hits: 6, tier: 1 }]
 
+/**
+ * 아래층: 깊은 굴의 사다리로 내려가는 세 번째 방. 등불이 없어 캄캄하다 (횃불 받침에 불을 켜야 보인다).
+ * 깊은 굴보다 더 아래(floorY)에 있고, 광맥·벽 찾기가 (x, z) 만 보므로 위층과 겹치지 않게 동쪽으로 비켜 둔다
+ */
+export const MINE_LOWER = { x0: 150, x1: 176, z0: -40, z1: -16, floorY: -46, height: 5 }
+
+/**
+ * 사다리: 깊은 굴 동쪽 벽의 내려가는 자리(down)와 아래층 서쪽 벽의 올라가는 자리(up). E 로 오르내린다 (순간이동).
+ * downArrive: 올라왔을 때 깊은 굴에서 서는 자리, upArrive: 내려왔을 때 아래층에서 서는 자리
+ */
+export const MINE_LADDER = {
+  down: [140.8, -27] as [number, number],
+  downArrive: [138.6, -27] as [number, number],
+  up: [151.8, -28] as [number, number],
+  upArrive: [154.4, -28] as [number, number],
+}
+
+/** 아래층 횃불 받침 자리 [x, z]. 불을 켜면 저장한다 (progressStore mineTorches, 이 순서) */
+export const MINE_SCONCES: [number, number][] = [
+  [157, -21],
+  [167, -20.5],
+  [172.5, -28],
+  [166.5, -36],
+  [157, -35.5],
+  [163, -28.5],
+]
+
+/** 횃불 하나를 켜는 값 (부싯돌로 쓰는 돌) */
+export const SCONCE_COST = 2
+
+/**
+ * 아래층의 빛 (m): self = 내가 들고 다니는 작은 불빛이 닿는 거리, torch = 켠 횃불, ladder = 사다리 옆 등불 (늘 켜져 있다),
+ * ambient = 빛이 안 닿는 곳의 밝기 (0 = 새까맣다)
+ */
+export const CAVE_LIGHT = { self: 5, torch: 10, ladder: 6.5, ambient: 0.035 }
+
+/** 아래층 바위 기둥 (가운데 x, z, 반지름) */
+export const LOWER_PILLARS: [number, number, number][] = [
+  [160.5, -25, 1.3],
+  [169, -31.5, 1.3],
+]
+
 /** 금 간 벽에 곡괭이가 닿는 거리 (m, 벽면까지) */
 export const WALL_REACH = 2.6
 
@@ -38,8 +80,14 @@ export const UNDERGROUND_Y = -10
 
 export const isUnderground = (y: number): boolean => y < UNDERGROUND_Y
 
+/** 몸 가운데가 이보다 낮으면 아래층이다 (위층 바닥 -30 과 아래층 바닥 -46 사이) */
+export const LOWER_Y = (MINE.floorY + MINE_LOWER.floorY) / 2
+
+export const isLowerFloor = (y: number): boolean => y < LOWER_Y
+
 /** 순간이동 높이: 바닥 위 1m 에 놓으면 살짝 떨어져 선다 (지상 y = 1 과 같은 방식) */
 export const MINE_ARRIVE_Y = MINE.floorY + 1
+export const LOWER_ARRIVE_Y = MINE_LOWER.floorY + 1
 
 /**
  * 광석마다: 캐는 데 필요한 곡괭이질 수(hits. 돌 곡괭이 기준, 좋은 곡괭이는 한 번에 더 깎는다), 다 캔 뒤 다시 생기는 시간(respawn, 초),
@@ -54,8 +102,11 @@ export const ORES: Record<OreId, { hits: number; respawn: number; n: number; col
   gold: { hits: 6, respawn: 210, n: 1, color: '#ffd23f', tier: 2 },
 }
 
-/** 광맥 자리 (세계 x, z). 벽을 따라 둔다. 안쪽(북동쪽)으로 갈수록 귀한 광석. deep: 깊은 굴에 있다 (벽을 뚫어야 닿는다) */
-export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true }[] = [
+/**
+ * 광맥 자리 (세계 x, z). 벽을 따라 둔다. 안쪽(북동쪽)으로 갈수록 귀한 광석.
+ * deep: 깊은 굴에 있다 (벽을 뚫어야 닿는다), lower: 아래층에 있다 (사다리로 내려간다. 캄캄해서 횃불을 켜야 보인다)
+ */
+export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true; lower?: true }[] = [
   { ore: 'stone', x: 104, z: -17.6 },
   { ore: 'stone', x: 111, z: -17.6 },
   { ore: 'stone', x: 97.6, z: -27 },
@@ -75,7 +126,21 @@ export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true }[] = [
   { ore: 'gold', x: 141.4, z: -31, deep: true },
   { ore: 'silver', x: 135, z: -34.4, deep: true },
   { ore: 'iron', x: 128.5, z: -34.4, deep: true },
+  // 아래층: 금과 은이 가장 많다
+  { ore: 'gold', x: 156, z: -17.6, lower: true },
+  { ore: 'silver', x: 163, z: -17.6, lower: true },
+  { ore: 'gold', x: 171, z: -17.6, lower: true },
+  { ore: 'gold', x: 174.4, z: -23.5, lower: true },
+  { ore: 'silver', x: 174.4, z: -33, lower: true },
+  { ore: 'gold', x: 170, z: -38.4, lower: true },
+  { ore: 'gold', x: 162, z: -38.4, lower: true },
+  { ore: 'silver', x: 155, z: -38.4, lower: true },
+  { ore: 'iron', x: 151.6, z: -20.5, lower: true },
+  { ore: 'iron', x: 151.6, z: -35.5, lower: true },
 ]
+
+/** 광맥이 서 있는 바닥 높이 */
+export const oreFloorY = (node: { lower?: true }): number => (node.lower ? MINE_LOWER.floorY : MINE.floorY)
 
 /** 광맥 바위의 충돌 반지름(m). 바위는 사람 키만 하다 (scene/mine/Mine.tsx ORE_HEIGHT) */
 export const ORE_RADIUS = 1

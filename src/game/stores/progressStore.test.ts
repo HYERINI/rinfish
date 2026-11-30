@@ -615,3 +615,22 @@ describe('onProgressSaved', () => {
     expect(seen).not.toHaveBeenCalled()
   })
 })
+
+describe('아래층 횃불 (lightMineTorch)', () => {
+  it('돌을 내고 불을 켠다. 켠 것은 다시 못 켜고, 돌이 모자라면 못 켠다', async () => {
+    const { MINE_SCONCES, SCONCE_COST } = await import('../data/mine')
+    const store = useProgressStore
+    store.setState({ items: { ...store.getState().items, stone: SCONCE_COST + 1 }, mineTorches: MINE_SCONCES.map(() => false) })
+    expect(store.getState().lightMineTorch(1)).toBe(true)
+    expect(store.getState().mineTorches[1]).toBe(true)
+    expect(store.getState().mineTorches[0]).toBe(false)
+    expect(store.getState().items.stone).toBe(1)
+    // 이미 켠 받침
+    expect(store.getState().lightMineTorch(1)).toBe(false)
+    // 돌이 모자라다
+    expect(store.getState().lightMineTorch(0)).toBe(false)
+    expect(store.getState().items.stone).toBe(1)
+    // 없는 번호
+    expect(store.getState().lightMineTorch(99)).toBe(false)
+  })
+})

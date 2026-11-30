@@ -1,25 +1,59 @@
 import { ITEMS } from '../data/meadowItems'
-import { MINE_ARRIVE_Y, MINE_ENTRANCE, MINE_EXIT, MINE_WALLS, ORES, ORE_NODES } from '../data/mine'
+import { LOWER_ARRIVE_Y, MINE_ARRIVE_Y, MINE_ENTRANCE, MINE_EXIT, MINE_LADDER, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, SCONCE_COST } from '../data/mine'
 import { pickaxeOf } from '../data/pickaxe'
 import { hitOre, wallStage, type WallStage } from '../logic/mining'
 import { canMineOre, pickNameFor } from '../logic/smith'
 import { useProgressStore } from '../stores/progressStore'
 import { useSessionStore } from '../stores/sessionStore'
+import { fadeThrough } from '../ui/screenFade'
 import { mineRig } from './mineRig'
 
 /** 입구의 빛나는 자리에서 E: 광산 안으로 */
 export function enterMine() {
   const session = useSessionStore.getState()
   session.clearNearby({ kind: 'mineEntrance' })
-  session.requestTeleport([MINE_EXIT.arrive[0], MINE_EXIT.arrive[1], MINE_ARRIVE_Y])
-  session.notify('⛏️ 광산에 들어왔어요 · 8번 곡괭이를 들고 광맥을 클릭하거나 E 로 캐요')
+  fadeThrough(() => {
+    session.requestTeleport([MINE_EXIT.arrive[0], MINE_EXIT.arrive[1], MINE_ARRIVE_Y])
+    session.notify('⛏️ 광산에 들어왔어요 · 8번 곡괭이를 들고 광맥을 클릭하거나 E 로 캐요')
+  })
 }
 
 /** 광산 안의 빛나는 자리에서 E: 입구 앞으로 */
 export function leaveMine() {
   const session = useSessionStore.getState()
   session.clearNearby({ kind: 'mineExit' })
-  session.requestTeleport(MINE_ENTRANCE.out)
+  fadeThrough(() => session.requestTeleport(MINE_ENTRANCE.out))
+}
+
+/** 사다리 앞에서 E: 아래층으로 내려가거나(down) 깊은 굴로 올라온다 */
+export function climbMineLadder(down: boolean) {
+  const session = useSessionStore.getState()
+  session.clearNearby({ kind: down ? 'mineLadderDown' : 'mineLadderUp' })
+  // 화면이 까매진 사이에 옮긴다
+  fadeThrough(() => {
+    if (down) {
+      session.requestTeleport([MINE_LADDER.upArrive[0], MINE_LADDER.upArrive[1], LOWER_ARRIVE_Y])
+      const lit = useProgressStore.getState().mineTorches.filter(Boolean).length
+      session.notify(lit >= MINE_SCONCES.length ? '🪜 아래층이에요 · 금과 은이 많아요' : `🪜 아래층은 캄캄해요 · 빛나는 자리에서 E 로 횃불을 켜요 (${ITEMS.stone.name} ${SCONCE_COST}개)`)
+    } else {
+      session.requestTeleport([MINE_LADDER.downArrive[0], MINE_LADDER.downArrive[1], MINE_ARRIVE_Y])
+    }
+  })
+}
+
+/** 횃불 받침 앞에서 E: 돌을 내고 불을 켠다 (저장). 켰으면 true */
+export function lightTorch(index: number): boolean {
+  const session = useSessionStore.getState()
+  const progress = useProgressStore.getState()
+  if (progress.mineTorches[index] !== false) return false
+  if (!progress.lightMineTorch(index)) {
+    session.notify(`🔥 횃불을 켜려면 ${ITEMS.stone.name}이 ${SCONCE_COST}개 필요해요 (지금 ${progress.items.stone}개) · 위층에서 캐 와요`)
+    return false
+  }
+  session.clearNearby({ kind: 'mineSconce', index })
+  const left = useProgressStore.getState().mineTorches.filter((on) => !on).length
+  session.notify(left > 0 ? `🔥 횃불을 켰어요 · 남은 받침 ${left}개` : '🔥 횃불을 모두 켰어요! 아래층이 환해졌어요')
+  return true
 }
 
 /** 광맥 앞에서 E: 곡괭이를 들고(다른 걸 들고 있었으면 바꾼다) 그 광맥을 한 번 내려친다. 실제 휘두르기는 MineController 가 다음 프레임에 */

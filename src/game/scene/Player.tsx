@@ -281,6 +281,8 @@ export function Player() {
       // 높이가 없으면 지상(1), 있으면 그 높이 (광산 안)
       body.current.setTranslation({ x: teleport[0], y: teleport[2] ?? 1, z: teleport[1] }, true)
       body.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      // 카메라도 바로 옮긴다 (부드럽게 따라가면 광산처럼 높이가 크게 바뀔 때 땅속을 미끄러져 지나간다)
+      cam.current = null
       useSessionStore.getState().clearTeleport()
     }
 
