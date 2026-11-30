@@ -1,5 +1,5 @@
 import { PointLight, type Object3D, type Vector3 } from 'three'
-import { MEADOW_VENDORS } from '../game/data/meadow'
+import { MEADOW_SMITHY, MEADOW_VENDORS } from '../game/data/meadow'
 import { ISLAND_LANTERNS } from '../game/data/zones'
 import { skyNow } from '../game/scene/skyNow'
 import { DayNight } from './vendor/daynight.js'
@@ -143,6 +143,7 @@ export function meadowSpots(): MeadowSpot[] {
       ...w.doors.map((d, index): MeadowSpot => ({ target: { kind: 'door', index }, x: d.center.x, z: d.center.z, reach: MEADOW_REACH.door })),
       ...MEADOW_VENDORS.map((v): MeadowSpot => ({ target: { kind: 'vendor', id: v.id }, x: v.at[0], z: v.at[1], reach: MEADOW_REACH.vendor })),
       { target: { kind: 'rack' }, x: w.range.rack.center.x, z: w.range.rack.center.z, reach: MEADOW_REACH.rack },
+      { target: { kind: 'smithy' }, x: MEADOW_SMITHY.at[0], z: MEADOW_SMITHY.at[1], reach: MEADOW_REACH.smithy },
       ...pickups.map((p, index): MeadowSpot => ({ target: { kind: 'pickup', index, item: p.id }, x: p.center.x, z: p.center.z, reach: MEADOW_REACH.pickup })),
     ]
   }

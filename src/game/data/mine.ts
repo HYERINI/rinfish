@@ -22,9 +22,10 @@ export const MINE_DEEP = { x0: 125, x1: 143, z0: -36, z1: -18 }
 
 /**
  * 금 간 벽 (캘수록 광산이 넓어진다): 광맥을 need 번 다 캐면 벽에 금이 가고, 곡괭이로 hits 번 치면 무너져 통로가 열린다. 한 번 열면 저장한다.
- * x: 벽 가운데, z: 통로 가운데, width: 통로 폭(m). 지금은 첫 방 동쪽 벽에 하나 (깊은 굴로)
+ * x: 벽 가운데, z: 통로 가운데, width: 통로 폭(m), tier: 부수는 데 필요한 곡괭이 등급 (hits 는 그 등급 기준. 더 좋은 곡괭이는 한 번에 더 깎는다).
+ * 지금은 첫 방 동쪽 벽에 하나 (깊은 굴로): 구리 곡괭이부터
  */
-export const MINE_WALLS: { x: number; z: number; width: number; need: number; hits: number }[] = [{ x: 124.5, z: -27, width: 4, need: 8, hits: 6 }]
+export const MINE_WALLS: { x: number; z: number; width: number; need: number; hits: number; tier: number }[] = [{ x: 124.5, z: -27, width: 4, need: 8, hits: 6, tier: 1 }]
 
 /** 금 간 벽에 곡괭이가 닿는 거리 (m, 벽면까지) */
 export const WALL_REACH = 2.6
@@ -41,15 +42,16 @@ export const isUnderground = (y: number): boolean => y < UNDERGROUND_Y
 export const MINE_ARRIVE_Y = MINE.floorY + 1
 
 /**
- * 광석마다: 캐는 데 필요한 곡괭이질 수(hits), 다 캔 뒤 다시 생기는 시간(respawn, 초), 한 번에 나오는 개수(n), 결정 색.
+ * 광석마다: 캐는 데 필요한 곡괭이질 수(hits. 돌 곡괭이 기준, 좋은 곡괭이는 한 번에 더 깎는다), 다 캔 뒤 다시 생기는 시간(respawn, 초),
+ * 한 번에 나오는 개수(n), 결정 색, 캐는 데 필요한 곡괭이 등급(tier, data/pickaxe PICKAXES 순서: 0 돌 · 1 구리 · 2 철).
  * 귀할수록 오래 캐고 늦게 다시 생긴다
  */
-export const ORES: Record<OreId, { hits: number; respawn: number; n: number; color: string }> = {
-  stone: { hits: 2, respawn: 45, n: 2, color: '#8d8f96' },
-  copper: { hits: 3, respawn: 75, n: 1, color: '#e07a3a' },
-  iron: { hits: 4, respawn: 100, n: 1, color: '#9fb0c2' },
-  silver: { hits: 5, respawn: 150, n: 1, color: '#eef3fa' },
-  gold: { hits: 6, respawn: 210, n: 1, color: '#ffd23f' },
+export const ORES: Record<OreId, { hits: number; respawn: number; n: number; color: string; tier: number }> = {
+  stone: { hits: 2, respawn: 45, n: 2, color: '#8d8f96', tier: 0 },
+  copper: { hits: 3, respawn: 75, n: 1, color: '#e07a3a', tier: 0 },
+  iron: { hits: 4, respawn: 100, n: 1, color: '#9fb0c2', tier: 1 },
+  silver: { hits: 5, respawn: 150, n: 1, color: '#eef3fa', tier: 2 },
+  gold: { hits: 6, respawn: 210, n: 1, color: '#ffd23f', tier: 2 },
 }
 
 /** 광맥 자리 (세계 x, z). 벽을 따라 둔다. 안쪽(북동쪽)으로 갈수록 귀한 광석. deep: 깊은 굴에 있다 (벽을 뚫어야 닿는다) */

@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { MeadowLighting } from '../../meadow/MeadowLighting'
 import { MeadowInteractions } from '../../meadow/MeadowInteractions'
 import { RangeRunner } from '../../meadow/RangeRunner'
+import { MeadowSmithy } from '../../meadow/MeadowSmithy'
 import { MeadowVendors } from '../../meadow/MeadowVendors'
 import { MeadowWorld } from '../../meadow/MeadowWorld'
 import { NetBridge } from '../net/NetBridge'
@@ -53,6 +54,7 @@ export function World() {
       <MeadowInteractions />
       <RangeRunner />
       <MeadowVendors />
+      <MeadowSmithy />
       <Docks />
       <Island />
       <IslandDecor />

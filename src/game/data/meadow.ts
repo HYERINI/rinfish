@@ -80,6 +80,18 @@ export const SKY_DAY = '#a9d4f5'
 export const MEADOW_DOORS = ['거실 문', '사격장 문', '주방 문', '현관문']
 
 /**
+ * 마을 대장간 (은지 원본에는 없다. 광장 동쪽 가장자리, 나무 두 그루 사이). 광석과 코인으로 도구를 강화한다.
+ * at: 작업대 가운데 (은지 좌표, E 거리는 여기서 2.8m), npc: 그 뒤 대장장이가 서는 자리. 분수(은지 x 52) 쪽을 본다
+ */
+export const MEADOW_SMITHY: { name: string; greet: string; at: [number, number]; npc: [number, number]; look: string } = {
+  name: '대장간',
+  greet: '광석을 가져오면 도구를 더 단단하게 벼려 줍니다',
+  at: [62.4, 2],
+  npc: [63.5, 2],
+  look: 'grandpa',
+}
+
+/**
  * 마을 상인 3곳 (은지 town.js VENDORS). at: 노점 가운데 (은지 좌표, E 거리는 여기서 2.8m), npc: 노점 뒤 상인이 서는 자리 (은지 좌표).
  * 상인 모습은 은지 모델(21MB) 대신 낚시섬 캐릭터 프리셋 (LOOK_PRESETS id). 분수(은지 z 2) 쪽을 본다
  */

@@ -22,6 +22,7 @@ const FIRST_PERSON_OK: Record<Mode, boolean> = {
   aquarium: true,
   unlock: true,
   rack: true,
+  smith: true,
   fishing: false,
   rest: false,
   boat: false,

@@ -32,12 +32,12 @@ export function nearestOre(x: number, z: number, spots: readonly OreSpot[], stat
 }
 
 /**
- * 곡괭이로 한 번 내려쳤다. 다 캤으면 mined (광석을 주고 respawn 초 뒤 다시 생긴다).
+ * 곡괭이로 한 번 내려쳤다 (power: 한 번에 깎는 양, 곡괭이 등급). 다 캤으면 mined (광석을 주고 respawn 초 뒤 다시 생긴다).
  * 이미 다 캔 광맥이면 그대로
  */
-export function hitOre(state: OreNodeState, ore: OreId, now: number): { state: OreNodeState; mined: boolean } {
+export function hitOre(state: OreNodeState, ore: OreId, now: number, power = 1): { state: OreNodeState; mined: boolean } {
   if (state.left <= 0) return { state, mined: false }
-  const left = state.left - 1
+  const left = Math.max(0, state.left - Math.max(1, power))
   return left > 0 ? { state: { left, respawnAt: null }, mined: false } : { state: { left: 0, respawnAt: now + ORES[ore].respawn }, mined: true }
 }
 

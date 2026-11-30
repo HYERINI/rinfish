@@ -35,6 +35,7 @@ export type Mode =
   | 'bag'
   | 'vendor'
   | 'rack'
+  | 'smith'
 
 /** E 키로 상호작용할 수 있는 대상. fishingSpot 은 물가에 선 자리에서 그때그때 만든 낚시 자리 (logic/fishingEdge) */
 export type Interactable =
@@ -60,6 +61,8 @@ export type Interactable =
   | { kind: 'loot'; key: number; item: RawItemId }
   /** 사격장 무기 선반 */
   | { kind: 'rack' }
+  /** 마을 대장간 (도구 강화) */
+  | { kind: 'smithy' }
   /** 광산 입구 (지상의 빛나는 자리) · 광산 안 나가는 자리 */
   | { kind: 'mineEntrance' }
   | { kind: 'mineExit' }
@@ -194,6 +197,8 @@ export function resolveKeyAction(code: string, mode: Mode, nearby: Interactable 
         return { type: 'pickLoot', key: nearby.key }
       case 'rack':
         return { type: 'openMode', mode: 'rack' }
+      case 'smithy':
+        return { type: 'openMode', mode: 'smith' }
       case 'mineEntrance':
         return { type: 'enterMine' }
       case 'mineExit':

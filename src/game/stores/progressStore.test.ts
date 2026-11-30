@@ -556,6 +556,33 @@ describe('progressStore', () => {
     expect(store().mineWalls).toEqual([true])
   })
 
+  it('대장간: 코인과 광석을 내고 곡괭이 등급이 오른다. 모자라면 이유를 돌려주고 아무것도 안 바뀐다', () => {
+    expect(store().pickTier).toBe(0)
+    expect(store().upgradePickaxe()).toBe('coins')
+    useProgressStore.setState({ coins: 150 })
+    expect(store().upgradePickaxe()).toBe('ores')
+    expect(store().coins).toBe(150)
+    for (let i = 0; i < 6; i++) store().addItem('stone')
+    for (let i = 0; i < 3; i++) store().addItem('copper')
+    expect(store().upgradePickaxe()).toBeNull()
+    expect(store().pickTier).toBe(1)
+    expect(store().coins).toBe(50)
+    expect(store().items.stone).toBe(0)
+    expect(store().items.copper).toBe(0)
+  })
+
+  it('곡괭이 등급이 없는 예전 저장본은 돌 곡괭이, 깨졌거나 너무 큰 값은 고친다', async () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { coins: 3 }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(0)
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { pickTier: 'iron' }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(0)
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { pickTier: 9 }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(2)
+  })
+
   it('사격장 최고 점수는 더 높을 때만 바뀐다', () => {
     expect(store().recordRangeScore(30)).toBe(true)
     expect(store().recordRangeScore(12)).toBe(false)

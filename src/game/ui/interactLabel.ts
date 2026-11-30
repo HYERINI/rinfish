@@ -15,6 +15,7 @@ const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup'
   bed: '🛏️ 잠자기',
   stove: '🍳 요리하기 (요리법 보기)',
   rack: '🔫 무기 고르기',
+  smithy: '⚒️ 대장간 (도구 강화)',
   mineEntrance: '⛏️ 광산 들어가기',
   mineExit: '🪜 밖으로 나가기',
 }

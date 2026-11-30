@@ -1,6 +1,8 @@
 import { ITEMS } from '../data/meadowItems'
 import { MINE_ARRIVE_Y, MINE_ENTRANCE, MINE_EXIT, MINE_WALLS, ORES, ORE_NODES } from '../data/mine'
+import { pickaxeOf } from '../data/pickaxe'
 import { hitOre, wallStage, type WallStage } from '../logic/mining'
+import { canMineOre, pickNameFor } from '../logic/smith'
 import { useProgressStore } from '../stores/progressStore'
 import { useSessionStore } from '../stores/sessionStore'
 import { mineRig } from './mineRig'
@@ -35,7 +37,12 @@ export function strikeOre(index: number, now: number): boolean {
   const spot = ORE_NODES[index]
   const state = mineRig.nodes[index]
   if (!spot || !state || state.left <= 0) return false
-  const r = hitOre(state, spot.ore, now)
+  const tier = useProgressStore.getState().pickTier
+  if (!canMineOre(tier, spot.ore)) {
+    useSessionStore.getState().notify(`⛏️ ${ITEMS[spot.ore].name}은(는) 너무 단단해요 · ${pickNameFor(ORES[spot.ore].tier)}부터 캘 수 있어요 (마을 대장간)`)
+    return false
+  }
+  const r = hitOre(state, spot.ore, now, pickaxeOf(tier).power)
   mineRig.nodes = mineRig.nodes.map((s, i) => (i === index ? r.state : s))
   if (r.mined) {
     const n = ORES[spot.ore].n
@@ -71,7 +78,14 @@ export function requestPickWall(index: number) {
  */
 export function strikeWall(index: number): boolean {
   if (mineWallStage(index) !== 'cracked') return false
-  const left = (mineRig.walls[index] ?? 0) - 1
+  const need = MINE_WALLS[index].tier
+  const tier = useProgressStore.getState().pickTier
+  if (tier < need) {
+    useSessionStore.getState().notify(`⛏️ 벽이 너무 단단해요 · ${pickNameFor(need)}부터 부술 수 있어요 (마을 대장간)`)
+    return false
+  }
+  // 필요한 등급이면 한 번에 1, 더 좋은 곡괭이는 그만큼 더 깎는다
+  const left = (mineRig.walls[index] ?? 0) - (1 + tier - need)
   mineRig.walls[index] = left
   if (left > 0) return true
   useProgressStore.getState().openMineWall(index)

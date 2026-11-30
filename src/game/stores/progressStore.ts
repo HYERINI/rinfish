@@ -10,6 +10,8 @@ import { GUNS, MAX_RESERVE, type GunId } from '../data/guns'
 import { findSpecies } from '../data/fish'
 import { MEADOW_DOORS } from '../data/meadow'
 import { MINE_WALLS } from '../data/mine'
+import { MAX_PICK_TIER } from '../data/pickaxe'
+import { upgradePick, type UpgradeBlock } from '../logic/smith'
 import { ITEM_IDS, getRecipe, type ItemId, type MeadowDishId } from '../data/meadowItems'
 import type { Buff, CharacterLook, DishId, FishInstance, GearLevels, GearSlot, TankTypeId, ZoneId } from '../data/types'
 import { ZONES } from '../data/zones'
@@ -89,6 +91,8 @@ type ProgressData = {
   oreMined: number
   /** 무너뜨린 금 간 벽 (MINE_WALLS 순서). 열린 굴은 다음에 와도 열려 있다 */
   mineWalls: boolean[]
+  /** 곡괭이 등급 (data/pickaxe PICKAXES 순서: 0 돌 · 1 구리 · 2 철). 마을 대장간에서 올린다 */
+  pickTier: number
 }
 
 
@@ -164,6 +168,8 @@ type ProgressActions = {
   countOreMined: () => number
   /** 금 간 벽을 무너뜨렸다 (index: MINE_WALLS 순서) */
   openMineWall: (index: number) => void
+  /** 대장간: 곡괭이를 한 등급 올린다 (코인과 광석을 낸다). 올렸으면 null, 못 올리면 이유 */
+  upgradePickaxe: () => UpgradeBlock | null
 }
 
 export const INITIAL_PROGRESS: ProgressData = {
@@ -189,6 +195,7 @@ export const INITIAL_PROGRESS: ProgressData = {
   rangeBest: 0,
   oreMined: 0,
   mineWalls: MINE_WALLS.map(() => false),
+  pickTier: 0,
 }
 
 // --- 저장본 검증: 타입이 틀린 값은 버리고 초기값을 쓴다 ---
@@ -622,6 +629,14 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
 
       openMineWall: (index) => set((s) => (index >= 0 && index < s.mineWalls.length ? { mineWalls: s.mineWalls.map((o, i) => (i === index ? true : o)) } : {})),
 
+      upgradePickaxe: () => {
+        const s = get()
+        const r = upgradePick(s.coins, s.items, s.pickTier)
+        if (!r.ok) return r.reason
+        set({ coins: r.coins, items: r.items, pickTier: r.tier })
+        return null
+      },
+
       setDoorOpen: (index, open) => set((s) => (index >= 0 && index < s.doors.length ? { doors: s.doors.map((o, i) => (i === index ? open : o)) } : {})),
 
       unlockZone: (id) => {
@@ -670,6 +685,7 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
           rangeBest: readCount(saved.rangeBest, current.rangeBest),
           oreMined: readCount(saved.oreMined, current.oreMined),
           mineWalls: readFlags(saved.mineWalls, current.mineWalls),
+          pickTier: Math.min(MAX_PICK_TIER, readCount(saved.pickTier, current.pickTier)),
         }
       },
     },
