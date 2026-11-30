@@ -210,6 +210,7 @@ export function Player() {
   /** 수리 연출 카메라 비율(0 = 보통 카메라, 1 = 연출 자리)과 마지막 연출 카메라 (끝난 뒤 부드럽게 돌아오도록 기억한다) */
   const cut = useRef<{ blend: number; camera: RepairPlan['camera'] | null }>({ blend: 0, camera: null })
   const look = useProgressStore((s) => s.look) ?? DEFAULT_LOOK
+  const pickTier = useProgressStore((s) => s.pickTier)
   /** 총을 겨눈 정도 (0 내림 ~ 1 겨눔) */
   const gunRaise = useRef(0)
   /** 먹고 있는 요리 (손에 든 음식과 "아구작 냠냠") */
@@ -661,7 +662,7 @@ export function Player() {
           <KnifeModel />
         </group>
         <group ref={pickaxe} visible={false}>
-          <PickaxeModel />
+          <PickaxeModel tier={pickTier} />
         </group>
         {isGun(tool) && (
           <group ref={gun} visible={false}>

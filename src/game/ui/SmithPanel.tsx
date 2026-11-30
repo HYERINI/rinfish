@@ -61,9 +61,9 @@ export function SmithPanel() {
           lines={[
             `캘 수 있는 광석: ${ores}`,
             `한 번에 깎는 양 ${pick.power} (돌 곡괭이의 ${pick.power}배 빠르기)`,
-            cost ? `강화 값: ${costText(selected)}` : '처음부터 가진 곡괭이',
-            cost && !owned ? `내 가방: ${ORE_IDS.filter((id) => cost.ores[id]).map((id) => `${ITEMS[id].name} ${items[id]}/${cost.ores[id]}`).join(' · ')}` : '',
-          ].filter(Boolean)}
+            // 아직 없는 등급은 가진 양/드는 양을 한 줄로 (폰 가로 화면은 낮아서 줄을 아낀다)
+            !cost ? '처음부터 가진 곡괭이' : owned ? `강화 값: ${costText(selected)}` : `재료: ${[...ORE_IDS.filter((id) => cost.ores[id]).map((id) => `${ITEMS[id].name} ${items[id]}/${cost.ores[id]}`), `${cost.coins} 코인`].join(' · ')}`,
+          ]}
         >
           <BigButton
             label={owned ? '이미 가지고 있어요' : '강화하기'}
