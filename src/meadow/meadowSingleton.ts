@@ -5,6 +5,7 @@ import { skyNow } from '../game/scene/skyNow'
 import { DayNight } from './vendor/daynight.js'
 import { boxesToCuboids, doorBox, type Cuboid } from '../game/logic/meadowColliders'
 import { MEADOW_REACH, type MeadowSpot } from '../game/logic/meadowInteract'
+import { mergeStaticMeshes } from './mergeStatic'
 import type { EunjiRange } from './vendor/range.js'
 import { ROOMS, createWorld, type EunjiPickup, type EunjiWorld } from './vendor/world.js'
 
@@ -14,6 +15,7 @@ let roomLamps: PointLight[] = []
 /** 방 조명마다 그 방 id (roomLamps 와 같은 순서) */
 let roomLampRooms: string[] = []
 let lanterns: PointLight[] | null = null
+let ready: Promise<void> | null = null
 /** 은지 방 조명 세기 */
 const ROOM_LAMP = 5
 
@@ -67,7 +69,12 @@ export function meadowDayNight(): DayNight {
  */
 export function meadowReady(): Promise<void> {
   const w = meadowWorld()
-  return Promise.allSettled([w.furnitureReady, w.outdoor.ready, w.town.ready]).then(() => undefined)
+  ready ??= Promise.allSettled([w.furnitureReady, w.outdoor.ready, w.town.ready]).then(() => {
+    // 다 들어온 뒤 한 번: 움직이지 않는 조각(벽·지붕·가구·나무·상자)을 구역·재질별로 합쳐 그리기 명령을 줄인다.
+    // 문(여닫는다), 표적(넘어가고 움직인다), 버섯·호박(주우면 숨는다)은 그대로 둔다
+    mergeStaticMeshes(w.group, [...w.doors.map((d) => d.group), ...w.range.targets.map((t) => t.pivot), ...w.outdoor.pickups.map((p) => p.obj)])
+  })
+  return ready
 }
 
 /**
