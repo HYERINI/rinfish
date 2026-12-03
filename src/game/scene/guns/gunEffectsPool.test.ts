@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Group, Matrix4, Vector3, type InstancedMesh, type LineSegments, type Sprite } from 'three'
+import { Group, Matrix4, Vector3, type InstancedBufferGeometry, type InstancedMesh, type Mesh, type ShaderMaterial, type Sprite } from 'three'
 import { createGunEffects } from './gunEffectsPool'
+import { TRACER } from './tracerMaterial'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -8,20 +9,20 @@ const at = (ms: number) => vi.spyOn(performance, 'now').mockReturnValue(ms)
 
 const parts = (group: Group) => ({
   holes: group.children.find((o): o is InstancedMesh => (o as InstancedMesh).isInstancedMesh === true)!,
-  lines: group.children.find((o): o is LineSegments => (o as LineSegments).isLineSegments === true)!,
+  lines: group.children.find((o): o is Mesh<InstancedBufferGeometry, ShaderMaterial> => o.name === 'tracers')!,
   flashes: group.children.filter((o): o is Sprite => (o as Sprite).isSprite === true),
 })
 
-/** 길이가 0 이 아닌(보이는) 선분 수 */
-function liveSegments(lines: LineSegments): number {
-  const a = lines.geometry.getAttribute('position').array
+/** 아직 보이는 궤적 수 (쏜 시각이 적힌 칸) */
+function liveSegments(lines: Mesh<InstancedBufferGeometry, ShaderMaterial>): number {
+  const born = lines.geometry.getAttribute('aBorn').array
   let n = 0
-  for (let i = 0; i < a.length; i += 6) if (a[i] !== a[i + 3] || a[i + 1] !== a[i + 4] || a[i + 2] !== a[i + 5]) n++
+  for (let i = 0; i < born.length; i++) if (born[i] > -1e5) n++
   return n
 }
 
 describe('총알 효과 묶음', () => {
-  it('궤적은 0.05초, 총구 불꽃은 0.04초 보였다 사라진다', () => {
+  it('궤적은 0.14초, 총구 불꽃은 0.04초 보였다 사라진다', () => {
     const fx = createGunEffects()
     const { lines, flashes } = parts(fx.group)
     expect(lines.visible).toBe(false)
@@ -35,14 +36,37 @@ describe('총알 효과 묶음', () => {
     fx.step()
     expect(flashes.filter((f) => f.visible)).toHaveLength(0)
     expect(liveSegments(lines)).toBe(1)
-    at(1051)
+    at(1000 + TRACER.life * 1000 - 5)
+    fx.step()
+    expect(liveSegments(lines)).toBe(1)
+    at(1000 + TRACER.life * 1000 + 1)
     fx.step()
     expect(liveSegments(lines)).toBe(0)
     // 보이는 궤적이 없으면 묶음째 숨긴다
     expect(lines.visible).toBe(false)
     fx.dispose()
   })
-  it('궤적은 선분 묶음 하나, 벽 자국은 인스턴스 묶음 하나로 그린다 (몇 개를 그려도 장면의 물체 수는 그대로)', () => {
+  it('궤적이 옅어지는 것은 셰이더 시계(uTime)로: 쏜 시각은 그대로 두고 시계만 간다', () => {
+    at(5000)
+    const fx = createGunEffects()
+    const { lines } = parts(fx.group)
+    at(6000)
+    fx.api.tracer(new Vector3(1, 2, 3), new Vector3(4, 5, 6))
+    const g = lines.geometry
+    // 시계는 묶음을 만든 때가 0 이다
+    expect(g.getAttribute('aBorn').array[0]).toBeCloseTo(1)
+    expect([...g.getAttribute('aStart').array.slice(0, 3)]).toEqual([1, 2, 3])
+    expect([...g.getAttribute('aEnd').array.slice(0, 3)]).toEqual([4, 5, 6])
+    expect(lines.material.uniforms.uTime.value).toBeCloseTo(1)
+    at(6070)
+    fx.step()
+    expect(lines.material.uniforms.uTime.value).toBeCloseTo(1.07)
+    expect(g.getAttribute('aBorn').array[0]).toBeCloseTo(1)
+    // 빛이라 더하고, 깊이는 쓰지 않는다
+    expect(lines.material.depthWrite).toBe(false)
+    fx.dispose()
+  })
+  it('궤적은 띠 묶음 하나, 벽 자국은 인스턴스 묶음 하나로 그린다 (몇 개를 그려도 장면의 물체 수는 그대로)', () => {
     const fx = createGunEffects()
     const before = fx.group.children.length
     at(1000)
