@@ -1,3 +1,5 @@
+/// <reference types="node" />
+// 실제 GLB 파일을 디스크에서 읽어 본다 (앱 tsconfig 는 브라우저 타입만 있어 node 타입을 여기서만 붙인다)
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -36,7 +38,7 @@ function withoutTextures(glb: Buffer): ArrayBuffer {
 }
 
 describe('실제 동물 모델 (Cube Pets 7종)', () => {
-  it.each(SPECIES_IDS)('%s: 모든 동작의 모든 순간에 꼭짓점이 화면 밖 판정 구 안에 있다', async (id) => {
+  it.each(SPECIES_IDS)('%s: 모든 동작마다 21개 시점에서 꼭짓점이 화면 밖 판정 구 안에 있다', async (id) => {
     const file = join(process.cwd(), 'public/meadow/models/pets', `animal-${id}.glb`)
     const gltf = await new GLTFLoader().parseAsync(withoutTextures(readFileSync(file)), '')
     const out = rigidToSkinned(gltf.scene)
@@ -51,6 +53,9 @@ describe('실제 동물 모델 (Cube Pets 7종)', () => {
     const sphere = m.boundingSphere!
     const v = new Vector3()
     let worst = 0
+    let checked = 0
+    // 동작이 없으면 아무것도 안 재고 통과하므로 먼저 확인한다
+    expect(gltf.animations.length).toBeGreaterThan(0)
     for (const clip of gltf.animations) {
       const mixer = new AnimationMixer(out)
       const action = mixer.clipAction(clip).play()
@@ -61,11 +66,13 @@ describe('실제 동물 모델 (Cube Pets 7종)', () => {
         for (let i = 0; i < m.geometry.attributes.position.count; i++) {
           m.getVertexPosition(i, v)
           worst = Math.max(worst, v.distanceTo(sphere.center) / sphere.radius)
+          checked++
         }
       }
       mixer.stopAllAction()
     }
     // 1 보다 작으면 구 안. 얼마나 여유가 있는지도 본다
+    expect(checked).toBe(gltf.animations.length * 21 * m.geometry.attributes.position.count)
     expect(worst).toBeLessThan(1)
   })
 })
