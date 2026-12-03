@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attackFromPointer, holdTrigger, isAimHeld, isTriggerHeld, pressAttack, pressPointer, pressReload, setTouchAim, takeAttackPress, takeReloadPress } from './pointer'
+import { attackFromPointer, followMouseButtons, holdTrigger, isAimHeld, isTriggerHeld, pressAttack, pressPointer, pressReload, setTouchAim, takeAttackPress, takeReloadPress } from './pointer'
 
 describe('휘두르기 입력', () => {
   it('마우스 잠금 중 왼쪽 = 베기·주먹, 오른쪽 = 찌르기, 가운데는 없다', () => {
@@ -45,5 +45,28 @@ describe('총 입력', () => {
     pressReload()
     expect(takeReloadPress()).toBe(true)
     expect(takeReloadPress()).toBe(false)
+  })
+})
+
+describe('다른 버튼을 누른 채 새로 누르기 (followMouseButtons)', () => {
+  it('조준(오른쪽)한 채 왼쪽을 누르면 새로 누른 것으로 친다 (pointerdown 이 오지 않아 한 발씩 쏘는 총이 안 나가던 것)', () => {
+    expect(followMouseButtons(2, 3, true)).toEqual({ buttons: 3, press: 'primary' })
+  })
+  it('누르고 있는 동안에는 다시 치지 않는다', () => {
+    expect(followMouseButtons(3, 3, true)).toEqual({ buttons: 3, press: null })
+  })
+  it('왼쪽을 누른 채 오른쪽을 누르면 오른쪽을 새로 누른 것', () => {
+    expect(followMouseButtons(1, 3, true)).toEqual({ buttons: 3, press: 'secondary' })
+  })
+  it('아무것도 안 누르다 누른 것은 세지 않는다 (pointerdown 이 따로 온다. 시점 잠금용 첫 클릭이 쏘기가 되면 안 된다)', () => {
+    expect(followMouseButtons(0, 1, true)).toEqual({ buttons: 1, press: null })
+  })
+  it('떼는 것은 새로 누른 게 아니다', () => {
+    expect(followMouseButtons(3, 2, true)).toEqual({ buttons: 2, press: null })
+    expect(followMouseButtons(3, 0, true)).toEqual({ buttons: 0, press: null })
+  })
+  it('잠금이 아니면 뗀 버튼만 지운다 (UI 를 누른 것은 세지 않는다)', () => {
+    expect(followMouseButtons(2, 3, false)).toEqual({ buttons: 2, press: null })
+    expect(followMouseButtons(3, 1, false)).toEqual({ buttons: 1, press: null })
   })
 })

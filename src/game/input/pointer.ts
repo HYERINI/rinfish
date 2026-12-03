@@ -103,6 +103,18 @@ export function takeReloadPress(): boolean {
   return r
 }
 
+/**
+ * 마우스를 움직이거나 뗄 때 누른 버튼을 따라간다. 잠금 중엔 그대로, 아니면 뗀 버튼만 지운다 (UI 를 누른 건 세지 않는다).
+ * press: 다른 버튼을 누른 채 새로 누른 버튼. 브라우저는 이때 pointerdown 을 보내지 않고 pointermove 의 buttons 만 바꾼다.
+ * 그래서 조준(오른쪽)한 채 왼쪽을 눌러도 '새로 눌렀다'가 오지 않아 한 발씩 쏘는 총(권총·산탄총·저격총)이 안 나갔다: 여기서 알아챈다
+ */
+export function followMouseButtons(prev: number, buttons: number, locked: boolean): { buttons: number; press: AttackPress | null } {
+  if (!locked) return { buttons: prev & buttons, press: null }
+  // 아무것도 안 누르고 있다가 누른 것은 pointerdown 이 따로 온다 (시점 잠금용 첫 클릭이 쏘기가 되지 않게 여기서는 세지 않는다)
+  const rose = prev === 0 ? 0 : buttons & ~prev
+  return { buttons, press: rose & 1 ? 'primary' : rose & 2 ? 'secondary' : null }
+}
+
 /** 누른 버튼 비트 (e.buttons 가 없으면 누른 버튼 하나로) */
 const buttonsOf = (e: PointerLike) => e.buttons ?? (e.button === 0 ? 1 : e.button === 2 ? 2 : 0)
 
@@ -158,10 +170,12 @@ function releaseAll() {
 /** 포인터를 떼거나 움직일 때를 창 전체에서 듣는다: 떼면 그 포인터만 빼고, 움직이면 드래그·두 손가락 확대를 계산한다 */
 export function usePointerTracking() {
   useEffect(() => {
-    // 마우스 버튼: 잠금 중엔 그대로 따라가고(왼쪽을 누른 채 오른쪽을 누르는 것도), 아니면 뗀 버튼만 지운다 (UI 를 누른 건 세지 않는다)
+    // 마우스 버튼: 다른 버튼을 누른 채 새로 누른 것도 여기서 잡는다 (followMouseButtons)
     const trackButtons = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
-      mouseButtons = isPointerLocked() ? e.buttons : mouseButtons & e.buttons
+      const next = followMouseButtons(mouseButtons, e.buttons, isPointerLocked())
+      mouseButtons = next.buttons
+      attackPress = next.press ?? attackPress
     }
     const release = (e: PointerEvent) => {
       trackButtons(e)
