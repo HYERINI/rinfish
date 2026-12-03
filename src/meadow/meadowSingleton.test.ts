@@ -139,16 +139,12 @@ describe('낮과 밤', () => {
     expect(skyNow.background.r).toBeLessThan(0.5)
   })
 
-  it('그림자 범위는 SHADOW_HALF 폭으로, 가운데(해 target)는 넘겨준 focus. 실내/바깥은 플레이어 자리로 본다', async () => {
+  it('그림자 범위는 은지 그대로 플레이어 둘레 ±22m (보는 쪽으로 옮기면 해 낮을 때 뒤쪽 그림자가 빠진다)', async () => {
     const { followMeadowSun, meadowWorld } = await import('./meadowSingleton')
-    const { SHADOW_HALF } = await import('../game/logic/shadowFocus')
-    const { skyNow } = await import('../game/scene/skyNow')
     const { sun } = meadowWorld().lights
-    expect([sun.shadow.camera.left, sun.shadow.camera.right, sun.shadow.camera.top, sun.shadow.camera.bottom]).toEqual([-SHADOW_HALF, SHADOW_HALF, SHADOW_HALF, -SHADOW_HALF])
-    const focus = new Vector3(20, 1, 30)
-    followMeadowSun(BEDROOM, 0.25, focus)
-    expect(sun.target.position.toArray()).toEqual(focus.toArray())
-    expect(skyNow.background.getHexString()).toBe('ffffff')
+    expect([sun.shadow.camera.left, sun.shadow.camera.right, sun.shadow.camera.top, sun.shadow.camera.bottom]).toEqual([-22, 22, 22, -22])
+    followMeadowSun(BEDROOM, 0.25)
+    expect(sun.target.position.toArray()).toEqual(BEDROOM.toArray())
   })
 
   it('해 방향은 은지 좌표를 180° 돌린 세계 방향 (아침 해는 은지 +x = 세계 -x 쪽)', async () => {
