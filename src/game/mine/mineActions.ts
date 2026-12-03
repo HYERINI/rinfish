@@ -1,5 +1,5 @@
 import { ITEMS } from '../data/meadowItems'
-import { LOWER_ARRIVE_Y, MINE_ARRIVE_Y, MINE_ENTRANCE, MINE_EXIT, MINE_LADDER, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, SCONCE_COST } from '../data/mine'
+import { LAVA_ARRIVE_Y, LAVA_LADDER, LOWER_ARRIVE_Y, MINE_ARRIVE_Y, MINE_ENTRANCE, MINE_EXIT, MINE_LADDER, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, SCONCE_COST } from '../data/mine'
 import { pickaxeOf } from '../data/pickaxe'
 import { hitOre, wallStage, type WallStage } from '../logic/mining'
 import { canMineOre, pickNameFor } from '../logic/smith'
@@ -25,9 +25,21 @@ export function leaveMine() {
   fadeThrough(() => session.requestTeleport(MINE_ENTRANCE.out))
 }
 
-/** 사다리 앞에서 E: 아래층으로 내려가거나(down) 깊은 굴로 올라온다 */
-export function climbMineLadder(down: boolean) {
+/** 사다리 앞에서 E: 아래층으로 내려가거나(down) 깊은 굴로 올라온다. lava: 아래층과 용암 굴 사이 사다리 */
+export function climbMineLadder(down: boolean, lava = false) {
   const session = useSessionStore.getState()
+  if (lava) {
+    session.clearNearby({ kind: down ? 'lavaLadderDown' : 'lavaLadderUp' })
+    fadeThrough(() => {
+      if (down) {
+        session.requestTeleport([LAVA_LADDER.upArrive[0], LAVA_LADDER.upArrive[1], LAVA_ARRIVE_Y])
+        session.notify(`🌋 용암 굴이에요 · 붉게 끓는 웅덩이를 밟으면 다쳐요. 돌아서 가면 ${ITEMS.ruby.name}가 있어요`)
+      } else {
+        session.requestTeleport([LAVA_LADDER.downArrive[0], LAVA_LADDER.downArrive[1], LOWER_ARRIVE_Y])
+      }
+    })
+    return
+  }
   session.clearNearby({ kind: down ? 'mineLadderDown' : 'mineLadderUp' })
   // 화면이 까매진 사이에 옮긴다
   fadeThrough(() => {

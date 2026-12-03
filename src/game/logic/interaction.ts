@@ -73,6 +73,9 @@ export type Interactable =
   /** 광산 사다리: 깊은 굴에서 아래층으로 · 아래층에서 깊은 굴로 */
   | { kind: 'mineLadderDown' }
   | { kind: 'mineLadderUp' }
+  /** 용암 굴 사다리: 아래층에서 용암 굴로 · 용암 굴에서 아래층으로 */
+  | { kind: 'lavaLadderDown' }
+  | { kind: 'lavaLadderUp' }
   /** 아래층 횃불 받침 (index: MINE_SCONCES 순서. 아직 불을 안 켠 것만) */
   | { kind: 'mineSconce'; index: number }
 
@@ -129,8 +132,8 @@ export type KeyAction =
   /** 광맥 캐기 (곡괭이를 들고 한 번 내려친다) */
   | { type: 'mineOre'; index: number }
   | { type: 'breakWall'; index: number }
-  /** 광산 사다리 오르내리기 (down = 아래층으로) */
-  | { type: 'mineLadder'; down: boolean }
+  /** 광산 사다리 오르내리기 (down = 내려간다, lava = 아래층과 용암 굴 사이 사다리) */
+  | { type: 'mineLadder'; down: boolean; lava?: boolean }
   /** 아래층 횃불 켜기 */
   | { type: 'lightTorch'; index: number }
 
@@ -221,6 +224,10 @@ export function resolveKeyAction(code: string, mode: Mode, nearby: Interactable 
         return { type: 'mineLadder', down: true }
       case 'mineLadderUp':
         return { type: 'mineLadder', down: false }
+      case 'lavaLadderDown':
+        return { type: 'mineLadder', down: true, lava: true }
+      case 'lavaLadderUp':
+        return { type: 'mineLadder', down: false, lava: true }
       case 'mineSconce':
         return { type: 'lightTorch', index: nearby.index }
       case 'stove':

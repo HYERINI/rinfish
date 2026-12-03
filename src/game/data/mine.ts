@@ -44,6 +44,42 @@ export const MINE_LADDER = {
   upArrive: [154.4, -28] as [number, number],
 }
 
+/**
+ * 용암 굴: 아래층의 사다리로 내려가는 네 번째 방. 바닥 곳곳에 용암 웅덩이가 있고 (밟으면 다친다), 그 빛으로 주변이 붉게 밝다.
+ * 루비는 여기서만 난다. 아래층보다 더 아래에, 동쪽으로 비켜 둔다 (광맥 찾기가 (x, z) 만 본다)
+ */
+export const MINE_LAVA = { x0: 182, x1: 210, z0: -40, z1: -16, floorY: -62, height: 5.5 }
+
+/** 용암 굴 사다리: 아래층 동쪽 벽 앞의 내려가는 자리(down)와 용암 굴 서쪽 벽의 올라가는 자리(up). MINE_LADDER 와 같은 방식 */
+export const LAVA_LADDER = {
+  down: [174.6, -30.8] as [number, number],
+  downArrive: [172.6, -30.8] as [number, number],
+  up: [183.8, -28] as [number, number],
+  upArrive: [186.4, -28] as [number, number],
+}
+
+/** 용암 웅덩이 (가운데 x, z, 반지름). 가운데 큰 웅덩이가 길을 막아 돌아가야 한다 */
+export const LAVA_POOLS: [number, number, number][] = [
+  [192, -22, 2.6],
+  [201, -20.5, 2],
+  [197.5, -29.5, 3.2],
+  [189.5, -35, 2.4],
+  [205, -34, 2.8],
+  [206.5, -26.5, 1.6],
+]
+
+/**
+ * 용암: dmg = 한 번 데는 피해, every = 데는 간격(초), edge = 웅덩이 가장자리에서 이만큼 안쪽부터 덴다 (가장자리 바위를 밟는 것은 괜찮다),
+ * hop = 발이 바닥에서 이만큼(m) 넘게 떠 있으면 안 덴다 (작은 웅덩이는 뛰어넘을 수 있다), reach = 웅덩이 빛이 닿는 거리 = 반지름 × 이 값 + 4
+ */
+export const LAVA = { dmg: 8, every: 0.7, edge: 0.25, hop: 0.6, reach: 2.2 }
+
+/** (x, z) 에 서 있고 발 높이가 feetY 일 때 용암에 데는가 */
+export function inLava(x: number, z: number, feetY: number): boolean {
+  if (feetY > MINE_LAVA.floorY + LAVA.hop) return false
+  return LAVA_POOLS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r - LAVA.edge)
+}
+
 /** 아래층 횃불 받침 자리 [x, z]. 불을 켜면 저장한다 (progressStore mineTorches, 이 순서) */
 export const MINE_SCONCES: [number, number][] = [
   [157, -21],
@@ -83,16 +119,23 @@ export const isUnderground = (y: number): boolean => y < UNDERGROUND_Y
 /** 몸 가운데가 이보다 낮으면 아래층이다 (위층 바닥 -30 과 아래층 바닥 -46 사이) */
 export const LOWER_Y = (MINE.floorY + MINE_LOWER.floorY) / 2
 
-export const isLowerFloor = (y: number): boolean => y < LOWER_Y
+/** 몸 가운데가 이보다 낮으면 용암 굴이다 (아래층 바닥 -46 과 용암 굴 바닥 -62 사이) */
+export const LAVA_Y = (MINE_LOWER.floorY + MINE_LAVA.floorY) / 2
+
+export const isLavaFloor = (y: number): boolean => y < LAVA_Y
+
+/** 아래층인가 (그 아래 용암 굴은 아니다) */
+export const isLowerFloor = (y: number): boolean => y < LOWER_Y && !isLavaFloor(y)
 
 /** 순간이동 높이: 바닥 위 1m 에 놓으면 살짝 떨어져 선다 (지상 y = 1 과 같은 방식) */
 export const MINE_ARRIVE_Y = MINE.floorY + 1
 export const LOWER_ARRIVE_Y = MINE_LOWER.floorY + 1
+export const LAVA_ARRIVE_Y = MINE_LAVA.floorY + 1
 
 /**
  * 광석마다: 캐는 데 필요한 곡괭이질 수(hits. 돌 곡괭이 기준, 좋은 곡괭이는 한 번에 더 깎는다), 다 캔 뒤 다시 생기는 시간(respawn, 초),
  * 한 번에 나오는 개수(n), 결정 색, 캐는 데 필요한 곡괭이 등급(tier, data/pickaxe PICKAXES 순서: 0 돌 · 1 구리 · 2 철).
- * 귀할수록 오래 캐고 늦게 다시 생긴다
+ * 귀할수록 오래 캐고 늦게 다시 생긴다. 루비는 용암 굴에서만 난다
  */
 export const ORES: Record<OreId, { hits: number; respawn: number; n: number; color: string; tier: number }> = {
   stone: { hits: 2, respawn: 45, n: 2, color: '#8d8f96', tier: 0 },
@@ -100,13 +143,15 @@ export const ORES: Record<OreId, { hits: number; respawn: number; n: number; col
   iron: { hits: 4, respawn: 100, n: 1, color: '#9fb0c2', tier: 1 },
   silver: { hits: 5, respawn: 150, n: 1, color: '#eef3fa', tier: 2 },
   gold: { hits: 6, respawn: 210, n: 1, color: '#ffd23f', tier: 2 },
+  ruby: { hits: 8, respawn: 300, n: 1, color: '#ff3b6b', tier: 2 },
 }
 
 /**
  * 광맥 자리 (세계 x, z). 벽을 따라 둔다. 안쪽(북동쪽)으로 갈수록 귀한 광석.
- * deep: 깊은 굴에 있다 (벽을 뚫어야 닿는다), lower: 아래층에 있다 (사다리로 내려간다. 캄캄해서 횃불을 켜야 보인다)
+ * deep: 깊은 굴에 있다 (벽을 뚫어야 닿는다), lower: 아래층에 있다 (사다리로 내려간다. 캄캄해서 횃불을 켜야 보인다),
+ * lava: 용암 굴에 있다 (웅덩이를 돌아가야 닿는다)
  */
-export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true; lower?: true }[] = [
+export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true; lower?: true; lava?: true }[] = [
   { ore: 'stone', x: 104, z: -17.6 },
   { ore: 'stone', x: 111, z: -17.6 },
   { ore: 'stone', x: 97.6, z: -27 },
@@ -137,10 +182,19 @@ export const ORE_NODES: { ore: OreId; x: number; z: number; deep?: true; lower?:
   { ore: 'silver', x: 155, z: -38.4, lower: true },
   { ore: 'iron', x: 151.6, z: -20.5, lower: true },
   { ore: 'iron', x: 151.6, z: -35.5, lower: true },
+  // 용암 굴: 루비는 웅덩이 너머 벽에
+  { ore: 'ruby', x: 195, z: -17.6, lava: true },
+  { ore: 'ruby', x: 208.4, z: -22, lava: true },
+  { ore: 'ruby', x: 208.4, z: -31, lava: true },
+  { ore: 'ruby', x: 200, z: -38.4, lava: true },
+  { ore: 'ruby', x: 192.5, z: -38.4, lava: true },
+  { ore: 'gold', x: 187, z: -17.6, lava: true },
+  { ore: 'gold', x: 203.5, z: -17.6, lava: true },
+  { ore: 'gold', x: 208.4, z: -37.5, lava: true },
 ]
 
 /** 광맥이 서 있는 바닥 높이 */
-export const oreFloorY = (node: { lower?: true }): number => (node.lower ? MINE_LOWER.floorY : MINE.floorY)
+export const oreFloorY = (node: { lower?: true; lava?: true }): number => (node.lava ? MINE_LAVA.floorY : node.lower ? MINE_LOWER.floorY : MINE.floorY)
 
 /** 광맥 바위의 충돌 반지름(m). 바위는 사람 키만 하다 (scene/mine/Mine.tsx ORE_HEIGHT) */
 export const ORE_RADIUS = 1

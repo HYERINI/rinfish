@@ -20,6 +20,8 @@ const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup'
   mineExit: '🪜 밖으로 나가기',
   mineLadderDown: '🪜 아래층으로 내려가기',
   mineLadderUp: '🪜 위층으로 올라가기',
+  lavaLadderDown: '🪜 용암 굴로 내려가기',
+  lavaLadderUp: '🪜 위층으로 올라가기',
 }
 
 const GATE_LABEL: Record<string, string> = {

@@ -97,7 +97,7 @@ export function runKeyAction(code: string): boolean {
       requestPickWall(action.index)
       break
     case 'mineLadder':
-      climbMineLadder(action.down)
+      climbMineLadder(action.down, action.lava === true)
       break
     case 'lightTorch':
       lightTorch(action.index)

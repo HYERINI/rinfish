@@ -6,7 +6,7 @@ import type { SpeciesId } from './animals'
  */
 
 /** 광산에서 캐는 광석 (은지 게임에는 없다. 가방·상인은 은지 물건과 같이 다룬다) */
-export type OreId = 'stone' | 'copper' | 'iron' | 'silver' | 'gold'
+export type OreId = 'stone' | 'copper' | 'iron' | 'silver' | 'gold' | 'ruby'
 export type RawItemId = 'beef' | 'pork' | 'boar' | 'venison' | 'rabbit' | 'foxmeat' | 'chicken' | 'egg' | 'bone' | 'fat' | 'pumpkin' | 'mushroom' | OreId
 export type MeadowDishId =
   | 'roast'
@@ -22,7 +22,7 @@ export type MeadowDishId =
   | 'mushroomfry'
   | 'friedegg'
   | 'omelet'
-/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 5종 */
+/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 6종 */
 export type ItemId = RawItemId | MeadowDishId
 export type ItemTag = 'meat' | 'dish'
 
@@ -67,7 +67,8 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   copper: { name: '구리 광석', icon: '🟠', tags: [], desc: '광산에서 곡괭이로 캔다' },
   iron: { name: '철광석', icon: '⚙️', tags: [], desc: '광산 안쪽 벽. 단단해서 오래 캔다' },
   silver: { name: '은광석', icon: '⚪', tags: [], desc: '광산 깊은 곳에 드물게' },
-  gold: { name: '금광석', icon: '🟡', tags: [], desc: '광산 가장 안쪽. 가장 비싸다' },
+  gold: { name: '금광석', icon: '🟡', tags: [], desc: '광산 깊은 곳. 비싸게 팔린다' },
+  ruby: { name: '루비', icon: '💎', tags: [], desc: '용암 굴에서만 난다. 가장 비싸다' },
 }
 
 /** 사전 순서 (가방·상점 카드 순서) */
@@ -75,7 +76,7 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[]
 /** 요리가 아닌 재료 (사전 순서. 같이 하기 loot 받는 쪽 검사) */
 export const RAW_ITEM_IDS = ITEM_IDS.filter((id) => !ITEMS[id].tags.includes('dish')) as RawItemId[]
 /** 광석 (사전 순서) */
-export const ORE_IDS: OreId[] = ['stone', 'copper', 'iron', 'silver', 'gold']
+export const ORE_IDS: OreId[] = ['stone', 'copper', 'iron', 'silver', 'gold', 'ruby']
 export const isOre = (id: string): id is OreId => (ORE_IDS as string[]).includes(id)
 export const MEADOW_DISH_IDS = ITEM_IDS.filter((id) => ITEMS[id].tags.includes('dish')) as MeadowDishId[]
 
