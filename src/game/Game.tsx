@@ -38,6 +38,7 @@ import { RangeHud } from './ui/RangeHud'
 import { resetGunRig } from './guns/gunRig'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { SleepOverlay } from './ui/SleepOverlay'
+import { FadeOverlay } from './ui/FadeOverlay'
 import { WeaknessOverlay } from './ui/WeaknessOverlay'
 import { Panels } from './ui/Panels'
 import { TouchControls } from './ui/TouchControls'
@@ -148,6 +149,7 @@ export function Game({ onExit, hub }: GameProps) {
         }
       />
       <SleepOverlay />
+      <FadeOverlay />
       <NoticeLayer />
       <LoadingScreen />
     </div>

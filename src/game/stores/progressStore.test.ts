@@ -529,6 +529,60 @@ describe('progressStore', () => {
     expect([store().coins, store().reserve.sniper]).toEqual([50, 25])
   })
 
+  it('광산: 다 캔 광맥 수를 세고, 무너뜨린 벽을 기억한다', () => {
+    expect(store().oreMined).toBe(0)
+    expect(store().countOreMined()).toBe(1)
+    expect(store().countOreMined()).toBe(2)
+    expect(store().mineWalls).toEqual([false])
+    store().openMineWall(0)
+    expect(store().mineWalls).toEqual([true])
+    // 없는 벽 번호는 무시한다
+    store().openMineWall(5)
+    expect(store().mineWalls).toEqual([true])
+  })
+
+  it('광산 값이 없는 예전 저장본은 0·닫힘, 깨진 값은 기본값, 맞는 값은 그대로', async () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { coins: 3 }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().oreMined).toBe(0)
+    expect(store().mineWalls).toEqual([false])
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { oreMined: -2, mineWalls: 'yes' }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().oreMined).toBe(0)
+    expect(store().mineWalls).toEqual([false])
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { oreMined: 14, mineWalls: [true, true, 'x'] }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().oreMined).toBe(14)
+    expect(store().mineWalls).toEqual([true])
+  })
+
+  it('대장간: 코인과 광석을 내고 곡괭이 등급이 오른다. 모자라면 이유를 돌려주고 아무것도 안 바뀐다', () => {
+    expect(store().pickTier).toBe(0)
+    expect(store().upgradePickaxe()).toBe('coins')
+    useProgressStore.setState({ coins: 150 })
+    expect(store().upgradePickaxe()).toBe('ores')
+    expect(store().coins).toBe(150)
+    for (let i = 0; i < 6; i++) store().addItem('stone')
+    for (let i = 0; i < 3; i++) store().addItem('copper')
+    expect(store().upgradePickaxe()).toBeNull()
+    expect(store().pickTier).toBe(1)
+    expect(store().coins).toBe(50)
+    expect(store().items.stone).toBe(0)
+    expect(store().items.copper).toBe(0)
+  })
+
+  it('곡괭이 등급이 없는 예전 저장본은 돌 곡괭이, 깨졌거나 너무 큰 값은 고친다', async () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { coins: 3 }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(0)
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { pickTier: 'iron' }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(0)
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ state: { pickTier: 9 }, version: 5 }))
+    await useProgressStore.persist.rehydrate()
+    expect(store().pickTier).toBe(2)
+  })
+
   it('사격장 최고 점수는 더 높을 때만 바뀐다', () => {
     expect(store().recordRangeScore(30)).toBe(true)
     expect(store().recordRangeScore(12)).toBe(false)
@@ -559,5 +613,24 @@ describe('onProgressSaved', () => {
     seen.mockClear()
     useProgressStore.getState().addPlayTime(1)
     expect(seen).not.toHaveBeenCalled()
+  })
+})
+
+describe('아래층 횃불 (lightMineTorch)', () => {
+  it('돌을 내고 불을 켠다. 켠 것은 다시 못 켜고, 돌이 모자라면 못 켠다', async () => {
+    const { MINE_SCONCES, SCONCE_COST } = await import('../data/mine')
+    const store = useProgressStore
+    store.setState({ items: { ...store.getState().items, stone: SCONCE_COST + 1 }, mineTorches: MINE_SCONCES.map(() => false) })
+    expect(store.getState().lightMineTorch(1)).toBe(true)
+    expect(store.getState().mineTorches[1]).toBe(true)
+    expect(store.getState().mineTorches[0]).toBe(false)
+    expect(store.getState().items.stone).toBe(1)
+    // 이미 켠 받침
+    expect(store.getState().lightMineTorch(1)).toBe(false)
+    // 돌이 모자라다
+    expect(store.getState().lightMineTorch(0)).toBe(false)
+    expect(store.getState().items.stone).toBe(1)
+    // 없는 번호
+    expect(store.getState().lightMineTorch(99)).toBe(false)
   })
 })

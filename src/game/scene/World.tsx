@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { MeadowLighting } from '../../meadow/MeadowLighting'
 import { MeadowInteractions } from '../../meadow/MeadowInteractions'
 import { RangeRunner } from '../../meadow/RangeRunner'
+import { MeadowSmithy } from '../../meadow/MeadowSmithy'
 import { MeadowVendors } from '../../meadow/MeadowVendors'
 import { MeadowWorld } from '../../meadow/MeadowWorld'
 import { NetBridge } from '../net/NetBridge'
@@ -38,7 +39,6 @@ import { PlayTimeTicker } from './PlayTimeTicker'
 import { RepairCutscene } from './zones/RepairCutscene'
 import { ZoneGates } from './zones/ZoneGates'
 
-
 preloadFacilityAssets()
 
 export function World() {
@@ -50,6 +50,7 @@ export function World() {
       <MeadowInteractions />
       <RangeRunner />
       <MeadowVendors />
+      <MeadowSmithy />
       <Docks />
       <Island />
       <IslandDecor />

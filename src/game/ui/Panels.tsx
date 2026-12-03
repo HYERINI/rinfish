@@ -11,6 +11,7 @@ import { Lobby } from './Lobby'
 import { MarketPanel } from './MarketPanel'
 import { MenuPanel } from './MenuPanel'
 import { RackPanel } from './RackPanel'
+import { SmithPanel } from './SmithPanel'
 import { SellPanel } from './SellPanel'
 import { UnlockPanel } from './UnlockPanel'
 import { VendorPanel } from './VendorPanel'
@@ -44,6 +45,8 @@ export function Panels({ onExit, hub }: { onExit?: () => void; hub?: HubHint }) 
       return <VendorPanel />
     case 'rack':
       return <RackPanel />
+    case 'smith':
+      return <SmithPanel />
     case 'wardrobe':
       return <CharacterCreator firstTime={!look} />
     default:

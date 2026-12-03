@@ -35,6 +35,7 @@ export type Mode =
   | 'bag'
   | 'vendor'
   | 'rack'
+  | 'smith'
 
 /** E 키로 상호작용할 수 있는 대상. fishingSpot 은 물가에 선 자리에서 그때그때 만든 낚시 자리 (logic/fishingEdge) */
 export type Interactable =
@@ -60,11 +61,20 @@ export type Interactable =
   | { kind: 'loot'; key: number; item: RawItemId }
   /** 사격장 무기 선반 */
   | { kind: 'rack' }
+  /** 마을 대장간 (도구 강화) */
+  | { kind: 'smithy' }
   /** 광산 입구 (지상의 빛나는 자리) · 광산 안 나가는 자리 */
   | { kind: 'mineEntrance' }
   | { kind: 'mineExit' }
   /** 광맥 (index: ORE_NODES 순서) */
   | { kind: 'ore'; index: number }
+  /** 금 간 벽 (index: MINE_WALLS 순서) */
+  | { kind: 'mineWall'; index: number }
+  /** 광산 사다리: 깊은 굴에서 아래층으로 · 아래층에서 깊은 굴로 */
+  | { kind: 'mineLadderDown' }
+  | { kind: 'mineLadderUp' }
+  /** 아래층 횃불 받침 (index: MINE_SCONCES 순서. 아직 불을 안 켠 것만) */
+  | { kind: 'mineSconce'; index: number }
 
 export function isSameInteractable(a: Interactable | null, b: Interactable): boolean {
   if (!a || a.kind !== b.kind) return false
@@ -76,6 +86,8 @@ export function isSameInteractable(a: Interactable | null, b: Interactable): boo
   if (a.kind === 'vendor' && b.kind === 'vendor') return a.id === b.id
   if (a.kind === 'loot' && b.kind === 'loot') return a.key === b.key
   if (a.kind === 'ore' && b.kind === 'ore') return a.index === b.index
+  if (a.kind === 'mineWall' && b.kind === 'mineWall') return a.index === b.index
+  if (a.kind === 'mineSconce' && b.kind === 'mineSconce') return a.index === b.index
   return true
 }
 
@@ -116,6 +128,11 @@ export type KeyAction =
   | { type: 'leaveMine' }
   /** 광맥 캐기 (곡괭이를 들고 한 번 내려친다) */
   | { type: 'mineOre'; index: number }
+  | { type: 'breakWall'; index: number }
+  /** 광산 사다리 오르내리기 (down = 아래층으로) */
+  | { type: 'mineLadder'; down: boolean }
+  /** 아래층 횃불 켜기 */
+  | { type: 'lightTorch'; index: number }
 
 /** 요리 연출을 건너뛰는 키 (E·Space·Enter·ESC). 수리 연출은 건너뛰지 않는다 */
 export function isCookingSkipKey(code: string): boolean {
@@ -190,12 +207,22 @@ export function resolveKeyAction(code: string, mode: Mode, nearby: Interactable 
         return { type: 'pickLoot', key: nearby.key }
       case 'rack':
         return { type: 'openMode', mode: 'rack' }
+      case 'smithy':
+        return { type: 'openMode', mode: 'smith' }
       case 'mineEntrance':
         return { type: 'enterMine' }
       case 'mineExit':
         return { type: 'leaveMine' }
       case 'ore':
         return { type: 'mineOre', index: nearby.index }
+      case 'mineWall':
+        return { type: 'breakWall', index: nearby.index }
+      case 'mineLadderDown':
+        return { type: 'mineLadder', down: true }
+      case 'mineLadderUp':
+        return { type: 'mineLadder', down: false }
+      case 'mineSconce':
+        return { type: 'lightTorch', index: nearby.index }
       case 'stove':
         // 가방의 요리법 탭이 열린다 (BagPanel 이 가스레인지 앞인지 본다)
         return { type: 'openMode', mode: 'bag' }

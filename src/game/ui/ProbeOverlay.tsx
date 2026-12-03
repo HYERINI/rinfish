@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { PROBE_SPOTS } from '../data/probeSpots'
 import { useQualityPreset } from '../input/touchDevice'
 import { frameStats } from '../logic/probeStats'
+import { moveLatency, netStats, sendRate } from '../net/netStats'
+import { remoteRig } from '../net/remoteRig'
 import { playerRig } from '../scene/Player'
+import { useNetStore } from '../stores/netStore'
 import { useSessionStore } from '../stores/sessionStore'
 import { safeLeft, safeTop } from './styles'
 
@@ -26,11 +29,29 @@ function setShadows(on: boolean) {
   })
 }
 
-type Shown = { fps: number; p95: number; calls: number; tris: number; renderMs: number; x: number; z: number }
+const ms = (sec: number) => `${Math.round(sec * 1000)}ms`
+
+/**
+ * 같이 하는 중이면 통신 지연: 서버 왕복 시간, 내가 모습을 보내는 빠르기, 다른 사람을 늦게 그리는 시간(평균),
+ * 그리고 셋을 더한 "남의 움직임이 내 화면에 보이기까지" 어림. 서버가 ping 에 답하지 않으면(옛 서버) 왕복 시간은 모른다. 혼자면 빈 목록
+ */
+function netParts(): string[] {
+  if (useNetStore.getState().phase !== 'online') return []
+  let sum = 0
+  for (const e of remoteRig.values()) sum += e.delay
+  const draw = remoteRig.size ? sum / remoteRig.size : null
+  const total = draw === null ? null : moveLatency(draw)
+  const parts = [netStats.rtt === null ? '왕복 ?' : `왕복 ${ms(netStats.rtt)}`, `보내기 ${sendRate()}/초`]
+  if (draw !== null) parts.push(`늦게 그리기 ${ms(draw)}`)
+  if (total !== null) parts.push(`움직임 지연 약 ${ms(total)}`)
+  return parts
+}
+
+type Shown = { fps: number; p95: number; calls: number; tris: number; renderMs: number; x: number; z: number; net: string[] }
 
 /**
  * 그리기 측정 창 (주소에 ?probe 를 붙였을 때만). 폰에서도 숫자를 볼 수 있게 1초마다
- * FPS·느린 프레임·드로우 콜·삼각형·그리기 CPU 시간·내 자리를 왼쪽 중간에 띄우고, 그림자 켜기/끄기와 측정 자리 이동 버튼을 둔다
+ * FPS·느린 프레임·드로우 콜·삼각형·그리기 CPU 시간·내 자리(같이 하는 중이면 통신 지연도)를 왼쪽 중간에 띄우고, 그림자 켜기/끄기와 측정 자리 이동 버튼을 둔다
  */
 export function ProbeOverlay() {
   const [shown, setShown] = useState<Shown | null>(null)
@@ -60,6 +81,7 @@ export function ProbeOverlay() {
         renderMs: ms.length ? Math.round((ms.reduce((a, b) => a + b, 0) / ms.length) * 10) / 10 : 0,
         x: Math.round(playerRig.position.x),
         z: Math.round(playerRig.position.z),
+        net: netParts(),
       })
       deltas.current = []
       renders.current = []
@@ -90,6 +112,12 @@ export function ProbeOverlay() {
             그리기 CPU {shown.renderMs}ms
             <br />
             자리 ({shown.x}, {shown.z}) · DPR {Array.isArray(dpr) ? dpr.join('~') : dpr}
+            {shown.net.map((p) => (
+              <span key={p}>
+                <br />
+                {p}
+              </span>
+            ))}
           </div>
           <button type="button" style={btn} onClick={toggleShadows}>
             그림자 {shadows ? '끄기' : '켜기'}

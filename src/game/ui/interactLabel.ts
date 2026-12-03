@@ -1,10 +1,10 @@
 import { MEADOW_DOORS, MEADOW_VENDORS } from '../data/meadow'
 import { MARKET } from '../data/market'
 import { ITEMS } from '../data/meadowItems'
-import { ORE_NODES } from '../data/mine'
+import { ORE_NODES, SCONCE_COST } from '../data/mine'
 import type { Interactable } from '../logic/interaction'
 
-const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup' | 'door' | 'vendor' | 'loot' | 'ore'>, string> = {
+const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup' | 'door' | 'vendor' | 'loot' | 'ore' | 'mineWall' | 'mineSconce'>, string> = {
   fishingSpot: '낚시하기',
   sellBox: '물고기 팔기',
   gearShop: '장비 상점',
@@ -15,8 +15,11 @@ const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup'
   bed: '🛏️ 잠자기',
   stove: '🍳 요리하기 (요리법 보기)',
   rack: '🔫 무기 고르기',
+  smithy: '⚒️ 대장간 (도구 강화)',
   mineEntrance: '⛏️ 광산 들어가기',
   mineExit: '🪜 밖으로 나가기',
+  mineLadderDown: '🪜 아래층으로 내려가기',
+  mineLadderUp: '🪜 위층으로 올라가기',
 }
 
 const GATE_LABEL: Record<string, string> = {
@@ -39,6 +42,8 @@ export function interactLabel(target: Interactable): string {
     const ore = ORE_NODES[target.index]?.ore
     return ore ? `⛏️ ${ITEMS[ore].name} 캐기` : '⛏️ 캐기'
   }
+  if (target.kind === 'mineWall') return '⛏️ 금 간 벽 부수기'
+  if (target.kind === 'mineSconce') return `🔥 횃불 켜기 (${ITEMS.stone.name} ${SCONCE_COST}개)`
   if (target.kind === 'dock') return target.dir === 'toIsland' ? '⛵ 배 타기 (섬으로)' : '⛵ 배 타기 (초원으로)'
   return LABEL[target.kind]
 }

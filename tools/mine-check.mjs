@@ -89,9 +89,13 @@ window.__click = (text) => {
 };
 true`)
 await until(`document.body.innerText.includes('혼자 하기')`, 120000)
-await until(`!document.body.innerText.includes('헤엄쳐 오는 중')`, 240000)
+// 로딩 화면("섬과 마을 사이로 배가 오가는 중…")이 걷힐 때까지 기다린다: 로비 앞에서 한 번, 들어간 뒤 한 번
+await until(`!document.body.innerText.includes('배가 오가는 중')`, 240000)
 await evaluate(`__click('혼자 하기')`)
+await until(`document.body.innerText.includes('WASD')`, 240000)
 await wait(1500)
+await until(`!document.body.innerText.includes('배가 오가는 중')`, 240000)
+await wait(3000)
 
 const pos = `(async () => { const { playerRig } = await __mod('/src/game/scene/Player.tsx'); return [playerRig.position.x, playerRig.position.y, playerRig.position.z] })()`
 const teleport = (p) => `(async () => { const { useSessionStore } = await __mod('/src/game/stores/sessionStore.ts'); useSessionStore.getState().requestTeleport(${JSON.stringify(p)}); return true })()`
@@ -128,6 +132,9 @@ for (let i = 0; i < mine.ORES.stone.hits; i++) {
   await key('KeyE')
   await wait(1100)
   if (i === 0) {
+    // 느린 기계에선 1.1초 안에 곡괭이가 안 꽂힐 수 있다: 꽂힌 뒤에 본다
+    await until(`(async () => { const { mineRig } = await __mod('/src/game/mine/mineRig.ts'); return mineRig.nodes[${stone}].left < ${mine.ORES.stone.hits} })()`, 15000)
+    await wait(600)
     await shot('3-mining')
     // 한 번 치고 가만히 있어도 광맥을 본 채로 있다 (가까운 카메라의 "멈추면 카메라 쪽으로 돌아서기"에 끌려가지 않는다)
     const turned = await evaluate(`(async () => { const { playerRig } = await __mod('/src/game/scene/Player.tsx'); const want = Math.atan2(${n0.x} - playerRig.position.x, ${n0.z} - playerRig.position.z); return Math.abs(Math.atan2(Math.sin(playerRig.facing - want), Math.cos(playerRig.facing - want))) })()`)

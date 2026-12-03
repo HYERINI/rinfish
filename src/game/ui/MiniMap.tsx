@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { MEADOW_DOCK, MEADOW_RECT, areaToWorld, type Rect } from '../data/meadow'
+import { MEADOW_DOCK, MEADOW_RECT, MEADOW_SMITHY, areaToWorld, toWorld, type Rect } from '../data/meadow'
 import { MINE_ENTRANCE } from '../data/mine'
 import { ISLAND_RADIUS, ZONES } from '../data/zones'
 import { MAP_BOUNDS, MAP_PX_PER_M, fitBigMap, mapPixel, miniMapPoint } from '../logic/mapView'
@@ -82,10 +82,16 @@ function arrow(g: CanvasRenderingContext2D, x: number, y: number, angle: number,
   g.restore()
 }
 
-/** 광산 입구 표시: 어두운 동그라미에 곡괭이. 지도가 돌아도 똑바로 서 있게 정적 지도가 아니라 매번 위에 그린다 */
-function mineMark(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  g.fillStyle = '#4e4a45'
-  g.strokeStyle = '#ffd23f'
+/** 지도 표시 모양: 광산 입구(어두운 동그라미에 곡괭이), 대장간(갈색 동그라미에 망치) */
+const MINE_MARK = { glyph: '⛏', fill: '#4e4a45', ring: '#ffd23f' }
+const SMITHY_MARK = { glyph: '⚒', fill: '#8d5a2b', ring: '#ffe0b2' }
+/** 대장간 자리 (세계 좌표) */
+const SMITHY_AT = toWorld(...MEADOW_SMITHY.at)
+
+/** 동그라미 표시. 지도가 돌아도 똑바로 서 있게 정적 지도가 아니라 매번 위에 그린다 */
+function placeMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, mark: typeof MINE_MARK) {
+  g.fillStyle = mark.fill
+  g.strokeStyle = mark.ring
   g.lineWidth = Math.max(1.5, size * 0.18)
   g.beginPath()
   g.arc(x, y, size, 0, Math.PI * 2)
@@ -95,7 +101,7 @@ function mineMark(g: CanvasRenderingContext2D, x: number, y: number, size: numbe
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillStyle = '#fff'
-  g.fillText('⛏', x, y + size * 0.08)
+  g.fillText(mark.glyph, x, y + size * 0.08)
 }
 
 /** 같이 하는 사람들 마지막 위치 [x, z] */
@@ -159,7 +165,12 @@ export function MiniMap() {
           const edge = r - 22
           const far = d > edge
           const f = far ? edge / d : 1
-          mineMark(g, r + sx * f, r + sy * f, far ? 15 : 20)
+          placeMark(g, r + sx * f, r + sy * f, far ? 15 : 20, MINE_MARK)
+        }
+        // 대장간: 미니맵 안에 들어올 때만 (마을에 오면 보인다)
+        {
+          const [sx, sy] = miniMapPoint(SMITHY_AT[0] - x, SMITHY_AT[1] - z, playerRig.yaw, k)
+          if (Math.hypot(sx, sy) < r - 16) placeMark(g, r + sx, r + sy, 16, SMITHY_MARK)
         }
         for (const [qx, qz] of peers()) {
           const [sx, sy] = miniMapPoint(qx - x, qz - z, playerRig.yaw, k)
@@ -180,7 +191,8 @@ export function MiniMap() {
         g.clearRect(0, 0, L.width, L.height)
         g.drawImage(map, f.ox, f.oy, (map.width / MAP_PX_PER_M) * f.scale, (map.height / MAP_PX_PER_M) * f.scale)
         const at = (wx: number, wz: number): [number, number] => [f.ox + (wx - MAP_BOUNDS.x0) * f.scale, f.oy + (wz - MAP_BOUNDS.z0) * f.scale]
-        mineMark(g, ...at(MINE_ENTRANCE.mound[0], MINE_ENTRANCE.mound[1]), 17)
+        placeMark(g, ...at(MINE_ENTRANCE.mound[0], MINE_ENTRANCE.mound[1]), 17, MINE_MARK)
+        placeMark(g, ...at(SMITHY_AT[0], SMITHY_AT[1]), 14, SMITHY_MARK)
         for (const [qx, qz] of peers()) {
           const [sx, sy] = at(qx, qz)
           g.fillStyle = '#ffeb3b'
