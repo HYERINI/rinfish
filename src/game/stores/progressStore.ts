@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { HERD_PLAN, LIVESTOCK, PASTURE_COST, type LivestockId } from '../data/animals'
 import { TANK_LEVELS, TANK_TYPES } from '../data/aquarium'
 import { AQUARIUM, HUNGER, STAMINA } from '../data/balance'
 import { BAIT_IDS, type BaitId } from '../data/bait'
@@ -95,6 +96,10 @@ type ProgressData = {
   pickTier: number
   /** 아래층에서 불을 켠 횃불 받침 (MINE_SCONCES 순서). 켠 불은 다음에 와도 켜져 있다 */
   mineTorches: boolean[]
+  /** 목장을 지었나 (코인 PASTURE_COST). 지어야 울타리가 서고, 끌고 온 가축이 거기서 산다 */
+  pastureBuilt: boolean
+  /** 목장에 사는 가축 수 (종마다). 다음에 와도 목장에 있다 */
+  penned: Record<LivestockId, number>
 }
 
 
@@ -174,6 +179,11 @@ type ProgressActions = {
   lightMineTorch: (index: number) => boolean
   /** 대장간: 곡괭이를 한 등급 올린다 (코인과 광석을 낸다). 올렸으면 null, 못 올리면 이유 */
   upgradePickaxe: () => UpgradeBlock | null
+  /** 목장 짓기: 코인 PASTURE_COST 를 낸다. 이미 지었거나 코인이 모자라면 false */
+  buildPasture: () => boolean
+  /** 끌고 온 가축이 목장에 들어왔다 / 목장의 가축이 죽었다 */
+  penAnimal: (sp: LivestockId) => void
+  losePenned: (sp: LivestockId) => void
 }
 
 export const INITIAL_PROGRESS: ProgressData = {
@@ -201,9 +211,19 @@ export const INITIAL_PROGRESS: ProgressData = {
   mineWalls: MINE_WALLS.map(() => false),
   pickTier: 0,
   mineTorches: MINE_SCONCES.map(() => false),
+  pastureBuilt: false,
+  penned: { cow: 0, pig: 0, chick: 0 },
 }
 
+/** 종마다 목장에 살 수 있는 최대 수 = 세상에 있는 수 (data/animals HERD_PLAN) */
+const PEN_MAX = Object.fromEntries(LIVESTOCK.map((sp) => [sp, HERD_PLAN.find((p) => p.sp === sp)?.n ?? 0])) as Record<LivestockId, number>
+
 // --- 저장본 검증: 타입이 틀린 값은 버리고 초기값을 쓴다 ---
+
+function readPenned(v: unknown): Record<LivestockId, number> {
+  const src = (typeof v === 'object' && v !== null ? v : {}) as Record<string, unknown>
+  return Object.fromEntries(LIVESTOCK.map((sp) => [sp, Math.min(PEN_MAX[sp], readCount(src[sp], 0))])) as Record<LivestockId, number>
+}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -641,6 +661,17 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
         return true
       },
 
+      buildPasture: () => {
+        const s = get()
+        if (s.pastureBuilt || s.coins < PASTURE_COST) return false
+        set({ coins: s.coins - PASTURE_COST, pastureBuilt: true })
+        return true
+      },
+
+      penAnimal: (sp) => set((s) => ({ penned: { ...s.penned, [sp]: Math.min(PEN_MAX[sp], s.penned[sp] + 1) } })),
+
+      losePenned: (sp) => set((s) => ({ penned: { ...s.penned, [sp]: Math.max(0, s.penned[sp] - 1) } })),
+
       upgradePickaxe: () => {
         const s = get()
         const r = upgradePick(s.coins, s.items, s.pickTier)
@@ -699,6 +730,9 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
           mineWalls: readFlags(saved.mineWalls, current.mineWalls),
           mineTorches: readFlags(saved.mineTorches, current.mineTorches),
           pickTier: Math.min(MAX_PICK_TIER, readCount(saved.pickTier, current.pickTier)),
+          pastureBuilt: saved.pastureBuilt === true,
+          // 목장을 안 지었으면 가축도 없다. 종마다 세상에 있는 수를 넘지 않는다
+          penned: readPenned(saved.pastureBuilt === true ? saved.penned : null),
         }
       },
     },

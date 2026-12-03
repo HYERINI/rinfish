@@ -7,7 +7,9 @@ import type { SpeciesId } from './animals'
 
 /** 광산에서 캐는 광석 (은지 게임에는 없다. 가방·상인은 은지 물건과 같이 다룬다) */
 export type OreId = 'stone' | 'copper' | 'iron' | 'silver' | 'gold' | 'ruby'
-export type RawItemId = 'beef' | 'pork' | 'boar' | 'venison' | 'rabbit' | 'foxmeat' | 'chicken' | 'egg' | 'bone' | 'fat' | 'pumpkin' | 'mushroom' | OreId
+/** 도구로 쓰는 물건 (은지 게임에는 없다): 밧줄 = 가축을 묶어 목장으로 데려온다. 쓰고 나면 돌아온다 */
+export type GearItemId = 'rope'
+export type RawItemId = 'beef' | 'pork' | 'boar' | 'venison' | 'rabbit' | 'foxmeat' | 'chicken' | 'egg' | 'bone' | 'fat' | 'pumpkin' | 'mushroom' | OreId | GearItemId
 export type MeadowDishId =
   | 'roast'
   | 'skewer'
@@ -22,7 +24,7 @@ export type MeadowDishId =
   | 'mushroomfry'
   | 'friedegg'
   | 'omelet'
-/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 6종 */
+/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 6종 + 밧줄 */
 export type ItemId = RawItemId | MeadowDishId
 export type ItemTag = 'meat' | 'dish'
 
@@ -69,6 +71,8 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   silver: { name: '은광석', icon: '⚪', tags: [], desc: '광산 깊은 곳에 드물게' },
   gold: { name: '금광석', icon: '🟡', tags: [], desc: '광산 깊은 곳. 비싸게 팔린다' },
   ruby: { name: '루비', icon: '💎', tags: [], desc: '용암 굴에서만 난다. 가장 비싸다' },
+  // 도구 (잡화점에서 산다)
+  rope: { name: '밧줄', icon: '🪢', tags: [], desc: '소·돼지·병아리를 묶어 목장으로 데려온다. 하나에 한 마리, 풀면 돌아온다' },
 }
 
 /** 사전 순서 (가방·상점 카드 순서) */

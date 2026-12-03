@@ -1,3 +1,4 @@
+import type { LivestockId } from '../data/animals'
 import { BAITS, NO_BAIT_KEY, type BaitId } from '../data/bait'
 import type { RawItemId } from '../data/meadowItems'
 import type { VendorId } from '../data/meadowPrices'
@@ -59,6 +60,10 @@ export type Interactable =
   | { kind: 'vendor'; id: VendorId }
   /** 바닥에 떨어진 사냥 전리품 (key: hunt/animalRig 번호) */
   | { kind: 'loot'; key: number; item: RawItemId }
+  /** 목장 터 (아직 안 지었을 때: 코인을 내고 짓는다) */
+  | { kind: 'pastureSite' }
+  /** 숲의 가축 (id: 동물 번호). led: 내가 밧줄로 끌고 있다 (E 로 푼다), 아니면 E 로 밧줄을 건다 */
+  | { kind: 'animal'; id: number; sp: LivestockId; led: boolean }
   /** 사격장 무기 선반 */
   | { kind: 'rack' }
   /** 마을 대장간 (도구 강화) */
@@ -91,6 +96,7 @@ export function isSameInteractable(a: Interactable | null, b: Interactable): boo
   if (a.kind === 'ore' && b.kind === 'ore') return a.index === b.index
   if (a.kind === 'mineWall' && b.kind === 'mineWall') return a.index === b.index
   if (a.kind === 'mineSconce' && b.kind === 'mineSconce') return a.index === b.index
+  if (a.kind === 'animal' && b.kind === 'animal') return a.id === b.id && a.led === b.led
   return true
 }
 
@@ -136,6 +142,10 @@ export type KeyAction =
   | { type: 'mineLadder'; down: boolean; lava?: boolean }
   /** 아래층 횃불 켜기 */
   | { type: 'lightTorch'; index: number }
+  /** 목장 짓기 */
+  | { type: 'buildPasture' }
+  /** 가축에 밧줄 걸기 (led 면 풀기) */
+  | { type: 'leash'; id: number; led: boolean }
 
 /** 요리 연출을 건너뛰는 키 (E·Space·Enter·ESC). 수리 연출은 건너뛰지 않는다 */
 export function isCookingSkipKey(code: string): boolean {
@@ -230,6 +240,10 @@ export function resolveKeyAction(code: string, mode: Mode, nearby: Interactable 
         return { type: 'mineLadder', down: false, lava: true }
       case 'mineSconce':
         return { type: 'lightTorch', index: nearby.index }
+      case 'pastureSite':
+        return { type: 'buildPasture' }
+      case 'animal':
+        return { type: 'leash', id: nearby.id, led: nearby.led }
       case 'stove':
         // 가방의 요리법 탭이 열린다 (BagPanel 이 가스레인지 앞인지 본다)
         return { type: 'openMode', mode: 'bag' }

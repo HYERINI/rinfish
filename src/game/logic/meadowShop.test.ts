@@ -11,11 +11,12 @@ describe('마을 상인 가격 (스펙 표)', () => {
     expect(sellPrice('roast')).toBe(22)
     expect(sellPrice('boarstew')).toBe(46)
   })
-  it('사는 값: 달걀 8 · 호박 12 · 버섯 8', () => {
-    expect(BUY_PRICE).toEqual({ egg: 8, pumpkin: 12, mushroom: 8 })
+  it('사는 값: 달걀 8 · 호박 12 · 버섯 8 · 밧줄 40', () => {
+    expect(BUY_PRICE).toEqual({ egg: 8, pumpkin: 12, mushroom: 8, rope: 40 })
   })
-  it('모든 물건은 누군가 산다 (팔 곳 없는 물건이 없다)', () => {
-    for (const id of ITEM_IDS) expect(Object.values(VENDOR_TRADE).some((v) => v.buys(id))).toBe(true)
+  it('모든 물건은 누군가 산다 (팔 곳 없는 물건이 없다). 밧줄만 빼고: 도구라 되팔지 않는다', () => {
+    expect(VENDOR_TRADE.general.sells).toEqual(['rope'])
+    for (const id of ITEM_IDS.filter((x) => x !== 'rope')) expect(Object.values(VENDOR_TRADE).some((v) => v.buys(id))).toBe(true)
   })
 })
 

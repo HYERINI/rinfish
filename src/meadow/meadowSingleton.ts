@@ -1,5 +1,5 @@
 import { Box3, PointLight, type Mesh, type Object3D, type Vector3 } from 'three'
-import { MEADOW_SMITHY, MEADOW_VENDORS } from '../game/data/meadow'
+import { MEADOW_OFFSET_X, MEADOW_SMITHY, MEADOW_VENDORS } from '../game/data/meadow'
 import { ISLAND_LANTERNS } from '../game/data/zones'
 import { skyNow } from '../game/scene/skyNow'
 import { DayNight } from './vendor/daynight.js'
@@ -52,6 +52,16 @@ export function islandLanterns(): PointLight[] {
     return l
   })
   return lanterns
+}
+
+/** 나무·바위 반지름 (m): 동물이 이만큼 비켜 간다 */
+const OBSTACLE_R = { tree: 0.55, rock: 0.85 }
+let obstacles: { x: number; z: number; r: number }[] | null = null
+
+/** 동물이 비켜 갈 나무·바위 (세계 좌표. 은지 숲 배치에서 한 번 만든다) */
+export function meadowObstacles(): readonly { x: number; z: number; r: number }[] {
+  obstacles ??= meadowWorld().outdoor.decor.map((d) => ({ x: MEADOW_OFFSET_X - d.x, z: -d.z, r: OBSTACLE_R[d.kind] }))
+  return obstacles
 }
 
 /** 은지 낮과 밤 (해·하늘빛·가로등·섬 등불을 움직인다) */

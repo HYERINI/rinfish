@@ -12,6 +12,8 @@ import { NetBridge } from '../net/NetBridge'
 import { Animals } from './animals/Animals'
 import { HerdRunner } from './animals/HerdRunner'
 import { LootItems } from './animals/LootItems'
+import { LeadRopes } from './animals/LeadRopes'
+import { Pasture } from './animals/Pasture'
 import { MeleeController } from './melee/MeleeController'
 import { Mine } from './mine/Mine'
 import { MineController } from './mine/MineController'
@@ -85,6 +87,8 @@ export function World() {
           <Animals />
         </Suspense>
         <LootItems />
+        <Pasture />
+        <LeadRopes />
       </Surface>
       <MeadowInteractions />
       <RangeRunner />

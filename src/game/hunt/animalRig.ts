@@ -3,6 +3,7 @@ import { NET } from '../data/net'
 import { herdAt, pushHerd, type HerdSample } from '../logic/animalInterp'
 import { calmHerd, herdViews, newHerd, type AnimalView, type Herd } from '../logic/animalSim'
 import { dropLoot, type Loot } from '../logic/loot'
+import { useProgressStore } from '../stores/progressStore'
 
 /**
  * 들판 동물과 전리품. 매 프레임 읽고 바뀌는 값이라 React 상태가 아닌 모듈 객체에 둔다 (net/remoteRig 와 같은 방식).
@@ -22,9 +23,9 @@ let room: HerdSample[] = []
 let loot: Loot[] = []
 let lootKey = 1
 
-/** 혼자 할 때 무리 (처음 부를 때 만든다) */
+/** 혼자 할 때 무리 (처음 부를 때 만든다). 목장에 데려다 둔 가축(저장된 수)은 목장에서 시작한다 */
 export function soloHerd(): Herd {
-  solo ??= newHerd()
+  solo ??= newHerd(Math.random, useProgressStore.getState().penned)
   return solo
 }
 

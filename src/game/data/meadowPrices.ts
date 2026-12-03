@@ -26,13 +26,15 @@ export const SELL_PRICE: Record<RawItemId, number> = {
   gold: 55,
   // 용암을 피해 다녀야 캘 수 있어서 금의 두 배가 넘는다
   ruby: 130,
+  // 밧줄은 되팔 일이 없다 (사는 가게가 없다)
+  rope: 10,
 }
 
 /** 요리 파는 값: 포만감 × 6 + 10 (22~46) */
 export const DISH_PRICE = { perSate: 6, base: 10 }
 
 /** 상인이 파는 물건과 값 (달걀·호박·버섯만) */
-export const BUY_PRICE: Partial<Record<ItemId, number>> = { egg: 8, pumpkin: 12, mushroom: 8 }
+export const BUY_PRICE: Partial<Record<ItemId, number>> = { egg: 8, pumpkin: 12, mushroom: 8, rope: 40 }
 
 /**
  * 농산물 가게 하루 수량: 게임 하루(06:00 ~ 다음 06:00)에 물건마다 이만큼만 판다 (사람마다 따로, 저장된다).
@@ -60,6 +62,6 @@ export const VENDOR_IDS: VendorId[] = ['butcher', 'general', 'grocer']
 /** 누가 무엇을 사고(buys) 파는지(sells). 은지 VENDORS 그대로: 정육점 고기·요리 삼 / 잡화점 뼈·비계·광석 삼 (탄약은 AMMO_PACKS) / 농산물 사고팜 */
 export const VENDOR_TRADE: Record<VendorId, { buys: (id: ItemId) => boolean; sells: ItemId[] }> = {
   butcher: { buys: (id) => hasTag(id, 'meat') || hasTag(id, 'dish'), sells: [] },
-  general: { buys: (id) => id === 'bone' || id === 'fat' || isOre(id), sells: [] },
+  general: { buys: (id) => id === 'bone' || id === 'fat' || isOre(id), sells: ['rope'] },
   grocer: { buys: (id) => id === 'egg' || id === 'pumpkin' || id === 'mushroom', sells: ['egg', 'pumpkin', 'mushroom'] },
 }
