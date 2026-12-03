@@ -16,7 +16,6 @@ let roomLamps: PointLight[] = []
 /** 방 조명마다 그 방 id (roomLamps 와 같은 순서) */
 let roomLampRooms: string[] = []
 let lanterns: PointLight[] | null = null
-let ready: Promise<void> | null = null
 /** 은지 방 조명 세기 */
 const ROOM_LAMP = 5
 
