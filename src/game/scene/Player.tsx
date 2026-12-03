@@ -409,7 +409,8 @@ export function Player() {
       z = boatAt.z
       y = boatAt.y
     } else {
-      const held = clampToLand(playerRig.position, p)
+      // 광산 안은 벽이 막는다: 땅 가장자리로 붙잡지 않는다 (용암 굴은 초원 사각형 밖까지 뻗어 있어서, 붙잡으면 방 한가운데서 보이지 않는 벽에 막힌다)
+      const held = isUnderground(p.y) ? p : clampToLand(playerRig.position, p)
       x = held.x
       z = held.z
       if (x !== p.x || z !== p.z) rb.setTranslation({ x, y: p.y, z }, true)

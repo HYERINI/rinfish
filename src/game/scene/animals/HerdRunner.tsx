@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { isIndoor } from '../../data/meadow'
+import { isUnderground } from '../../data/mine'
 import { ME, setHurtHandler, setSoloHerd, soloHerd } from '../../hunt/animalRig'
 import { stepHerd } from '../../logic/animalSim'
 import { clampDelta, restStops } from '../../logic/time'
@@ -23,8 +24,9 @@ export function HerdRunner() {
   useFrame((_, delta) => {
     if (useNetStore.getState().phase !== 'off') return
     if (restStops(useSessionStore.getState().mode, useDayStore.getState().seq?.kind)) return
-    const { x, z } = playerRig.position
-    const r = stepHerd(soloHerd(), [{ id: ME, x, z, indoor: isIndoor(x, z) }], clampDelta(delta))
+    const { x, y, z } = playerRig.position
+    // 광산 안에 있으면 동물에게는 내가 없다 (광산 아래층이 들판 바로 밑이라, 자리(x, z)만 보면 땅속의 나를 보고 달아나거나 들이받는다)
+    const r = stepHerd(soloHerd(), isUnderground(y) ? [] : [{ id: ME, x, z, indoor: isIndoor(x, z) }], clampDelta(delta))
     setSoloHerd(r.herd)
     for (const e of r.events) if (e.type === 'attack' && e.target === ME) takeHit(e.dmg)
   })

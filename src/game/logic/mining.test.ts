@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAVE_LIGHT, LOWER_PILLARS, LOWER_Y, MINE, MINE_DEEP, MINE_LADDER, MINE_LOWER, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, ORE_RADIUS, PICK, SCONCE_COST, WALL_REACH, isLowerFloor, isUnderground, oreFloorY } from '../data/mine'
+import { CAVE_LIGHT, LAVA, LAVA_LADDER, LAVA_POOLS, LAVA_Y, LOWER_PILLARS, LOWER_Y, MINE, MINE_DEEP, MINE_LADDER, MINE_LAVA, MINE_LOWER, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, ORE_RADIUS, PICK, SCONCE_COST, WALL_REACH, inLava, isLavaFloor, isLowerFloor, isUnderground, oreFloorY } from '../data/mine'
 import { CAVE_MAX_LIGHTS } from '../scene/mine/caveMaterial'
 import { PICK_IDLE, freshNodes, hitOre, nearestOre, nearestWall, pickHitDue, pickProgress, regrowOres, startPick, wallDistance, wallStage, type OreSpot, type WallSpot } from './mining'
 
@@ -108,9 +108,9 @@ describe('광산 자리 (data/mine)', () => {
       expect(w.hits).toBeGreaterThan(0)
     }
   })
-  it('깊은 굴 광맥은 깊은 굴 안에, 아래층 광맥은 아래층 안에, 나머지는 첫 방 안에 있다. 통로를 막지 않는다', () => {
+  it('깊은 굴 광맥은 깊은 굴 안에, 아래층 광맥은 아래층 안에, 용암 굴 광맥은 용암 굴 안에, 나머지는 첫 방 안에 있다. 통로를 막지 않는다', () => {
     for (const n of ORE_NODES) {
-      const room = n.lower ? MINE_LOWER : n.deep ? MINE_DEEP : MINE
+      const room = n.lava ? MINE_LAVA : n.lower ? MINE_LOWER : n.deep ? MINE_DEEP : MINE
       expect(n.x).toBeGreaterThan(room.x0)
       expect(n.x).toBeLessThan(room.x1)
       expect(n.z).toBeGreaterThan(room.z0)
@@ -188,5 +188,81 @@ describe('아래층 (data/mine)', () => {
     const ores = ORE_NODES.filter((n) => n.lower).map((n) => n.ore)
     expect(ores.filter((o) => o === 'gold').length).toBeGreaterThanOrEqual(3)
     expect(ores).toContain('silver')
+  })
+})
+
+describe('용암 굴 (data/mine)', () => {
+  const inRoom = (x: number, z: number, margin: number) => x > MINE_LAVA.x0 + margin && x < MINE_LAVA.x1 - margin && z > MINE_LAVA.z0 + margin && z < MINE_LAVA.z1 - margin
+  it('다른 방과 (x, z) 가 겹치지 않는다 (광맥 찾기가 높이를 안 본다)', () => {
+    for (const room of [MINE, MINE_DEEP, MINE_LOWER]) expect(MINE_LAVA.x0).toBeGreaterThan(room.x1 + 2)
+  })
+  it('높이로 층을 가른다: 용암 굴은 아래층이 아니고, 아래층은 용암 굴이 아니다', () => {
+    expect(isLavaFloor(MINE_LAVA.floorY + 1)).toBe(true)
+    expect(isLowerFloor(MINE_LAVA.floorY + 1)).toBe(false)
+    expect(isUnderground(MINE_LAVA.floorY + 1)).toBe(true)
+    expect(isLavaFloor(MINE_LOWER.floorY + 1)).toBe(false)
+    expect(isLowerFloor(MINE_LOWER.floorY + 1)).toBe(true)
+    expect(LAVA_Y).toBeLessThan(MINE_LOWER.floorY)
+    expect(oreFloorY({ lava: true })).toBe(MINE_LAVA.floorY)
+  })
+  it('사다리: 내려가는 자리는 아래층 안, 올라가는 자리는 용암 굴 안. 닿는 자리는 E 자리에서 떨어져 있고 용암 밖이다', () => {
+    for (const [x, z] of [LAVA_LADDER.down, LAVA_LADDER.downArrive]) {
+      expect(x).toBeGreaterThan(MINE_LOWER.x0)
+      expect(x).toBeLessThan(MINE_LOWER.x1)
+      expect(z).toBeGreaterThan(MINE_LOWER.z0)
+      expect(z).toBeLessThan(MINE_LOWER.z1)
+    }
+    expect(inRoom(...LAVA_LADDER.up, 0.5)).toBe(true)
+    expect(inRoom(...LAVA_LADDER.upArrive, 0.5)).toBe(true)
+    expect(Math.hypot(LAVA_LADDER.down[0] - LAVA_LADDER.downArrive[0], LAVA_LADDER.down[1] - LAVA_LADDER.downArrive[1])).toBeGreaterThan(1.8)
+    expect(Math.hypot(LAVA_LADDER.up[0] - LAVA_LADDER.upArrive[0], LAVA_LADDER.up[1] - LAVA_LADDER.upArrive[1])).toBeGreaterThan(1.8)
+    for (const [x, z] of [LAVA_LADDER.up, LAVA_LADDER.upArrive]) for (const [px, pz, r] of LAVA_POOLS) expect(Math.hypot(x - px, z - pz)).toBeGreaterThan(r + 2)
+    // 아래층의 내려가는 자리는 아래층 광맥·횃불 받침·올라가는 사다리와 겹치지 않는다
+    const [dx, dz] = LAVA_LADDER.down
+    for (const n of ORE_NODES) if (n.lower) expect(Math.hypot(n.x - dx, n.z - dz)).toBeGreaterThan(ORE_RADIUS + 1)
+    for (const [x, z] of MINE_SCONCES) expect(Math.abs(x - dx) > 2.4 || Math.abs(z + 0.9 - dz) > 2.4).toBe(true)
+    expect(Math.hypot(MINE_LADDER.up[0] - dx, MINE_LADDER.up[1] - dz)).toBeGreaterThan(5)
+  })
+  it('웅덩이는 방 안에 있고 서로·광맥 바위와 겹치지 않는다. 웅덩이 사이로 지나갈 틈이 있다', () => {
+    expect(LAVA_POOLS.length).toBeGreaterThan(2)
+    LAVA_POOLS.forEach(([x, z, r], i) => {
+      expect(inRoom(x, z, r + 0.6)).toBe(true)
+      LAVA_POOLS.forEach(([ox, oz, or], j) => {
+        if (j > i) expect(Math.hypot(x - ox, z - oz)).toBeGreaterThan(r + or + 1.2)
+      })
+      for (const n of ORE_NODES) if (n.lava) expect(Math.hypot(n.x - x, n.z - z)).toBeGreaterThan(r + ORE_RADIUS)
+    })
+  })
+  it('모든 용암 굴 광맥은 용암을 밟지 않고 캘 수 있다 (곡괭이가 닿는 자리 중 용암 밖이 있다)', () => {
+    for (const n of ORE_NODES) {
+      if (!n.lava) continue
+      let safe = false
+      for (let a = 0; a < Math.PI * 2 && !safe; a += 0.2) {
+        const x = n.x + Math.cos(a) * (PICK.reach - 0.6)
+        const z = n.z + Math.sin(a) * (PICK.reach - 0.6)
+        if (inRoom(x, z, 0.4) && !inLava(x, z, MINE_LAVA.floorY)) safe = true
+      }
+      expect(safe).toBe(true)
+    }
+  })
+  it('용암에 데는 자리: 웅덩이 안쪽에 서 있을 때만. 가장자리나 뛰어넘는 중엔 안 덴다', () => {
+    const [x, z, r] = LAVA_POOLS[0]
+    expect(inLava(x, z, MINE_LAVA.floorY)).toBe(true)
+    expect(inLava(x + r - LAVA.edge - 0.05, z, MINE_LAVA.floorY)).toBe(true)
+    expect(inLava(x + r - LAVA.edge + 0.05, z, MINE_LAVA.floorY)).toBe(false)
+    expect(inLava(x + r + 1, z, MINE_LAVA.floorY)).toBe(false)
+    expect(inLava(x, z, MINE_LAVA.floorY + LAVA.hop + 0.1)).toBe(false)
+    expect(LAVA.dmg).toBeGreaterThan(0)
+    expect(LAVA.every).toBeGreaterThan(0)
+  })
+  it('빛은 셰이더가 셈하는 수를 넘지 않는다 (내 불빛 + 사다리 등불 + 웅덩이 전부)', () => {
+    expect(2 + LAVA_POOLS.length).toBeLessThanOrEqual(CAVE_MAX_LIGHTS)
+  })
+  it('루비는 용암 굴에서만 나고, 가장 좋은 곡괭이가 있어야 캔다', () => {
+    const ruby = ORE_NODES.filter((n) => n.ore === 'ruby')
+    expect(ruby.length).toBeGreaterThanOrEqual(3)
+    for (const n of ruby) expect(n.lava).toBe(true)
+    expect(ORES.ruby.tier).toBe(Math.max(...Object.values(ORES).map((o) => o.tier)))
+    expect(ORES.ruby.hits).toBeGreaterThan(ORES.gold.hits)
   })
 })

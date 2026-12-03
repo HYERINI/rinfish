@@ -24,6 +24,8 @@ export const SELL_PRICE: Record<RawItemId, number> = {
   iron: 16,
   silver: 30,
   gold: 55,
+  // 용암을 피해 다녀야 캘 수 있어서 금의 두 배가 넘는다
+  ruby: 130,
 }
 
 /** 요리 파는 값: 포만감 × 6 + 10 (22~46) */

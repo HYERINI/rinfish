@@ -28,7 +28,7 @@ describe('곡괭이 등급 (data/pickaxe)', () => {
     for (const w of MINE_WALLS) expect(w.tier).toBeLessThanOrEqual(MAX_PICK_TIER)
   })
   it('금 간 벽을 부술 곡괭이(구리)는 첫 방에서 나오는 광석만으로 만든다', () => {
-    const firstRoom = new Set(ORE_NODES.filter((n) => !n.deep && !n.lower).map((n) => n.ore))
+    const firstRoom = new Set(ORE_NODES.filter((n) => !n.deep && !n.lower && !n.lava).map((n) => n.ore))
     for (const w of MINE_WALLS) {
       for (let i = 1; i <= w.tier; i++) for (const ore of Object.keys(PICKAXES[i].cost!.ores)) expect(firstRoom.has(ore as keyof typeof ORES)).toBe(true)
     }
@@ -36,10 +36,10 @@ describe('곡괭이 등급 (data/pickaxe)', () => {
 })
 
 describe('캘 수 있는 광석', () => {
-  it('돌 곡괭이: 돌·구리 / 구리 곡괭이: 철까지 / 철 곡괭이: 은·금까지', () => {
+  it('돌 곡괭이: 돌·구리 / 구리 곡괭이: 철까지 / 철 곡괭이: 은·금·루비까지', () => {
     expect(minableOres(0)).toEqual(['stone', 'copper'])
     expect(minableOres(1)).toEqual(['stone', 'copper', 'iron'])
-    expect(minableOres(2)).toEqual(['stone', 'copper', 'iron', 'silver', 'gold'])
+    expect(minableOres(2)).toEqual(['stone', 'copper', 'iron', 'silver', 'gold', 'ruby'])
     expect(canMineOre(0, 'iron')).toBe(false)
     expect(canMineOre(1, 'gold')).toBe(false)
   })

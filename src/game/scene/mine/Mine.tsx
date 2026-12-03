@@ -2,22 +2,29 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, CanvasTexture, Vector3, type Group, type Material, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Texture } from 'three'
-import { CAVE_LIGHT, LOWER_PILLARS, MINE, MINE_DEEP, MINE_ENTRANCE, MINE_EXIT, MINE_LADDER, MINE_LOWER, MINE_PILLARS, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, ORE_RADIUS, isLowerFloor, isUnderground, oreFloorY } from '../../data/mine'
+import { AdditiveBlending, CanvasTexture, Vector3, type BufferAttribute, type Group, type Material, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Texture } from 'three'
+import { CAVE_LIGHT, LAVA, LAVA_LADDER, LAVA_POOLS, LOWER_PILLARS, MINE, MINE_DEEP, MINE_ENTRANCE, MINE_EXIT, MINE_LADDER, MINE_LAVA, MINE_LOWER, MINE_PILLARS, MINE_SCONCES, MINE_WALLS, ORES, ORE_NODES, ORE_RADIUS, inLava, isLavaFloor, isLowerFloor, isUnderground, oreFloorY } from '../../data/mine'
+import type { OreId } from '../../data/meadowItems'
 import type { Interactable } from '../../logic/interaction'
 import { mineRig } from '../../mine/mineRig'
+import { useSessionStore } from '../../stores/sessionStore'
 import { useProgressStore } from '../../stores/progressStore'
 import { ASSET } from '../assets'
 import { InteractionZone } from '../facilities/InteractionZone'
 import { restBox } from '../modelBounds'
-import { playerRig } from '../Player'
+import { takeHit } from '../day/dayActions'
+import { FOOT_Y, playerRig } from '../Player'
 import { Prop } from '../Prop'
-import { CAVE_MAX_LIGHTS, caveLights, caveMaterial, toCave } from './caveMaterial'
+import { gemCluster, gemMaterial, gemTime } from './oreGems'
+import { EMBERS, lavaMaterial, lavaRim, lavaSurface, lavaTime } from './lavaMaterial'
+import { CAVE_LAVA, CAVE_MAX_LIGHTS, caveLights, caveMaterial, setCaveLight, toCave } from './caveMaterial'
 
 const ENTER: Interactable = { kind: 'mineEntrance' }
 const EXIT: Interactable = { kind: 'mineExit' }
 const LADDER_DOWN: Interactable = { kind: 'mineLadderDown' }
 const LADDER_UP: Interactable = { kind: 'mineLadderUp' }
+const LAVA_DOWN: Interactable = { kind: 'lavaLadderDown' }
+const LAVA_UP: Interactable = { kind: 'lavaLadderUp' }
 
 const W = MINE.x1 - MINE.x0
 const D = MINE.z1 - MINE.z0
@@ -40,6 +47,14 @@ const LCX = (MINE_LOWER.x0 + MINE_LOWER.x1) / 2
 const LCZ = (MINE_LOWER.z0 + MINE_LOWER.z1) / 2
 const LFLOOR = MINE_LOWER.floorY
 const LTOP = LFLOOR + MINE_LOWER.height
+
+/** 용암 굴: 가운데와 크기, 바닥·천장 높이 */
+const VW = MINE_LAVA.x1 - MINE_LAVA.x0
+const VD = MINE_LAVA.z1 - MINE_LAVA.z0
+const VCX = (MINE_LAVA.x0 + MINE_LAVA.x1) / 2
+const VCZ = (MINE_LAVA.z0 + MINE_LAVA.z1) / 2
+const VFLOOR = MINE_LAVA.floorY
+const VTOP = VFLOOR + MINE_LAVA.height
 
 /** 동쪽 벽을 금 간 벽(통로) 자리만 비우고 나눈 조각 [가운데 z, 길이]. 통로 자리는 CrackedWall 이 막고 있다가 무너지면 비운다 */
 const EAST_WALL: [number, number][] = (() => {
@@ -192,6 +207,17 @@ const ORE_MODELS = [ASSET.oreRockA, ASSET.oreRockB, ASSET.oreRockSmall]
 /** 모델마다 키(m): 큰 것은 사람 키만 하게 (폭은 약 2.8m), 납작한 것은 조금 낮게. 작으면 멀리서 광맥인지 알아보기 어렵다 */
 const ORE_HEIGHT = [1.9, 1.9, 1.3]
 
+/**
+ * 광맥 바위에 박힌 결정 (광석마다 생김새가 다르다: 루비는 뾰족한 육각기둥, 은은 바늘 다발, 금·구리는 덩이, 철은 각진 덩어리. scene/mine/oreGems).
+ * 바위 모델의 실제 표면에 붙이고 한 덩어리로 그린다. 돌 광맥에는 없다
+ */
+function OreGems({ url, height, ore, seed }: { url: string; height: number; ore: OreId; seed: number }) {
+  const { scene } = useGLTF(url)
+  const geometry = useMemo(() => (ore === 'stone' ? null : gemCluster(scene, height, ore, seed)), [scene, height, ore, seed])
+  if (!geometry || ore === 'stone') return null
+  return <mesh geometry={geometry} material={gemMaterial(ore)} />
+}
+
 /** E 자리 표시: 바닥의 빛나는 고리와 그 위에 떠서 도는 조각, 번지는 빛. 빛(PointLight)은 쓰지 않는다 (빛 개수를 늘리지 않는다) */
 function GlowSpot({ position }: { position: [number, number, number] }) {
   const gem = useRef<Mesh>(null)
@@ -270,10 +296,13 @@ function OreNode({ index }: { index: number }) {
   return (
     <group ref={group} position={[spot.x, oreFloorY(spot), spot.z]}>
       <group ref={full}>
-        <MineModel url={ORE_MODELS[index % ORE_MODELS.length]} height={ORE_HEIGHT[index % ORE_MODELS.length]} position={[0, 0, 0]} rotationY={index * 0.9} tint={ORE_TINT[spot.ore]} cave={spot.lower} />
+        <MineModel url={ORE_MODELS[index % ORE_MODELS.length]} height={ORE_HEIGHT[index % ORE_MODELS.length]} position={[0, 0, 0]} rotationY={index * 0.9} tint={ORE_TINT[spot.ore]} cave={spot.lower || spot.lava} />
+        <group rotation-y={index * 0.9}>
+          <OreGems url={ORE_MODELS[index % ORE_MODELS.length]} height={ORE_HEIGHT[index % ORE_MODELS.length]} ore={spot.ore} seed={index + 1} />
+        </group>
       </group>
       <group ref={spent} visible={false}>
-        <MineModel url={ASSET.oreSpent} height={0.8} position={[0, 0, 0]} rotationY={index * 0.9} tint={ROCK_TINT} cave={spot.lower} />
+        <MineModel url={ASSET.oreSpent} height={0.8} position={[0, 0, 0]} rotationY={index * 0.9} tint={ROCK_TINT} cave={spot.lower || spot.lava} />
       </group>
     </group>
   )
@@ -500,16 +529,15 @@ function LowerRoom() {
   useFrame(({ clock }) => {
     const { x, y, z } = playerRig.position
     if (!isLowerFloor(y)) return
-    const list = caveLights.lights.value
     let n = 0
-    list[n++].set(x, y + 0.5, z, CAVE_LIGHT.self)
-    list[n++].set(LADDER_LAMP[0], LADDER_LAMP[1], LADDER_LAMP[2], CAVE_LIGHT.ladder)
+    setCaveLight(n++, x, y + 0.5, z, CAVE_LIGHT.self)
+    setCaveLight(n++, LADDER_LAMP[0], LADDER_LAMP[1], LADDER_LAMP[2], CAVE_LIGHT.ladder)
     const torches = useProgressStore.getState().mineTorches
     for (let i = 0; i < MINE_SCONCES.length && n < CAVE_MAX_LIGHTS; i++) {
       if (!torches[i]) continue
       // 불꽃이 일렁이는 만큼 빛이 닿는 거리도 조금 흔들린다
       const flicker = 1 + Math.sin(clock.elapsedTime * 11 + i * 2) * 0.03
-      list[n++].set(MINE_SCONCES[i][0], LFLOOR + SCONCE_HEIGHT + 0.5, MINE_SCONCES[i][1], CAVE_LIGHT.torch * flicker)
+      setCaveLight(n++, MINE_SCONCES[i][0], LFLOOR + SCONCE_HEIGHT + 0.5, MINE_SCONCES[i][1], CAVE_LIGHT.torch * flicker)
     }
     caveLights.count.value = n
   })
@@ -552,6 +580,182 @@ function LowerRoom() {
       <MineModel url={ASSET.crateLong} height={0.8} position={[153, LFLOOR, -17.4]} rotationY={0.2} cave />
       <MineModel url={ASSET.barrel} height={1} position={[175, LFLOOR, -39]} cave />
       {ORE_NODES.map((n, i) => (n.lower ? <OreNode key={i} index={i} /> : null))}
+      {/* 용암 굴로 내려가는 구멍 (아래에서 붉은 빛이 올라온다) 과 사다리 (동쪽 벽 앞) */}
+      <mesh rotation-x={-Math.PI / 2} position={[MINE_LOWER.x1 - 0.85, LFLOOR + 0.02, LAVA_LADDER.down[1]]}>
+        <planeGeometry args={[1.5, 1.7]} />
+        <meshBasicMaterial color="#3a0d05" />
+      </mesh>
+      <sprite position={[MINE_LOWER.x1 - 0.85, LFLOOR + 0.3, LAVA_LADDER.down[1]]} scale={[3, 3, 1]}>
+        <spriteMaterial map={halo()} color={LAVA_GLOW} transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} />
+      </sprite>
+      <Ladder position={[MINE_LOWER.x1 - 0.25, LFLOOR - 0.6, LAVA_LADDER.down[1]]} height={2} material={look.wood} />
+      <GlowSpot position={[LAVA_LADDER.down[0], LFLOOR, LAVA_LADDER.down[1]]} />
+    </>
+  )
+}
+
+/** 용암 빛깔 */
+const LAVA_GLOW = '#ff5a1f'
+const LAVA_HOT = '#ffb02e'
+
+/** 용암 굴 네 벽 [가운데 x, 가운데 z, x 길이, z 길이] */
+const LAVA_WALLS: [number, number, number, number][] = [
+  [MINE_LAVA.x0 - WALL / 2, VCZ, WALL, VD + WALL * 2],
+  [MINE_LAVA.x1 + WALL / 2, VCZ, WALL, VD + WALL * 2],
+  [VCX, MINE_LAVA.z0 - WALL / 2, VW, WALL],
+  [VCX, MINE_LAVA.z1 + WALL / 2, VW, WALL],
+]
+
+/** 용암 굴 재질 (동굴 재질: 검붉은 현무암). 한 번만 만든다 */
+let lavaLook: { floor: MeshBasicMaterial; wall: MeshBasicMaterial; ceiling: MeshBasicMaterial; wood: MeshBasicMaterial; rim: MeshBasicMaterial } | null = null
+function lavaMaterials() {
+  lavaLook ??= {
+    floor: caveMaterial('#7d6a66'),
+    wall: caveMaterial('#8a6b6b'),
+    ceiling: caveMaterial('#5f4d4f'),
+    wood: caveMaterial('#a8703f'),
+    rim: caveMaterial('#3d3234'),
+  }
+  return lavaLook
+}
+
+/** 용암 굴 사다리 옆 등불 자리 */
+const LAVA_LAMP: [number, number, number] = [LAVA_LADDER.up[0] - 0.9, VFLOOR + 2.7, LAVA_LADDER.up[1] + 1.3]
+
+/**
+ * 용암 웅덩이 하나: 울퉁불퉁한 바위 턱 안에 끓는 용암 (셰이더가 흐르는 무늬를 그린다: lavaMaterial) 과 번지는 빛.
+ * 밟으면 데는 것은 LavaRoom 이 본다
+ */
+function LavaPool({ index }: { index: number }) {
+  const [x, z, r] = LAVA_POOLS[index]
+  const look = lavaMaterials()
+  const surface = useMemo(() => lavaSurface(r, index), [r, index])
+  const rim = useMemo(() => lavaRim(r, index), [r, index])
+  return (
+    <group position={[x, VFLOOR, z]}>
+      <mesh geometry={rim} material={look.rim} />
+      <mesh geometry={surface} material={lavaMaterial()} position-y={0.03} />
+      <sprite position-y={0.6} scale={[r * 3.4, r * 3.4, 1]}>
+        <spriteMaterial map={halo()} color={LAVA_GLOW} transparent opacity={0.3} blending={AdditiveBlending} depthWrite={false} />
+      </sprite>
+    </group>
+  )
+}
+
+/** 불티 하나가 떠오르는 높이(m)와 걸리는 시간(초) */
+const EMBER_RISE = 2.6
+const EMBER_LIFE = 3.2
+
+/**
+ * 웅덩이에서 떠오르는 불티 (점 하나짜리 묶음 = 드로우 콜 1번). 불티마다 웅덩이 하나에 매여, 그 안 아무 데서나 떠올라 흔들리며 오르다 사라지고 다시 시작한다.
+ * 자리는 시계로만 정해진다 (난수를 매 프레임 뽑지 않는다)
+ */
+const EMBER_SEEDS = (() => {
+  let s = 4242
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+  return Array.from({ length: EMBERS }, (_, i) => ({ pool: i % LAVA_POOLS.length, angle: rnd() * Math.PI * 2, dist: Math.sqrt(rnd()) * 0.85, phase: rnd() * EMBER_LIFE, sway: rnd() * 6 }))
+})()
+const EMBER_AT = new Float32Array(EMBERS * 3)
+
+function Embers() {
+  const attr = useRef<BufferAttribute>(null)
+  useFrame(({ clock }) => {
+    const position = attr.current
+    if (!position || !isLavaFloor(playerRig.position.y)) return
+    const t = clock.elapsedTime
+    EMBER_SEEDS.forEach((e, i) => {
+      const [px, pz, r] = LAVA_POOLS[e.pool]
+      const k = ((t + e.phase) % EMBER_LIFE) / EMBER_LIFE
+      position.setXYZ(i, px + Math.cos(e.angle) * e.dist * r + Math.sin(t * 1.7 + e.sway) * 0.15 * k, VFLOOR + 0.1 + k * k * EMBER_RISE, pz + Math.sin(e.angle) * e.dist * r + Math.cos(t * 1.3 + e.sway) * 0.15 * k)
+    })
+    position.needsUpdate = true
+  })
+  return (
+    <points frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute ref={attr} attach="attributes-position" args={[EMBER_AT, 3]} />
+      </bufferGeometry>
+      <pointsMaterial color={LAVA_HOT} size={0.07} sizeAttenuation transparent opacity={0.9} blending={AdditiveBlending} depthWrite={false} />
+    </points>
+  )
+}
+
+/**
+ * 용암 굴 (내가 용암 굴에 있을 때만 그린다): 바닥·천장·벽, 용암 웅덩이, 사다리와 등불, 광맥. 충돌체는 Interior 가 늘 둔다.
+ * 횃불 없이도 용암 빛으로 웅덩이 둘레가 붉게 밝다 (동굴 재질의 빛 목록: 내 불빛 + 사다리 등불 + 웅덩이 여섯).
+ * 웅덩이를 밟고 있으면 LAVA.every 초마다 덴다
+ */
+function LavaRoom() {
+  const look = lavaMaterials()
+  const burn = useRef(0)
+  const warned = useRef(false)
+  useFrame(({ clock }, delta) => {
+    const { x, y, z } = playerRig.position
+    if (!isLavaFloor(y)) {
+      burn.current = 0
+      return
+    }
+    lavaTime.value = clock.elapsedTime
+    let n = 0
+    setCaveLight(n++, x, y + 0.5, z, CAVE_LIGHT.self)
+    setCaveLight(n++, LAVA_LAMP[0], LAVA_LAMP[1], LAVA_LAMP[2], CAVE_LIGHT.ladder)
+    for (let i = 0; i < LAVA_POOLS.length && n < CAVE_MAX_LIGHTS; i++) {
+      const [px, pz, r] = LAVA_POOLS[i]
+      const pulse = 1 + Math.sin(clock.elapsedTime * 1.3 + i * 1.7) * 0.06
+      setCaveLight(n++, px, VFLOOR + 0.9, pz, (r * LAVA.reach + 4) * pulse, CAVE_LAVA)
+    }
+    caveLights.count.value = n
+    // 용암을 밟고 있나 (탐험 중일 때만: 창을 열었거나 쓰러지는 중엔 세지 않는다)
+    const session = useSessionStore.getState()
+    if (session.mode !== 'explore' || !inLava(x, z, y + FOOT_Y)) {
+      burn.current = 0
+      return
+    }
+    // 밟자마자 한 번, 그 뒤로는 간격마다
+    burn.current -= delta
+    if (burn.current > 0) return
+    burn.current = LAVA.every
+    takeHit(LAVA.dmg)
+    if (!warned.current) {
+      warned.current = true
+      session.notify('🔥 앗 뜨거워! 용암이에요 · 웅덩이에서 나와요')
+    }
+  })
+  return (
+    <>
+      <mesh position={[VCX, VFLOOR - 0.25, VCZ]} material={look.floor}>
+        <boxGeometry args={[VW + WALL * 2, 0.5, VD + WALL * 2]} />
+      </mesh>
+      <mesh position={[VCX, VTOP + 0.25, VCZ]} material={look.ceiling}>
+        <boxGeometry args={[VW + WALL * 2, 0.5, VD + WALL * 2]} />
+      </mesh>
+      {LAVA_WALLS.map(([x, z, w, d]) => (
+        <mesh key={`${x},${z}`} position={[x, VFLOOR + MINE_LAVA.height / 2, z]} material={look.wall}>
+          <boxGeometry args={[w, MINE_LAVA.height, d]} />
+        </mesh>
+      ))}
+      {LAVA_POOLS.map((_, i) => (
+        <LavaPool key={i} index={i} />
+      ))}
+      <Embers />
+      {/* 올라가는 사다리 (서쪽 벽) 와 그 옆 등불 */}
+      <Ladder position={[MINE_LAVA.x0 + 0.25, VFLOOR, LAVA_LADDER.up[1]]} height={MINE_LAVA.height} material={look.wood} flip />
+      <group position={LAVA_LAMP}>
+        <mesh>
+          <sphereGeometry args={[0.13, 10, 8]} />
+          <meshBasicMaterial color={LAMP} />
+        </mesh>
+        <sprite scale={[2.6, 2.6, 1]}>
+          <spriteMaterial map={halo()} color={LAMP} transparent opacity={0.55} blending={AdditiveBlending} depthWrite={false} />
+        </sprite>
+      </group>
+      <GlowSpot position={[LAVA_LADDER.up[0], VFLOOR, LAVA_LADDER.up[1]]} />
+      <MineModel url={ASSET.mineRockA} height={1.1} position={[186, VFLOOR, -19]} rotationY={0.6} cave />
+      <MineModel url={ASSET.mineRockA} height={0.9} position={[199.5, VFLOOR, -24.5]} rotationY={2.1} cave />
+      <MineModel url={ASSET.mineRockA} height={1.2} position={[194, VFLOOR, -36.5]} rotationY={1.2} cave />
+      <MineModel url={ASSET.stonePile} height={0.5} position={[203, VFLOOR, -29]} rotationY={0.8} cave />
+      <MineModel url={ASSET.stonePile} height={0.45} position={[185, VFLOOR, -38]} rotationY={2} cave />
+      {ORE_NODES.map((n, i) => (n.lava ? <OreNode key={i} index={i} /> : null))}
     </>
   )
 }
@@ -620,6 +824,12 @@ function Interior() {
         {LOWER_PILLARS.map(([x, z, r]) => (
           <CylinderCollider key={`${x},${z}`} args={[MINE_LOWER.height / 2, r]} position={[x, LFLOOR + MINE_LOWER.height / 2, z]} />
         ))}
+        {/* 용암 굴: 바닥·천장·네 벽 (웅덩이는 막지 않는다: 밟을 수 있고, 밟으면 덴다) */}
+        <CuboidCollider args={[VW / 2 + WALL, 0.5, VD / 2 + WALL]} position={[VCX, VFLOOR - 0.5, VCZ]} />
+        <CuboidCollider args={[VW / 2 + WALL, 0.5, VD / 2 + WALL]} position={[VCX, VTOP + 0.5, VCZ]} />
+        {LAVA_WALLS.map(([x, z, w, d]) => (
+          <CuboidCollider key={`${x},${z}`} args={[w / 2, MINE_LAVA.height / 2, d / 2]} position={[x, VFLOOR + MINE_LAVA.height / 2, z]} />
+        ))}
         {ORE_NODES.map((n, i) => (
           <CylinderCollider key={i} args={[0.8, ORE_RADIUS]} position={[n.x, oreFloorY(n) + 0.8, n.z]} />
         ))}
@@ -682,7 +892,7 @@ function Interior() {
       <MineModel url={ASSET.stonePile} height={0.5} position={[106, FLOOR, -33]} rotationY={1} />
       <MineModel url={ASSET.stonePile} height={0.45} position={[119, FLOOR, -19]} rotationY={2.2} />
       <MineModel url={ASSET.bucket} height={0.45} position={[114.2, FLOOR, -17.3]} />
-      {ORE_NODES.map((n, i) => (n.deep || n.lower ? null : <OreNode key={i} index={i} />))}
+      {ORE_NODES.map((n, i) => (n.deep || n.lower || n.lava ? null : <OreNode key={i} index={i} />))}
       {/* 나가는 자리: 벽의 문틀(밖의 빛이 새어 든다)과 빛나는 자리 */}
       <MineModel url={ASSET.mineDoorway} height={2.5} position={[ex, FLOOR, MINE.z1 - 0.02]} rotationY={Math.PI} />
       <mesh position={[ex, FLOOR + 1.15, MINE.z1 - 0.03]}>
@@ -695,17 +905,20 @@ function Interior() {
 }
 
 /**
- * 광산: 지상 입구(늘 보인다)와 땅속 안쪽. 안쪽은 내가 땅속에 있을 때만, 아래층은 아래층에 있을 때만 그린다
+ * 광산: 지상 입구(늘 보인다)와 땅속 안쪽. 안쪽은 내가 땅속에 있을 때만, 아래층·용암 굴은 그 층에 있을 때만 그린다
  * (지상에선 땅에 가려 안 보이는데 그리기 명령만 든다). 충돌체와 E 감지 상자는 늘 있다
  */
 export function Mine() {
   const interior = useRef<Group>(null)
   const lower = useRef<Group>(null)
+  const lava = useRef<Group>(null)
   const [ex, ez] = MINE_EXIT.spot
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const y = playerRig.position.y
-    if (interior.current) interior.current.visible = isUnderground(y) && !isLowerFloor(y)
+    if (isUnderground(y)) gemTime.value = clock.elapsedTime
+    if (interior.current) interior.current.visible = isUnderground(y) && !isLowerFloor(y) && !isLavaFloor(y)
     if (lower.current) lower.current.visible = isLowerFloor(y)
+    if (lava.current) lava.current.visible = isLavaFloor(y)
   })
   return (
     <>
@@ -716,6 +929,11 @@ export function Mine() {
       <group ref={lower} visible={false}>
         <LowerRoom />
       </group>
+      <group ref={lava} visible={false}>
+        <LavaRoom />
+      </group>
+      <InteractionZone position={[LAVA_LADDER.down[0], LFLOOR + 0.8, LAVA_LADDER.down[1]]} halfSize={[1.2, 1.2, 1.2]} target={LAVA_DOWN} />
+      <InteractionZone position={[LAVA_LADDER.up[0], VFLOOR + 0.8, LAVA_LADDER.up[1]]} halfSize={[1.2, 1.2, 1.2]} target={LAVA_UP} />
       <InteractionZone position={[MINE_LADDER.down[0], FLOOR + 0.8, MINE_LADDER.down[1]]} halfSize={[1.2, 1.2, 1.2]} target={LADDER_DOWN} />
       <InteractionZone position={[MINE_LADDER.up[0], LFLOOR + 0.8, MINE_LADDER.up[1]]} halfSize={[1.2, 1.2, 1.2]} target={LADDER_UP} />
       <SconceZones />
