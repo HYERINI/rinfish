@@ -1,15 +1,14 @@
 // 그리기 측정 (헤드리스 Chrome): 자리 몇 곳에서 드로우 콜·삼각형·프레임 시간을 재고, 그림자를 끄거나 구역을 숨기면 얼마나 줄어드는지,
 // 어떤 물체가 드로우 콜을 많이 쓰는지 순위를 낸다. 결과는 콘솔 표와 JSON 파일, 자리마다 화면 캡처(PNG).
-// 준비: npx vite --port 5190 --strictPort --host 127.0.0.1   (개발 모드, 또는 배포 주소 끝에 ?probe)
+// 준비: npx vite --port 5190 --strictPort --host 127.0.0.1   (개발 서버 전용: 게임 소스 모듈(/src/...)을 직접 불러 쓴다. 배포 주소에선 폰과 같은 ?probe 측정 창을 쓴다)
 // 사용: node tools/render-measure.mjs [게임 주소] [결과 JSON] [mobile|desktop]
 //   환경 변수: SUN_T=0.25 (잴 시각, 하루 진행도), REPEAT=3 (기본 콜 수 반복 횟수)
 //   mobile: 390×844 화면·DPR 3·터치(폰 화질 자동 선택), 프레임 시간은 CPU 4배 느리게 해서 잰다
 //   GPU 는 이 맥의 것이라 폰보다 빠르다: 숫자는 고치기 전후 비교용. 폰의 실제 FPS 는 폰에서 ?probe 로 확인한다
-import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import WebSocket from 'ws'
+import { openGame, wait } from './game-page.mjs'
 
 const GAME = process.argv[2] ?? 'http://127.0.0.1:5190'
 const OUT = process.argv[3] ?? join(tmpdir(), 'render-measure.json')
@@ -19,8 +18,6 @@ const CPU_SLOWDOWN = MODE === 'mobile' ? 4 : 1
 const SUN_T = Number(process.env.SUN_T ?? 0.25)
 /** 기본 콜 수를 몇 번 잴지 (2초 간격). 동물이 돌아다녀 흔들리는 폭을 최소~최대로 남긴다 */
 const REPEAT = Math.max(1, Number(process.env.REPEAT ?? 3))
-const CHROME = process.env.CHROME ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => existsSync(p))
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /** 잴 자리 [이름, x, z]. 처음 서는 자리는 초원 START_SPOT (160, -12) */
 const SPOTS = [
@@ -32,89 +29,7 @@ const SPOTS = [
   ['초원 집 안', 159, -3.5],
 ]
 
-const PORT = 9300 + Math.floor(Math.random() * 600)
-const proc = spawn(
-  CHROME,
-  ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'rmeasure-'))}`, '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal', '--window-size=1000,800', '--no-first-run', 'about:blank'],
-  { stdio: 'ignore' },
-)
-let target
-for (let i = 0; i < 200 && !target; i++) {
-  await wait(200)
-  target = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page')).catch(() => undefined)
-}
-const ws = new WebSocket(target.webSocketDebuggerUrl)
-await new Promise((r) => ws.once('open', r))
-let seq = 0
-const pending = new Map()
-const errors = []
-ws.on('message', (raw) => {
-  const m = JSON.parse(raw)
-  if (m.id && pending.has(m.id)) {
-    pending.get(m.id)(m)
-    pending.delete(m.id)
-  }
-  if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).slice(0, 200))
-})
-const send = (method, params = {}) =>
-  new Promise((resolve) => {
-    const id = ++seq
-    pending.set(id, resolve)
-    ws.send(JSON.stringify({ id, method, params }))
-  })
-const evaluate = async (expression) => {
-  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
-  if (r.result?.exceptionDetails) throw new Error(`${expression.slice(0, 80)} → ${JSON.stringify(r.result.exceptionDetails).slice(0, 300)}`)
-  return r.result?.result?.value
-}
-const until = async (expression, ms = 60000) => {
-  const end = Date.now() + ms
-  while (Date.now() < end) {
-    if (await evaluate(expression).catch(() => false)) return true
-    await wait(300)
-  }
-  return false
-}
-
-await send('Page.enable')
-await send('Runtime.enable')
-if (MODE === 'mobile') {
-  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true })
-  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-  await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' })
-}
-// 받은 파일 기록이 기본 250개에서 차지 않게
-await send('Page.addScriptToEvaluateOnNewDocument', { source: 'performance.setResourceTimingBufferSize(10000)' })
-
-const probeUrl = GAME.includes('?') ? `${GAME}&probe` : `${GAME}?probe`
-await send('Page.navigate', { url: probeUrl })
-await until(`document.readyState === 'complete'`)
-await evaluate(`(async () => {
-  const { LOOK_PRESETS } = await import('/src/game/data/characterParts.ts')
-  localStorage.setItem('fishing-island-save-v1', JSON.stringify({ state: { look: LOOK_PRESETS[0].look }, version: 5 }))
-  localStorage.removeItem('fishing-island-place-v1')
-  return true
-})()`)
-await send('Page.navigate', { url: probeUrl })
-await until(`document.readyState === 'complete'`)
-await evaluate(`
-window.__mod = async (path) => {
-  const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes(path))
-  return import(url ?? path)
-};
-window.__click = (text) => {
-  const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === text)
-  if (!b) return false
-  b.click()
-  return true
-};
-true`)
-await until(`document.body.innerText.includes('혼자 하기')`, 120000)
-await until(`!document.body.innerText.includes('헤엄쳐 오는 중')`, 240000)
-const glbAtStart = await evaluate(`performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.glb')).length`)
-await evaluate(`__click('혼자 하기')`)
-await until(`!!window.__three && !!window.__render && window.__render.calls > 0`, 60000)
-await wait(3000)
+const { send, evaluate, teleport, setTime, readTime, close, errors, glbAtStart } = await openGame(GAME, MODE)
 
 const gpu = await evaluate(`(() => {
   const gl = window.__three.gl.getContext()
@@ -274,7 +189,6 @@ const frames = async () => {
   await send('Emulation.setCPUThrottlingRate', { rate: 1 })
   return f
 }
-const teleport = (x, z) => evaluate(`(async () => { const { useSessionStore } = await __mod('/src/game/stores/sessionStore.ts'); useSessionStore.getState().requestTeleport([${x}, ${z}]); return true })()`)
 
 /** 자리마다 화면 캡처 (그림자를 고치기 전후 눈으로 비교): 결과 JSON 옆에 이름-번호.png */
 const shot = async (i) => {
@@ -283,19 +197,6 @@ const shot = async (i) => {
   writeFileSync(file, Buffer.from(data, 'base64'))
   return file
 }
-
-/** 게임 시각을 t 에 붙잡아 둔다 (매 프레임 되돌린다: 시계는 흐르지만 해 방향은 그대로). 지금 시각(t)을 돌려준다 */
-const setTime = (t) =>
-  evaluate(`(async () => {
-    const { liveClock } = await __mod('/src/game/stores/dayStore.ts')
-    window.__pinT = ${t}
-    if (!window.__pinLoop) {
-      window.__pinLoop = true
-      const pin = () => { liveClock.t = window.__pinT; requestAnimationFrame(pin) }
-      pin()
-    }
-    return liveClock.t
-  })()`)
 
 const results = []
 for (const [i, [name, x, z]] of SPOTS.entries()) {
@@ -319,13 +220,16 @@ for (const [i, [name, x, z]] of SPOTS.entries()) {
     await evaluate('__m.restore()')
   }
   await wait(400)
-  r.sunTAtEnd = await setTime(SUN_T) // 끝날 때도 시각이 그대로였는지 기록
+  // 끝날 때 시각(읽기만)과, 재는 동안 한 프레임 사이 가장 많이 흐른 양 (붙잡기가 풀렸으면 크다)
+  const end = await readTime()
+  r.sunTAtEnd = end.t
+  r.sunTDriftMax = end.drift
   results.push(r)
   console.log(`\n■ ${name}`)
   const line = (label, c, f) => console.log(`  ${label.padEnd(8)} ${String(c.calls).padStart(4)} 콜 · 그리기 CPU ${f.renderMs}ms (느린 5% ${f.renderP95}) · FPS ${f.fps}`)
   console.log(`  삼각형 ${r.base.triangles.toLocaleString()}`)
   line('지금', r.base, r.frames)
-  console.log(`  반복 ${REPEAT}번: ${Math.min(...runs)}~${Math.max(...runs)} 콜`)
+  console.log(`  반복 ${REPEAT}번: ${Math.min(...runs)}~${Math.max(...runs)} 콜 · 시각 ${r.sunTAtEnd.toFixed(4)} (프레임 사이 최대 ${r.sunTDriftMax.toExponential(1)})`)
   line('그림자 끔', r.noShadow, r.noShadow.frames)
   line('초원 숨김', r.hide초원, r.hide초원.frames)
   line('섬 숨김', r.hide섬, r.hide섬.frames)
@@ -333,10 +237,17 @@ for (const [i, [name, x, z]] of SPOTS.entries()) {
   console.log(`  구역별: ${Object.entries(r.est.regions).map(([k, v]) => `${k} ${v.main}+${v.shadow}`).join(' · ')}`)
   for (const t of r.est.top.slice(0, 8)) console.log(`    ${String(t.main + t.shadow).padStart(4)}  ${t.key} ×${t.n}`)
 }
+/** 합친 물체(static-batch)가 새로 쓰는 형상 메모리 (원본은 숨기기만 해서 그만큼 더 든다) */
+const batchMemory = await evaluate(`(() => {
+  let meshes = 0, bytes = 0
+  const size = (g) => Object.values(g.attributes).reduce((s, a) => s + a.array.byteLength, 0) + (g.index ? g.index.array.byteLength : 0)
+  window.__three.scene.traverse((o) => { if (o.name === 'static-batch') { meshes++; bytes += size(o.geometry) } })
+  return { meshes, bytes }
+})()`)
 const glbAfter = await evaluate(`performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.glb')).length`)
-const summary = { note: 'FPS 는 화면 주사율(60)에 막힌다. 비교는 드로우 콜과 그리기 CPU 시간(renderMs)으로', at: new Date().toISOString(), game: GAME, mode: MODE, cpuSlowdown: CPU_SLOWDOWN, gpu, env: JSON.parse(env), glbAtStart, glbAfter, results, errors }
+const summary = { note: 'FPS 는 화면 주사율(60)에 막힌다. 비교는 드로우 콜과 그리기 CPU 시간(renderMs)으로', at: new Date().toISOString(), game: GAME, mode: MODE, cpuSlowdown: CPU_SLOWDOWN, gpu, env: JSON.parse(env), glbAtStart, glbAfter, batchMemory, results, errors }
 writeFileSync(OUT, JSON.stringify(summary, null, 2))
+console.log(`\n합친 물체 ${batchMemory.meshes}개 · 형상 ${(batchMemory.bytes / 1048576).toFixed(2)}MB 더 씀`)
 console.log(`\nGPU: ${gpu}\n환경: ${env}\n처음 받은 모델 ${glbAtStart}개 → 다 돌고 ${glbAfter}개 · 오류 ${errors.length}\n결과: ${OUT}`)
-ws.close()
-proc.kill()
+close()
 process.exit(0)
