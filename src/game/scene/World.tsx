@@ -20,7 +20,7 @@ import { GunEffects } from './guns/GunEffects'
 import { FirstPersonView } from './guns/FirstPersonView'
 import { Docks } from './boat/Docks'
 import { DayCycle } from './day/DayCycle'
-import { RenderProbe } from './debug/RenderProbe'
+import { PROBE, RenderProbe } from './debug/RenderProbe'
 import { FishingSpots } from './facilities/FishingSpots'
 import { preloadFacilityAssets } from './assets'
 import { Aquarium } from './facilities/Aquarium'
@@ -41,10 +41,6 @@ import { RemotePlayers } from './RemotePlayers'
 import { PlayTimeTicker } from './PlayTimeTicker'
 import { RepairCutscene } from './zones/RepairCutscene'
 import { ZoneGates } from './zones/ZoneGates'
-
-/** 그리기 측정: 주소 끝에 ?probe 를 붙이면 (예: .../?probe) 화면 위에 숫자를 띄운다. 개발 모드에서는 ?probe 없이도 window.__render 는 적는다 */
-const PROBE_PANEL = new URLSearchParams(window.location.search).has('probe')
-const PROBE = import.meta.env.DEV || PROBE_PANEL
 
 preloadFacilityAssets()
 
@@ -108,7 +104,7 @@ export function World() {
       <GunEffects />
       <DayCycle />
       {/* 개발 모드이거나 주소에 ?probe 가 붙었을 때: 드로우 콜 수를 window.__render 에 적는다 (tools/gun-fx-check.mjs 가 읽는다) */}
-      {PROBE && <RenderProbe panel={PROBE_PANEL} />}
+      {PROBE && <RenderProbe />}
     </>
   )
 }

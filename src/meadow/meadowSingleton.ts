@@ -1,13 +1,14 @@
-import { PointLight, type Object3D, type Vector3 } from 'three'
+import { Box3, PointLight, type Mesh, type Object3D, type Vector3 } from 'three'
 import { MEADOW_SMITHY, MEADOW_VENDORS } from '../game/data/meadow'
 import { ISLAND_LANTERNS } from '../game/data/zones'
 import { skyNow } from '../game/scene/skyNow'
 import { DayNight } from './vendor/daynight.js'
 import { boxesToCuboids, doorBox, type Cuboid } from '../game/logic/meadowColliders'
 import { MEADOW_REACH, type MeadowSpot } from '../game/logic/meadowInteract'
-import { mergeStaticMeshes } from './mergeStatic'
+import { insideRoom, sealedRooms } from '../game/logic/indoorShadow'
+import { batchStatic } from './staticBatch'
 import type { EunjiRange } from './vendor/range.js'
-import { ROOMS, createWorld, type EunjiPickup, type EunjiWorld } from './vendor/world.js'
+import { ROOMS, WALL_H, createWorld, type EunjiPickup, type EunjiWorld } from './vendor/world.js'
 
 let world: EunjiWorld | null = null
 let daynight: DayNight | null = null
@@ -15,7 +16,6 @@ let roomLamps: PointLight[] = []
 /** 방 조명마다 그 방 id (roomLamps 와 같은 순서) */
 let roomLampRooms: string[] = []
 let lanterns: PointLight[] | null = null
-let ready: Promise<void> | null = null
 /** 은지 방 조명 세기 */
 const ROOM_LAMP = 5
 
@@ -70,11 +70,27 @@ export function meadowDayNight(): DayNight {
 export function meadowReady(): Promise<void> {
   const w = meadowWorld()
   ready ??= Promise.allSettled([w.furnitureReady, w.outdoor.ready, w.town.ready]).then(() => {
-    // 다 들어온 뒤 한 번: 움직이지 않는 조각(벽·지붕·가구·나무·상자)을 구역·재질별로 합쳐 그리기 명령을 줄인다.
-    // 문(여닫는다), 표적(넘어가고 움직인다), 버섯·호박(주우면 숨는다)은 그대로 둔다
-    mergeStaticMeshes(w.group, [...w.doors.map((d) => d.group), ...w.range.targets.map((t) => t.pivot), ...w.outdoor.pickups.map((p) => p.obj)])
+    dropIndoorShadows(w)
+    // 그림자 설정이 정해진 뒤 안 움직이는 물체를 합친다. 문·따는 버섯·호박·사격장 표적은 움직이거나 숨으니 뺀다
+    batchStatic(w.group, [...w.doors.map((d) => d.group), ...w.outdoor.pickups.map((p) => p.obj), ...w.range.targets.map((t) => t.pivot)])
   })
   return ready
+}
+let ready: Promise<void> | null = null
+
+/**
+ * 밖으로 난 문이 없는 방 안에 다 들어 있는 물체는 그림자를 안 만든다 (지붕·바깥벽 그림자에 가려 안 보이고 그림자 그리기만 는다).
+ * 현관이 있는 거실은 열린 문으로 해가 들어올 수 있어 그대로. 모델이 다 온 뒤 한 번
+ */
+function dropIndoorShadows(w: EunjiWorld) {
+  const rooms = sealedRooms(ROOMS, w.doors.map((d) => d.group.position))
+  const box = new Box3()
+  w.group.updateMatrixWorld(true)
+  w.group.traverse((o) => {
+    if (!(o as Mesh).isMesh || !o.castShadow) return
+    // group 이 아직 장면에 안 붙어 있어 월드 좌표 = 은지 좌표
+    if (insideRoom(box.setFromObject(o), rooms, WALL_H)) o.castShadow = false
+  })
 }
 
 /**

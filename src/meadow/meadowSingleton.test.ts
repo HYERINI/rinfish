@@ -44,6 +44,70 @@ describe('초원 조명 (빛 개수가 처음부터 같게)', () => {
   })
 })
 
+describe('실내 그림자', () => {
+  it('모델이 다 들어오면 밖으로 난 문이 없는 방 안 물체는 그림자를 안 만든다. 현관이 있는 거실·지붕은 그대로', async () => {
+    const { meadowReady, meadowWorld } = await import('./meadowSingleton')
+    const { insideRoom } = await import('../game/logic/indoorShadow')
+    const { ROOMS, WALL_H } = await import('./vendor/world.js')
+    const { Box3, Mesh } = await import('three')
+    await meadowReady()
+    const w = meadowWorld()
+    w.group.updateMatrixWorld(true)
+    const others = ROOMS.filter((r) => r.id !== 'living')
+    let sealed = 0
+    let roofs = 0
+    w.group.traverse((o) => {
+      if (!(o instanceof Mesh)) return
+      const b = new Box3().setFromObject(o)
+      if (insideRoom(b, others, WALL_H)) {
+        sealed++
+        expect(o.castShadow).toBe(false)
+      }
+      if (b.min.y >= WALL_H - 0.01 && o.castShadow) roofs++
+    })
+    expect(sealed).toBeGreaterThan(0)
+    // 실제 집 문으로 따지면 현관이 있는 거실만 빠진다
+    const { sealedRooms } = await import('../game/logic/indoorShadow')
+    expect(sealedRooms(ROOMS, w.doors.map((d) => d.group.position)).map((r) => r.id)).toEqual(others.map((r) => r.id))
+    expect(roofs).toBeGreaterThan(0)
+  })
+})
+
+describe('실내 그림자: 현관으로 든 햇빛이 방 사이 문까지 닿지 않는다 (거실 밖 방들을 빼도 되는 근거)', () => {
+  it('하루 모든 시각에 현관 개구부를 지난 햇빛이 다른 문 개구부를 지나지 않는다', async () => {
+    const { meadowWorld } = await import('./meadowSingleton')
+    const { DayNight } = await import('./vendor/daynight.js')
+    const { DirectionalLight, HemisphereLight } = await import('three')
+    const { doors } = meadowWorld()
+    // 문 개구부: 경첩에서 폭만큼 +z (base 0) 또는 +x (base π/2), 높이 0~문 높이
+    const open = doors.map((d) => ({ x: d.group.position.x, z: d.group.position.z, alongX: d.base !== 0, w: d.width, h: d.panel.geometry.parameters.height, label: d.label }))
+    const front = open.find((d) => d.label === '현관문')!
+    const inner = open.filter((d) => d !== front)
+    expect(inner.length).toBe(3)
+    const dn = new DayNight({ sun: new DirectionalLight(), hemi: new HemisphereLight() })
+    const hits: string[] = []
+    for (let t = 0; t < 1; t += 0.002) {
+      dn.t = t
+      dn.update(0, new Vector3())
+      const L = dn.offset.clone().normalize().negate() // 해에서 땅으로 가는 빛 방향
+      for (let i = 0; i <= 10; i++) {
+        for (let j = 0; j <= 8; j++) {
+          const a = (front.w * i) / 10
+          const P = new Vector3(front.x + (front.alongX ? a : 0), (front.h * j) / 8, front.z + (front.alongX ? 0 : a))
+          for (const d of inner) {
+            const s = d.alongX ? (d.z - P.z) / L.z : (d.x - P.x) / L.x
+            if (!(s > 0) || !Number.isFinite(s)) continue
+            const Q = P.clone().addScaledVector(L, s)
+            const along = d.alongX ? Q.x - d.x : Q.z - d.z
+            if (along >= 0 && along <= d.w && Q.y >= 0 && Q.y <= d.h) hits.push(`${d.label} t=${t.toFixed(3)}`)
+          }
+        }
+      }
+    }
+    expect(hits).toEqual([])
+  })
+})
+
 describe('낮과 밤', () => {
   it('낮(12:00)엔 가로등·섬 등불 세기 0, 밤(00:00)엔 켜진다', async () => {
     const { followMeadowSun, islandLanterns, meadowWorld } = await import('./meadowSingleton')
@@ -73,6 +137,14 @@ describe('낮과 밤', () => {
     expect(skyNow.sea.getHexString()).toBe('a9d4f5')
     followMeadowSun(BEDROOM, 0.75)
     expect(skyNow.background.r).toBeLessThan(0.5)
+  })
+
+  it('그림자 범위는 은지 그대로 플레이어 둘레 ±22m (보는 쪽으로 옮기면 해 낮을 때 뒤쪽 그림자가 빠진다)', async () => {
+    const { followMeadowSun, meadowWorld } = await import('./meadowSingleton')
+    const { sun } = meadowWorld().lights
+    expect([sun.shadow.camera.left, sun.shadow.camera.right, sun.shadow.camera.top, sun.shadow.camera.bottom]).toEqual([-22, 22, 22, -22])
+    followMeadowSun(BEDROOM, 0.25)
+    expect(sun.target.position.toArray()).toEqual(BEDROOM.toArray())
   })
 
   it('해 방향은 은지 좌표를 180° 돌린 세계 방향 (아침 해는 은지 +x = 세계 -x 쪽)', async () => {
