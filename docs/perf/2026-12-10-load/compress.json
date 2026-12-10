@@ -1,0 +1,2301 @@
+[
+ {
+  "file": "meadow/models/food/apple.glb",
+  "raw": 14376,
+  "br5": 3982,
+  "br11": 3425,
+  "meshopt": {
+   "raw": 7915,
+   "br5": 5168,
+   "br11": 4819
+  }
+ },
+ {
+  "file": "meadow/models/food/bacon-raw.glb",
+  "raw": 5708,
+  "br5": 1119,
+  "br11": 1030,
+  "meshopt": {
+   "raw": 3657,
+   "br5": 1279,
+   "br11": 1160
+  }
+ },
+ {
+  "file": "meadow/models/food/bag.glb",
+  "raw": 6408,
+  "br5": 1809,
+  "br11": 1717,
+  "meshopt": {
+   "raw": 4331,
+   "br5": 2197,
+   "br11": 2074
+  }
+ },
+ {
+  "file": "meadow/models/food/barrel.glb",
+  "raw": 26812,
+  "br5": 4053,
+  "br11": 3316,
+  "meshopt": {
+   "raw": 8241,
+   "br5": 4802,
+   "br11": 4464
+  }
+ },
+ {
+  "file": "meadow/models/food/bowl-broth.glb",
+  "raw": 16628,
+  "br5": 4202,
+  "br11": 3761,
+  "meshopt": {
+   "raw": 8500,
+   "br5": 3984,
+   "br11": 3712
+  }
+ },
+ {
+  "file": "meadow/models/food/bowl-soup.glb",
+  "raw": 11188,
+  "br5": 2642,
+  "br11": 2474,
+  "meshopt": {
+   "raw": 5409,
+   "br5": 2765,
+   "br11": 2576
+  }
+ },
+ {
+  "file": "meadow/models/food/bread.glb",
+  "raw": 9468,
+  "br5": 1987,
+  "br11": 1815,
+  "meshopt": {
+   "raw": 4552,
+   "br5": 1983,
+   "br11": 1837
+  }
+ },
+ {
+  "file": "meadow/models/food/cabbage.glb",
+  "raw": 15360,
+  "br5": 3728,
+  "br11": 3159,
+  "meshopt": {
+   "raw": 7107,
+   "br5": 4283,
+   "br11": 3967
+  }
+ },
+ {
+  "file": "meadow/models/food/carrot.glb",
+  "raw": 16364,
+  "br5": 3479,
+  "br11": 3029,
+  "meshopt": {
+   "raw": 7261,
+   "br5": 4052,
+   "br11": 3764
+  }
+ },
+ {
+  "file": "meadow/models/food/egg.glb",
+  "raw": 6044,
+  "br5": 1864,
+  "br11": 1695,
+  "meshopt": {
+   "raw": 4598,
+   "br5": 2270,
+   "br11": 2100
+  }
+ },
+ {
+  "file": "meadow/models/food/meat-cooked.glb",
+  "raw": 10540,
+  "br5": 2919,
+  "br11": 2658,
+  "meshopt": {
+   "raw": 5616,
+   "br5": 3119,
+   "br11": 2974
+  }
+ },
+ {
+  "file": "meadow/models/food/meat-raw.glb",
+  "raw": 9936,
+  "br5": 2788,
+  "br11": 2616,
+  "meshopt": {
+   "raw": 5611,
+   "br5": 3199,
+   "br11": 2991
+  }
+ },
+ {
+  "file": "meadow/models/food/meat-ribs.glb",
+  "raw": 14364,
+  "br5": 3260,
+  "br11": 2950,
+  "meshopt": {
+   "raw": 6633,
+   "br5": 3643,
+   "br11": 3416
+  }
+ },
+ {
+  "file": "meadow/models/food/mushroom.glb",
+  "raw": 8440,
+  "br5": 2118,
+  "br11": 1943,
+  "meshopt": {
+   "raw": 5246,
+   "br5": 2684,
+   "br11": 2429
+  }
+ },
+ {
+  "file": "meadow/models/food/pan-stew.glb",
+  "raw": 28316,
+  "br5": 5769,
+  "br11": 4883,
+  "meshopt": {
+   "raw": 10105,
+   "br5": 6099,
+   "br11": 5685
+  }
+ },
+ {
+  "file": "meadow/models/food/plate.glb",
+  "raw": 8480,
+  "br5": 1933,
+  "br11": 1703,
+  "meshopt": {
+   "raw": 4473,
+   "br5": 2016,
+   "br11": 1893
+  }
+ },
+ {
+  "file": "meadow/models/food/pot-stew.glb",
+  "raw": 29560,
+  "br5": 5556,
+  "br11": 4679,
+  "meshopt": {
+   "raw": 10295,
+   "br5": 5872,
+   "br11": 5431
+  }
+ },
+ {
+  "file": "meadow/models/food/pumpkin.glb",
+  "raw": 20436,
+  "br5": 6659,
+  "br11": 5806,
+  "meshopt": {
+   "raw": 10081,
+   "br5": 7552,
+   "br11": 7326
+  }
+ },
+ {
+  "file": "meadow/models/food/sausage.glb",
+  "raw": 9556,
+  "br5": 2363,
+  "br11": 2113,
+  "meshopt": {
+   "raw": 5614,
+   "br5": 3177,
+   "br11": 2879
+  }
+ },
+ {
+  "file": "meadow/models/food/skewer.glb",
+  "raw": 16544,
+  "br5": 2359,
+  "br11": 2074,
+  "meshopt": {
+   "raw": 12501,
+   "br5": 2946,
+   "br11": 2689
+  }
+ },
+ {
+  "file": "meadow/models/food/tomato.glb",
+  "raw": 14084,
+  "br5": 3184,
+  "br11": 2783,
+  "meshopt": {
+   "raw": 7229,
+   "br5": 4067,
+   "br11": 3806
+  }
+ },
+ {
+  "file": "meadow/models/kenney/bedDouble.glb",
+  "raw": 23368,
+  "br5": 4079,
+  "br11": 3576,
+  "meshopt": {
+   "raw": 15500,
+   "br5": 5729,
+   "br11": 5189
+  }
+ },
+ {
+  "file": "meadow/models/kenney/bookcaseOpen.glb",
+  "raw": 18020,
+  "br5": 3476,
+  "br11": 2929,
+  "meshopt": {
+   "raw": 7540,
+   "br5": 4314,
+   "br11": 3946
+  }
+ },
+ {
+  "file": "meadow/models/kenney/books.glb",
+  "raw": 6864,
+  "br5": 1685,
+  "br11": 1530,
+  "meshopt": {
+   "raw": 8204,
+   "br5": 2631,
+   "br11": 2372
+  }
+ },
+ {
+  "file": "meadow/models/kenney/cabinetTelevision.glb",
+  "raw": 10524,
+  "br5": 2265,
+  "br11": 1954,
+  "meshopt": {
+   "raw": 5468,
+   "br5": 2919,
+   "br11": 2712
+  }
+ },
+ {
+  "file": "meadow/models/kenney/cardboardBoxClosed.glb",
+  "raw": 5400,
+  "br5": 1356,
+  "br11": 1221,
+  "meshopt": {
+   "raw": 5132,
+   "br5": 1813,
+   "br11": 1689
+  }
+ },
+ {
+  "file": "meadow/models/kenney/chairCushion.glb",
+  "raw": 12588,
+  "br5": 2754,
+  "br11": 2423,
+  "meshopt": {
+   "raw": 7500,
+   "br5": 3574,
+   "br11": 3409
+  }
+ },
+ {
+  "file": "meadow/models/kenney/chairDesk.glb",
+  "raw": 39016,
+  "br5": 8685,
+  "br11": 7523,
+  "meshopt": {
+   "raw": 18908,
+   "br5": 11411,
+   "br11": 10815
+  }
+ },
+ {
+  "file": "meadow/models/kenney/desk.glb",
+  "raw": 15048,
+  "br5": 3301,
+  "br11": 2881,
+  "meshopt": {
+   "raw": 9752,
+   "br5": 4699,
+   "br11": 4240
+  }
+ },
+ {
+  "file": "meadow/models/kenney/hoodModern.glb",
+  "raw": 3968,
+  "br5": 1152,
+  "br11": 1066,
+  "meshopt": {
+   "raw": 4480,
+   "br5": 1576,
+   "br11": 1422
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenBlender.glb",
+  "raw": 18728,
+  "br5": 4303,
+  "br11": 3853,
+  "meshopt": {
+   "raw": 12952,
+   "br5": 5756,
+   "br11": 5293
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenCabinet.glb",
+  "raw": 10444,
+  "br5": 2288,
+  "br11": 2039,
+  "meshopt": {
+   "raw": 10776,
+   "br5": 3561,
+   "br11": 3223
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenCabinetDrawer.glb",
+  "raw": 15384,
+  "br5": 3100,
+  "br11": 2669,
+  "meshopt": {
+   "raw": 15828,
+   "br5": 4968,
+   "br11": 4460
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenCabinetUpper.glb",
+  "raw": 8168,
+  "br5": 1767,
+  "br11": 1609,
+  "meshopt": {
+   "raw": 8628,
+   "br5": 2745,
+   "br11": 2453
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenCabinetUpperDouble.glb",
+  "raw": 18184,
+  "br5": 3187,
+  "br11": 2685,
+  "meshopt": {
+   "raw": 14576,
+   "br5": 4669,
+   "br11": 4216
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenCoffeeMachine.glb",
+  "raw": 13332,
+  "br5": 3322,
+  "br11": 2945,
+  "meshopt": {
+   "raw": 9544,
+   "br5": 4754,
+   "br11": 4446
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenFridge.glb",
+  "raw": 20116,
+  "br5": 3758,
+  "br11": 3179,
+  "meshopt": {
+   "raw": 16336,
+   "br5": 5688,
+   "br11": 5179
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenMicrowave.glb",
+  "raw": 11248,
+  "br5": 2638,
+  "br11": 2339,
+  "meshopt": {
+   "raw": 12484,
+   "br5": 4184,
+   "br11": 3860
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenSink.glb",
+  "raw": 23480,
+  "br5": 5010,
+  "br11": 4384,
+  "meshopt": {
+   "raw": 19268,
+   "br5": 7433,
+   "br11": 6767
+  }
+ },
+ {
+  "file": "meadow/models/kenney/kitchenStove.glb",
+  "raw": 54324,
+  "br5": 11231,
+  "br11": 9172,
+  "meshopt": {
+   "raw": 27064,
+   "br5": 15008,
+   "br11": 13925
+  }
+ },
+ {
+  "file": "meadow/models/kenney/lampRoundFloor.glb",
+  "raw": 6600,
+  "br5": 1994,
+  "br11": 1814,
+  "meshopt": {
+   "raw": 5564,
+   "br5": 2531,
+   "br11": 2398
+  }
+ },
+ {
+  "file": "meadow/models/kenney/laptop.glb",
+  "raw": 5540,
+  "br5": 1699,
+  "br11": 1560,
+  "meshopt": {
+   "raw": 6584,
+   "br5": 2363,
+   "br11": 2198
+  }
+ },
+ {
+  "file": "meadow/models/kenney/loungeSofa.glb",
+  "raw": 9644,
+  "br5": 2293,
+  "br11": 2041,
+  "meshopt": {
+   "raw": 6880,
+   "br5": 3203,
+   "br11": 3021
+  }
+ },
+ {
+  "file": "meadow/models/kenney/pillow.glb",
+  "raw": 5044,
+  "br5": 1803,
+  "br11": 1732,
+  "meshopt": {
+   "raw": 3900,
+   "br5": 2216,
+   "br11": 2095
+  }
+ },
+ {
+  "file": "meadow/models/kenney/pottedPlant.glb",
+  "raw": 7576,
+  "br5": 2067,
+  "br11": 1909,
+  "meshopt": {
+   "raw": 7340,
+   "br5": 2844,
+   "br11": 2597
+  }
+ },
+ {
+  "file": "meadow/models/kenney/rugRectangle.glb",
+  "raw": 3188,
+  "br5": 1024,
+  "br11": 947,
+  "meshopt": {
+   "raw": 4276,
+   "br5": 1441,
+   "br11": 1329
+  }
+ },
+ {
+  "file": "meadow/models/kenney/sideTable.glb",
+  "raw": 8800,
+  "br5": 2042,
+  "br11": 1761,
+  "meshopt": {
+   "raw": 6236,
+   "br5": 2818,
+   "br11": 2625
+  }
+ },
+ {
+  "file": "meadow/models/kenney/tableCoffee.glb",
+  "raw": 8256,
+  "br5": 1912,
+  "br11": 1646,
+  "meshopt": {
+   "raw": 4640,
+   "br5": 2405,
+   "br11": 2195
+  }
+ },
+ {
+  "file": "meadow/models/kenney/tableCross.glb",
+  "raw": 12140,
+  "br5": 2920,
+  "br11": 2458,
+  "meshopt": {
+   "raw": 6052,
+   "br5": 3654,
+   "br11": 3341
+  }
+ },
+ {
+  "file": "meadow/models/kenney/televisionModern.glb",
+  "raw": 6368,
+  "br5": 1802,
+  "br11": 1631,
+  "meshopt": {
+   "raw": 5276,
+   "br5": 2272,
+   "br11": 2136
+  }
+ },
+ {
+  "file": "meadow/models/kenney/toaster.glb",
+  "raw": 14924,
+  "br5": 3577,
+  "br11": 3069,
+  "meshopt": {
+   "raw": 8688,
+   "br5": 4526,
+   "br11": 4198
+  }
+ },
+ {
+  "file": "meadow/models/kenney/trashcan.glb",
+  "raw": 6452,
+  "br5": 1752,
+  "br11": 1613,
+  "meshopt": {
+   "raw": 5676,
+   "br5": 2380,
+   "br11": 2188
+  }
+ },
+ {
+  "file": "meadow/models/nature/campfire_logs.glb",
+  "raw": 9284,
+  "br5": 2183,
+  "br11": 1918,
+  "meshopt": {
+   "raw": 6568,
+   "br5": 3140,
+   "br11": 2976
+  }
+ },
+ {
+  "file": "meadow/models/nature/crop_pumpkin.glb",
+  "raw": 10840,
+  "br5": 2591,
+  "br11": 2263,
+  "meshopt": {
+   "raw": 7616,
+   "br5": 3940,
+   "br11": 3753
+  }
+ },
+ {
+  "file": "meadow/models/nature/fence_corner.glb",
+  "raw": 8644,
+  "br5": 1923,
+  "br11": 1673,
+  "meshopt": {
+   "raw": 5928,
+   "br5": 2521,
+   "br11": 2317
+  }
+ },
+ {
+  "file": "meadow/models/nature/fence_gate.glb",
+  "raw": 27652,
+  "br5": 6690,
+  "br11": 5767,
+  "meshopt": {
+   "raw": 17008,
+   "br5": 8057,
+   "br11": 7509
+  }
+ },
+ {
+  "file": "meadow/models/nature/fence_simple.glb",
+  "raw": 5712,
+  "br5": 1406,
+  "br11": 1285,
+  "meshopt": {
+   "raw": 4864,
+   "br5": 1756,
+   "br11": 1635
+  }
+ },
+ {
+  "file": "meadow/models/nature/flower_purpleA.glb",
+  "raw": 7112,
+  "br5": 1914,
+  "br11": 1804,
+  "meshopt": {
+   "raw": 5792,
+   "br5": 2564,
+   "br11": 2392
+  }
+ },
+ {
+  "file": "meadow/models/nature/flower_redA.glb",
+  "raw": 7104,
+  "br5": 1929,
+  "br11": 1783,
+  "meshopt": {
+   "raw": 5772,
+   "br5": 2567,
+   "br11": 2347
+  }
+ },
+ {
+  "file": "meadow/models/nature/flower_yellowA.glb",
+  "raw": 7120,
+  "br5": 1934,
+  "br11": 1790,
+  "meshopt": {
+   "raw": 5800,
+   "br5": 2629,
+   "br11": 2363
+  }
+ },
+ {
+  "file": "meadow/models/nature/grass.glb",
+  "raw": 11496,
+  "br5": 2989,
+  "br11": 2708,
+  "meshopt": {
+   "raw": 6476,
+   "br5": 3080,
+   "br11": 2811
+  }
+ },
+ {
+  "file": "meadow/models/nature/grass_large.glb",
+  "raw": 18504,
+  "br5": 4492,
+  "br11": 4014,
+  "meshopt": {
+   "raw": 9288,
+   "br5": 4588,
+   "br11": 4209
+  }
+ },
+ {
+  "file": "meadow/models/nature/log.glb",
+  "raw": 14288,
+  "br5": 3599,
+  "br11": 3197,
+  "meshopt": {
+   "raw": 8588,
+   "br5": 4855,
+   "br11": 4591
+  }
+ },
+ {
+  "file": "meadow/models/nature/mushroom_red.glb",
+  "raw": 6364,
+  "br5": 1584,
+  "br11": 1505,
+  "meshopt": {
+   "raw": 5508,
+   "br5": 2170,
+   "br11": 2019
+  }
+ },
+ {
+  "file": "meadow/models/nature/path_stone.glb",
+  "raw": 12392,
+  "br5": 3136,
+  "br11": 2756,
+  "meshopt": {
+   "raw": 8636,
+   "br5": 4107,
+   "br11": 3818
+  }
+ },
+ {
+  "file": "meadow/models/nature/plant_bush.glb",
+  "raw": 4396,
+  "br5": 1281,
+  "br11": 1167,
+  "meshopt": {
+   "raw": 3468,
+   "br5": 1716,
+   "br11": 1616
+  }
+ },
+ {
+  "file": "meadow/models/nature/rock_largeA.glb",
+  "raw": 7552,
+  "br5": 2883,
+  "br11": 2668,
+  "meshopt": {
+   "raw": 6172,
+   "br5": 3227,
+   "br11": 3002
+  }
+ },
+ {
+  "file": "meadow/models/nature/rock_smallA.glb",
+  "raw": 3044,
+  "br5": 1171,
+  "br11": 1109,
+  "meshopt": {
+   "raw": 4204,
+   "br5": 1393,
+   "br11": 1281
+  }
+ },
+ {
+  "file": "meadow/models/nature/rock_tallB.glb",
+  "raw": 14060,
+  "br5": 4492,
+  "br11": 4203,
+  "meshopt": {
+   "raw": 9524,
+   "br5": 4919,
+   "br11": 4758
+  }
+ },
+ {
+  "file": "meadow/models/nature/stump_round.glb",
+  "raw": 5644,
+  "br5": 1622,
+  "br11": 1471,
+  "meshopt": {
+   "raw": 5208,
+   "br5": 2180,
+   "br11": 1949
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_default.glb",
+  "raw": 9428,
+  "br5": 2983,
+  "br11": 2763,
+  "meshopt": {
+   "raw": 6872,
+   "br5": 3662,
+   "br11": 3485
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_default_fall.glb",
+  "raw": 16940,
+  "br5": 4048,
+  "br11": 3676,
+  "meshopt": {
+   "raw": 9888,
+   "br5": 6001,
+   "br11": 5741
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_detailed.glb",
+  "raw": 31412,
+  "br5": 9646,
+  "br11": 8847,
+  "meshopt": {
+   "raw": 17484,
+   "br5": 11829,
+   "br11": 11445
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_fat.glb",
+  "raw": 5576,
+  "br5": 1620,
+  "br11": 1478,
+  "meshopt": {
+   "raw": 5328,
+   "br5": 2317,
+   "br11": 2087
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_oak.glb",
+  "raw": 14644,
+  "br5": 4422,
+  "br11": 4074,
+  "meshopt": {
+   "raw": 8952,
+   "br5": 5442,
+   "br11": 5084
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_pineRoundA.glb",
+  "raw": 14488,
+  "br5": 3579,
+  "br11": 3130,
+  "meshopt": {
+   "raw": 8724,
+   "br5": 5106,
+   "br11": 4765
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_pineTallA.glb",
+  "raw": 7200,
+  "br5": 2554,
+  "br11": 2419,
+  "meshopt": {
+   "raw": 5988,
+   "br5": 2874,
+   "br11": 2742
+  }
+ },
+ {
+  "file": "meadow/models/nature/tree_small.glb",
+  "raw": 6500,
+  "br5": 1780,
+  "br11": 1620,
+  "meshopt": {
+   "raw": 5724,
+   "br5": 2534,
+   "br11": 2326
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-bunny.glb",
+  "raw": 131568,
+  "br5": 19426,
+  "br11": 16498,
+  "meshopt": {
+   "raw": 51309,
+   "br5": 20388,
+   "br11": 19153
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-chick.glb",
+  "raw": 125424,
+  "br5": 17554,
+  "br11": 14855,
+  "meshopt": {
+   "raw": 49863,
+   "br5": 18805,
+   "br11": 17745
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-cow.glb",
+  "raw": 128084,
+  "br5": 15733,
+  "br11": 13181,
+  "meshopt": {
+   "raw": 48510,
+   "br5": 13418,
+   "br11": 12620
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-deer.glb",
+  "raw": 150400,
+  "br5": 22603,
+  "br11": 18597,
+  "meshopt": {
+   "raw": 59660,
+   "br5": 27181,
+   "br11": 25629
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-fox.glb",
+  "raw": 141880,
+  "br5": 18698,
+  "br11": 15894,
+  "meshopt": {
+   "raw": 56489,
+   "br5": 19107,
+   "br11": 18034
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-hog.glb",
+  "raw": 141596,
+  "br5": 22618,
+  "br11": 19128,
+  "meshopt": {
+   "raw": 55940,
+   "br5": 22587,
+   "br11": 21364
+  }
+ },
+ {
+  "file": "meadow/models/pets/animal-pig.glb",
+  "raw": 127032,
+  "br5": 14617,
+  "br11": 12509,
+  "meshopt": {
+   "raw": 49472,
+   "br5": 14089,
+   "br11": 13169
+  }
+ },
+ {
+  "file": "meadow/models/town/banner-green.glb",
+  "raw": 10200,
+  "br5": 1946,
+  "br11": 1742,
+  "meshopt": {
+   "raw": 4850,
+   "br5": 2146,
+   "br11": 2014
+  }
+ },
+ {
+  "file": "meadow/models/town/banner-red.glb",
+  "raw": 9988,
+  "br5": 1922,
+  "br11": 1737,
+  "meshopt": {
+   "raw": 4831,
+   "br5": 2150,
+   "br11": 2017
+  }
+ },
+ {
+  "file": "meadow/models/town/blade.glb",
+  "raw": 18792,
+  "br5": 2695,
+  "br11": 2247,
+  "meshopt": {
+   "raw": 6746,
+   "br5": 2539,
+   "br11": 2347
+  }
+ },
+ {
+  "file": "meadow/models/town/cart-high.glb",
+  "raw": 88560,
+  "br5": 12077,
+  "br11": 9348,
+  "meshopt": {
+   "raw": 23668,
+   "br5": 13855,
+   "br11": 12957
+  }
+ },
+ {
+  "file": "meadow/models/town/cart.glb",
+  "raw": 52920,
+  "br5": 5828,
+  "br11": 4742,
+  "meshopt": {
+   "raw": 12784,
+   "br5": 6394,
+   "br11": 5860
+  }
+ },
+ {
+  "file": "meadow/models/town/fountain-round-detail.glb",
+  "raw": 136888,
+  "br5": 25696,
+  "br11": 19397,
+  "meshopt": {
+   "raw": 42847,
+   "br5": 24486,
+   "br11": 22958
+  }
+ },
+ {
+  "file": "meadow/models/town/fountain-round.glb",
+  "raw": 84848,
+  "br5": 15771,
+  "br11": 12007,
+  "meshopt": {
+   "raw": 28307,
+   "br5": 15847,
+   "br11": 14939
+  }
+ },
+ {
+  "file": "meadow/models/town/hedge-curved.glb",
+  "raw": 26312,
+  "br5": 7328,
+  "br11": 6285,
+  "meshopt": {
+   "raw": 10879,
+   "br5": 7000,
+   "br11": 6730
+  }
+ },
+ {
+  "file": "meadow/models/town/hedge.glb",
+  "raw": 6524,
+  "br5": 1769,
+  "br11": 1571,
+  "meshopt": {
+   "raw": 4370,
+   "br5": 2107,
+   "br11": 1949
+  }
+ },
+ {
+  "file": "meadow/models/town/lantern.glb",
+  "raw": 14984,
+  "br5": 3504,
+  "br11": 3016,
+  "meshopt": {
+   "raw": 6674,
+   "br5": 3758,
+   "br11": 3573
+  }
+ },
+ {
+  "file": "meadow/models/town/pillar-wood.glb",
+  "raw": 5312,
+  "br5": 1283,
+  "br11": 1171,
+  "meshopt": {
+   "raw": 3855,
+   "br5": 1410,
+   "br11": 1288
+  }
+ },
+ {
+  "file": "meadow/models/town/planks.glb",
+  "raw": 11148,
+  "br5": 1614,
+  "br11": 1442,
+  "meshopt": {
+   "raw": 4375,
+   "br5": 1601,
+   "br11": 1434
+  }
+ },
+ {
+  "file": "meadow/models/town/poles.glb",
+  "raw": 4212,
+  "br5": 975,
+  "br11": 883,
+  "meshopt": {
+   "raw": 3286,
+   "br5": 1154,
+   "br11": 1026
+  }
+ },
+ {
+  "file": "meadow/models/town/road-corner.glb",
+  "raw": 13736,
+  "br5": 3426,
+  "br11": 3081,
+  "meshopt": {
+   "raw": 5894,
+   "br5": 3190,
+   "br11": 3016
+  }
+ },
+ {
+  "file": "meadow/models/town/road-edge.glb",
+  "raw": 4912,
+  "br5": 1079,
+  "br11": 990,
+  "meshopt": {
+   "raw": 3381,
+   "br5": 1291,
+   "br11": 1171
+  }
+ },
+ {
+  "file": "meadow/models/town/road.glb",
+  "raw": 2788,
+  "br5": 791,
+  "br11": 713,
+  "meshopt": {
+   "raw": 2963,
+   "br5": 1003,
+   "br11": 880
+  }
+ },
+ {
+  "file": "meadow/models/town/rock-small.glb",
+  "raw": 12620,
+  "br5": 2815,
+  "br11": 2594,
+  "meshopt": {
+   "raw": 6064,
+   "br5": 2955,
+   "br11": 2749
+  }
+ },
+ {
+  "file": "meadow/models/town/roof-corner.glb",
+  "raw": 4996,
+  "br5": 1263,
+  "br11": 1168,
+  "meshopt": {
+   "raw": 3707,
+   "br5": 1535,
+   "br11": 1405
+  }
+ },
+ {
+  "file": "meadow/models/town/roof-gable-end.glb",
+  "raw": 6056,
+  "br5": 1357,
+  "br11": 1265,
+  "meshopt": {
+   "raw": 3904,
+   "br5": 1635,
+   "br11": 1533
+  }
+ },
+ {
+  "file": "meadow/models/town/roof-gable-top.glb",
+  "raw": 6572,
+  "br5": 1437,
+  "br11": 1296,
+  "meshopt": {
+   "raw": 3906,
+   "br5": 1623,
+   "br11": 1495
+  }
+ },
+ {
+  "file": "meadow/models/town/roof-gable.glb",
+  "raw": 7632,
+  "br5": 1529,
+  "br11": 1396,
+  "meshopt": {
+   "raw": 4168,
+   "br5": 1849,
+   "br11": 1707
+  }
+ },
+ {
+  "file": "meadow/models/town/roof-point.glb",
+  "raw": 6180,
+  "br5": 1770,
+  "br11": 1578,
+  "meshopt": {
+   "raw": 4541,
+   "br5": 2251,
+   "br11": 2146
+  }
+ },
+ {
+  "file": "meadow/models/town/roof.glb",
+  "raw": 9324,
+  "br5": 1486,
+  "br11": 1365,
+  "meshopt": {
+   "raw": 4055,
+   "br5": 1737,
+   "br11": 1633
+  }
+ },
+ {
+  "file": "meadow/models/town/stall-bench.glb",
+  "raw": 14168,
+  "br5": 2338,
+  "br11": 2062,
+  "meshopt": {
+   "raw": 5504,
+   "br5": 2499,
+   "br11": 2341
+  }
+ },
+ {
+  "file": "meadow/models/town/stall-green.glb",
+  "raw": 27120,
+  "br5": 3658,
+  "br11": 2982,
+  "meshopt": {
+   "raw": 7882,
+   "br5": 3352,
+   "br11": 3090
+  }
+ },
+ {
+  "file": "meadow/models/town/stall-red.glb",
+  "raw": 24304,
+  "br5": 3507,
+  "br11": 2883,
+  "meshopt": {
+   "raw": 7645,
+   "br5": 3508,
+   "br11": 3217
+  }
+ },
+ {
+  "file": "meadow/models/town/stall-stool.glb",
+  "raw": 14172,
+  "br5": 2330,
+  "br11": 2044,
+  "meshopt": {
+   "raw": 5551,
+   "br5": 2514,
+   "br11": 2395
+  }
+ },
+ {
+  "file": "meadow/models/town/stall.glb",
+  "raw": 11500,
+  "br5": 1935,
+  "br11": 1713,
+  "meshopt": {
+   "raw": 5047,
+   "br5": 2029,
+   "br11": 1944
+  }
+ },
+ {
+  "file": "meadow/models/town/tree-high.glb",
+  "raw": 20700,
+  "br5": 4924,
+  "br11": 4074,
+  "meshopt": {
+   "raw": 9446,
+   "br5": 5914,
+   "br11": 5684
+  }
+ },
+ {
+  "file": "meadow/models/town/tree.glb",
+  "raw": 18188,
+  "br5": 4354,
+  "br11": 3698,
+  "meshopt": {
+   "raw": 8841,
+   "br5": 5515,
+   "br11": 5130
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-door.glb",
+  "raw": 29276,
+  "br5": 4694,
+  "br11": 4019,
+  "meshopt": {
+   "raw": 10079,
+   "br5": 4913,
+   "br11": 4577
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-window-glass.glb",
+  "raw": 15708,
+  "br5": 2510,
+  "br11": 2048,
+  "meshopt": {
+   "raw": 5578,
+   "br5": 2665,
+   "br11": 2450
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-window-shutters.glb",
+  "raw": 23892,
+  "br5": 3741,
+  "br11": 3102,
+  "meshopt": {
+   "raw": 7512,
+   "br5": 3980,
+   "br11": 3717
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-wood-door.glb",
+  "raw": 30744,
+  "br5": 4768,
+  "br11": 4010,
+  "meshopt": {
+   "raw": 10523,
+   "br5": 5182,
+   "br11": 4851
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-wood-window-glass.glb",
+  "raw": 11184,
+  "br5": 1857,
+  "br11": 1659,
+  "meshopt": {
+   "raw": 4797,
+   "br5": 2080,
+   "br11": 1939
+  }
+ },
+ {
+  "file": "meadow/models/town/wall-wood.glb",
+  "raw": 4808,
+  "br5": 1021,
+  "br11": 921,
+  "meshopt": {
+   "raw": 3414,
+   "br5": 1166,
+   "br11": 1052
+  }
+ },
+ {
+  "file": "meadow/models/town/wall.glb",
+  "raw": 4792,
+  "br5": 1023,
+  "br11": 928,
+  "meshopt": {
+   "raw": 3399,
+   "br5": 1162,
+   "br11": 1048
+  }
+ },
+ {
+  "file": "meadow/models/town/wheel.glb",
+  "raw": 17184,
+  "br5": 4077,
+  "br11": 3528,
+  "meshopt": {
+   "raw": 7758,
+   "br5": 4907,
+   "br11": 4554
+  }
+ },
+ {
+  "file": "meadow/models/town/windmill.glb",
+  "raw": 71160,
+  "br5": 9235,
+  "br11": 6950,
+  "meshopt": {
+   "raw": 21965,
+   "br5": 6510,
+   "br11": 6115
+  }
+ },
+ {
+  "file": "models/characters/female.glb",
+  "raw": 2834824,
+  "br5": 1505783,
+  "br11": 1347002,
+  "meshopt": {
+   "raw": 1962372,
+   "br5": 1329929,
+   "br11": 1259542
+  }
+ },
+ {
+  "file": "models/characters/male.glb",
+  "raw": 2803056,
+  "br5": 1465490,
+  "br11": 1321765,
+  "meshopt": {
+   "raw": 1954468,
+   "br5": 1325052,
+   "br11": 1252031
+  }
+ },
+ {
+  "file": "models/fish/anglerfish.glb",
+  "raw": 182328,
+  "br5": 59822,
+  "br11": 53253,
+  "meshopt": {
+   "raw": 71776,
+   "br5": 44067,
+   "br11": 41724
+  }
+ },
+ {
+  "file": "models/fish/armored-catfish.glb",
+  "raw": 158376,
+  "br5": 48009,
+  "br11": 43006,
+  "meshopt": {
+   "raw": 59100,
+   "br5": 38162,
+   "br11": 36200
+  }
+ },
+ {
+  "file": "models/fish/betta.glb",
+  "raw": 156632,
+  "br5": 51837,
+  "br11": 46669,
+  "meshopt": {
+   "raw": 59804,
+   "br5": 38646,
+   "br11": 36855
+  }
+ },
+ {
+  "file": "models/fish/blobfish.glb",
+  "raw": 145016,
+  "br5": 46908,
+  "br11": 42630,
+  "meshopt": {
+   "raw": 58756,
+   "br5": 37860,
+   "br11": 36121
+  }
+ },
+ {
+  "file": "models/fish/blue-goldfish.glb",
+  "raw": 177432,
+  "br5": 56190,
+  "br11": 49857,
+  "meshopt": {
+   "raw": 70944,
+   "br5": 43725,
+   "br11": 41480
+  }
+ },
+ {
+  "file": "models/fish/blue-tang.glb",
+  "raw": 148440,
+  "br5": 52049,
+  "br11": 47467,
+  "meshopt": {
+   "raw": 60704,
+   "br5": 38206,
+   "br11": 36488
+  }
+ },
+ {
+  "file": "models/fish/cardinal.glb",
+  "raw": 150832,
+  "br5": 47769,
+  "br11": 42984,
+  "meshopt": {
+   "raw": 59884,
+   "br5": 37275,
+   "br11": 35391
+  }
+ },
+ {
+  "file": "models/fish/flatfish.glb",
+  "raw": 160064,
+  "br5": 51663,
+  "br11": 46974,
+  "meshopt": {
+   "raw": 64920,
+   "br5": 40174,
+   "br11": 37957
+  }
+ },
+ {
+  "file": "models/fish/flowerhorn.glb",
+  "raw": 162276,
+  "br5": 51589,
+  "br11": 46422,
+  "meshopt": {
+   "raw": 62120,
+   "br5": 39172,
+   "br11": 37267
+  }
+ },
+ {
+  "file": "models/fish/goblin-shark.glb",
+  "raw": 141216,
+  "br5": 47856,
+  "br11": 43468,
+  "meshopt": {
+   "raw": 60004,
+   "br5": 37366,
+   "br11": 35708
+  }
+ },
+ {
+  "file": "models/fish/goldfish.glb",
+  "raw": 177416,
+  "br5": 56204,
+  "br11": 49836,
+  "meshopt": {
+   "raw": 70932,
+   "br5": 43674,
+   "br11": 41408
+  }
+ },
+ {
+  "file": "models/fish/koi.glb",
+  "raw": 164800,
+  "br5": 52206,
+  "br11": 46519,
+  "meshopt": {
+   "raw": 65276,
+   "br5": 40324,
+   "br11": 38152
+  }
+ },
+ {
+  "file": "models/fish/lionfish.glb",
+  "raw": 207308,
+  "br5": 62268,
+  "br11": 56096,
+  "meshopt": {
+   "raw": 71332,
+   "br5": 45799,
+   "br11": 43486
+  }
+ },
+ {
+  "file": "models/fish/mackerel.glb",
+  "raw": 45428,
+  "br5": 21085,
+  "br11": 18919,
+  "meshopt": {
+   "raw": 21832,
+   "br5": 12714,
+   "br11": 12178
+  }
+ },
+ {
+  "file": "models/fish/manta.glb",
+  "raw": 101788,
+  "br5": 35388,
+  "br11": 32307,
+  "meshopt": {
+   "raw": 40932,
+   "br5": 28531,
+   "br11": 26994
+  }
+ },
+ {
+  "file": "models/fish/puffer.glb",
+  "raw": 238584,
+  "br5": 72823,
+  "br11": 64616,
+  "meshopt": {
+   "raw": 87360,
+   "br5": 56818,
+   "br11": 54228
+  }
+ },
+ {
+  "file": "models/fish/red-snapper.glb",
+  "raw": 155068,
+  "br5": 50618,
+  "br11": 45255,
+  "meshopt": {
+   "raw": 61316,
+   "br5": 38346,
+   "br11": 36487
+  }
+ },
+ {
+  "file": "models/fish/squid.glb",
+  "raw": 54164,
+  "br5": 26493,
+  "br11": 24102,
+  "meshopt": {
+   "raw": 19868,
+   "br5": 14217,
+   "br11": 13719
+  }
+ },
+ {
+  "file": "models/fish/tang.glb",
+  "raw": 165600,
+  "br5": 53007,
+  "br11": 47907,
+  "meshopt": {
+   "raw": 64336,
+   "br5": 39564,
+   "br11": 37649
+  }
+ },
+ {
+  "file": "models/fish/tetra.glb",
+  "raw": 186412,
+  "br5": 47089,
+  "br11": 42366,
+  "meshopt": {
+   "raw": 64324,
+   "br5": 39475,
+   "br11": 37463
+  }
+ },
+ {
+  "file": "models/fish/trout.glb",
+  "raw": 70268,
+  "br5": 18593,
+  "br11": 16031,
+  "meshopt": {
+   "raw": 26020,
+   "br5": 15243,
+   "br11": 14532
+  }
+ },
+ {
+  "file": "models/fish/tuna.glb",
+  "raw": 190904,
+  "br5": 53882,
+  "br11": 48781,
+  "meshopt": {
+   "raw": 67388,
+   "br5": 41108,
+   "br11": 39048
+  }
+ },
+ {
+  "file": "models/fish/yellow-tang.glb",
+  "raw": 146644,
+  "br5": 48949,
+  "br11": 44771,
+  "meshopt": {
+   "raw": 57896,
+   "br5": 37507,
+   "br11": 35846
+  }
+ },
+ {
+  "file": "models/kenney/characters/character-female-a.glb",
+  "raw": 273448,
+  "br5": 34403,
+  "br11": 29467,
+  "meshopt": {
+   "raw": 86710,
+   "br5": 35502,
+   "br11": 33706
+  }
+ },
+ {
+  "file": "models/kenney/characters/character-female-d.glb",
+  "raw": 258760,
+  "br5": 33583,
+  "br11": 29004,
+  "meshopt": {
+   "raw": 83972,
+   "br5": 33270,
+   "br11": 31783
+  }
+ },
+ {
+  "file": "models/kenney/characters/character-male-c.glb",
+  "raw": 263104,
+  "br5": 33582,
+  "br11": 29255,
+  "meshopt": {
+   "raw": 84694,
+   "br5": 34005,
+   "br11": 32242
+  }
+ },
+ {
+  "file": "models/kenney/city-commercial/detail-parasol-a.glb",
+  "raw": 10320,
+  "br5": 2053,
+  "br11": 1854,
+  "meshopt": {
+   "raw": 5544,
+   "br5": 2413,
+   "br11": 2215
+  }
+ },
+ {
+  "file": "models/kenney/fantasy-town/stall-green.glb",
+  "raw": 27120,
+  "br5": 3658,
+  "br11": 2982,
+  "meshopt": {
+   "raw": 7882,
+   "br5": 3352,
+   "br11": 3090
+  }
+ },
+ {
+  "file": "models/kenney/food/bowl-broth.glb",
+  "raw": 16628,
+  "br5": 4202,
+  "br11": 3761,
+  "meshopt": {
+   "raw": 8500,
+   "br5": 3984,
+   "br11": 3712
+  }
+ },
+ {
+  "file": "models/kenney/food/cutting-board-japanese.glb",
+  "raw": 9864,
+  "br5": 1738,
+  "br11": 1583,
+  "meshopt": {
+   "raw": 4795,
+   "br5": 1919,
+   "br11": 1796
+  }
+ },
+ {
+  "file": "models/kenney/food/fish.glb",
+  "raw": 31672,
+  "br5": 12476,
+  "br11": 11358,
+  "meshopt": {
+   "raw": 14348,
+   "br5": 11314,
+   "br11": 10799
+  }
+ },
+ {
+  "file": "models/kenney/food/plate-dinner.glb",
+  "raw": 27908,
+  "br5": 7192,
+  "br11": 6192,
+  "meshopt": {
+   "raw": 11168,
+   "br5": 7557,
+   "br11": 7184
+  }
+ },
+ {
+  "file": "models/kenney/food/pot-stew.glb",
+  "raw": 29560,
+  "br5": 5556,
+  "br11": 4679,
+  "meshopt": {
+   "raw": 10295,
+   "br5": 5872,
+   "br11": 5431
+  }
+ },
+ {
+  "file": "models/kenney/food/sushi-salmon.glb",
+  "raw": 8852,
+  "br5": 2099,
+  "br11": 1959,
+  "meshopt": {
+   "raw": 4935,
+   "br5": 2393,
+   "br11": 2244
+  }
+ },
+ {
+  "file": "models/kenney/furniture/bedSingle.glb",
+  "raw": 18636,
+  "br5": 3984,
+  "br11": 3444,
+  "meshopt": {
+   "raw": 15048,
+   "br5": 5688,
+   "br11": 5129
+  }
+ },
+ {
+  "file": "models/kenney/furniture/kitchenBar.glb",
+  "raw": 6004,
+  "br5": 1569,
+  "br11": 1427,
+  "meshopt": {
+   "raw": 6608,
+   "br5": 2228,
+   "br11": 2057
+  }
+ },
+ {
+  "file": "models/kenney/furniture/kitchenStove.glb",
+  "raw": 54324,
+  "br5": 11231,
+  "br11": 9172,
+  "meshopt": {
+   "raw": 27064,
+   "br5": 15008,
+   "br11": 13925
+  }
+ },
+ {
+  "file": "models/kenney/furniture/pottedPlant.glb",
+  "raw": 7576,
+  "br5": 2067,
+  "br11": 1909,
+  "meshopt": {
+   "raw": 7340,
+   "br5": 2844,
+   "br11": 2597
+  }
+ },
+ {
+  "file": "models/kenney/holiday/bench.glb",
+  "raw": 15956,
+  "br5": 2971,
+  "br11": 2529,
+  "meshopt": {
+   "raw": 6519,
+   "br5": 3154,
+   "br11": 3038
+  }
+ },
+ {
+  "file": "models/kenney/mini-market/freezer.glb",
+  "raw": 16956,
+  "br5": 2927,
+  "br11": 2494,
+  "meshopt": {
+   "raw": 6414,
+   "br5": 3035,
+   "br11": 2894
+  }
+ },
+ {
+  "file": "models/kenney/nature/flower_purpleA.glb",
+  "raw": 7112,
+  "br5": 1914,
+  "br11": 1804,
+  "meshopt": {
+   "raw": 5792,
+   "br5": 2564,
+   "br11": 2392
+  }
+ },
+ {
+  "file": "models/kenney/nature/flower_redA.glb",
+  "raw": 7104,
+  "br5": 1929,
+  "br11": 1783,
+  "meshopt": {
+   "raw": 5772,
+   "br5": 2567,
+   "br11": 2347
+  }
+ },
+ {
+  "file": "models/kenney/nature/flower_yellowA.glb",
+  "raw": 7120,
+  "br5": 1934,
+  "br11": 1790,
+  "meshopt": {
+   "raw": 5800,
+   "br5": 2629,
+   "br11": 2363
+  }
+ },
+ {
+  "file": "models/kenney/nature/flower_yellowB.glb",
+  "raw": 11256,
+  "br5": 2684,
+  "br11": 2445,
+  "meshopt": {
+   "raw": 7384,
+   "br5": 3720,
+   "br11": 3460
+  }
+ },
+ {
+  "file": "models/kenney/nature/lily_small.glb",
+  "raw": 5664,
+  "br5": 1484,
+  "br11": 1363,
+  "meshopt": {
+   "raw": 5264,
+   "br5": 2032,
+   "br11": 1893
+  }
+ },
+ {
+  "file": "models/kenney/nature/mushroom_red.glb",
+  "raw": 6364,
+  "br5": 1584,
+  "br11": 1505,
+  "meshopt": {
+   "raw": 5508,
+   "br5": 2170,
+   "br11": 2019
+  }
+ },
+ {
+  "file": "models/kenney/nature/mushroom_tanGroup.glb",
+  "raw": 14956,
+  "br5": 3384,
+  "br11": 3079,
+  "meshopt": {
+   "raw": 8868,
+   "br5": 4545,
+   "br11": 4294
+  }
+ },
+ {
+  "file": "models/kenney/nature/plant_bush.glb",
+  "raw": 4396,
+  "br5": 1281,
+  "br11": 1167,
+  "meshopt": {
+   "raw": 3468,
+   "br5": 1716,
+   "br11": 1616
+  }
+ },
+ {
+  "file": "models/kenney/nature/plant_bushDetailed.glb",
+  "raw": 10172,
+  "br5": 2776,
+  "br11": 2604,
+  "meshopt": {
+   "raw": 6012,
+   "br5": 3490,
+   "br11": 3153
+  }
+ },
+ {
+  "file": "models/kenney/nature/plant_bushLarge.glb",
+  "raw": 6436,
+  "br5": 1909,
+  "br11": 1755,
+  "meshopt": {
+   "raw": 4552,
+   "br5": 2466,
+   "br11": 2275
+  }
+ },
+ {
+  "file": "models/kenney/nature/plant_bushSmall.glb",
+  "raw": 3212,
+  "br5": 1077,
+  "br11": 964,
+  "meshopt": {
+   "raw": 3088,
+   "br5": 1461,
+   "br11": 1316
+  }
+ },
+ {
+  "file": "models/kenney/nature/rock_smallA.glb",
+  "raw": 3044,
+  "br5": 1171,
+  "br11": 1109,
+  "meshopt": {
+   "raw": 4204,
+   "br5": 1393,
+   "br11": 1281
+  }
+ },
+ {
+  "file": "models/kenney/nature/rock_smallC.glb",
+  "raw": 3044,
+  "br5": 1213,
+  "br11": 1133,
+  "meshopt": {
+   "raw": 4208,
+   "br5": 1405,
+   "br11": 1296
+  }
+ },
+ {
+  "file": "models/kenney/nature/rock_tallA.glb",
+  "raw": 12072,
+  "br5": 3990,
+  "br11": 3783,
+  "meshopt": {
+   "raw": 9016,
+   "br5": 4544,
+   "br11": 4380
+  }
+ },
+ {
+  "file": "models/kenney/nature/stone_tallB.glb",
+  "raw": 13596,
+  "br5": 4481,
+  "br11": 4271,
+  "meshopt": {
+   "raw": 8284,
+   "br5": 4868,
+   "br11": 4732
+  }
+ },
+ {
+  "file": "models/kenney/nature/stone_tallG.glb",
+  "raw": 6344,
+  "br5": 2180,
+  "br11": 2051,
+  "meshopt": {
+   "raw": 5552,
+   "br5": 2622,
+   "br11": 2481
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_default.glb",
+  "raw": 9428,
+  "br5": 2983,
+  "br11": 2763,
+  "meshopt": {
+   "raw": 6872,
+   "br5": 3662,
+   "br11": 3485
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_fat.glb",
+  "raw": 5576,
+  "br5": 1620,
+  "br11": 1478,
+  "meshopt": {
+   "raw": 5328,
+   "br5": 2317,
+   "br11": 2087
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_oak.glb",
+  "raw": 14644,
+  "br5": 4422,
+  "br11": 4074,
+  "meshopt": {
+   "raw": 8952,
+   "br5": 5442,
+   "br11": 5084
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_palm.glb",
+  "raw": 13616,
+  "br5": 3288,
+  "br11": 2911,
+  "meshopt": {
+   "raw": 8308,
+   "br5": 4489,
+   "br11": 4183
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_palmBend.glb",
+  "raw": 14820,
+  "br5": 3603,
+  "br11": 3234,
+  "meshopt": {
+   "raw": 8888,
+   "br5": 4831,
+   "br11": 4516
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_palmShort.glb",
+  "raw": 15596,
+  "br5": 4246,
+  "br11": 3926,
+  "meshopt": {
+   "raw": 9552,
+   "br5": 5824,
+   "br11": 5518
+  }
+ },
+ {
+  "file": "models/kenney/nature/tree_pineRoundA.glb",
+  "raw": 14488,
+  "br5": 3579,
+  "br11": 3130,
+  "meshopt": {
+   "raw": 8724,
+   "br5": 5106,
+   "br11": 4765
+  }
+ },
+ {
+  "file": "models/kenney/pirate/crate.glb",
+  "raw": 9232,
+  "br5": 1533,
+  "br11": 1381,
+  "meshopt": {
+   "raw": 4464,
+   "br5": 1536,
+   "br11": 1414
+  }
+ },
+ {
+  "file": "models/kenney/space/rock.glb",
+  "raw": 13172,
+  "br5": 3842,
+  "br11": 3543,
+  "meshopt": {
+   "raw": 8112,
+   "br5": 4781,
+   "br11": 4540
+  }
+ },
+ {
+  "file": "models/kenney/space/rock_crystals.glb",
+  "raw": 25156,
+  "br5": 7302,
+  "br11": 6650,
+  "meshopt": {
+   "raw": 14152,
+   "br5": 8839,
+   "br11": 8455
+  }
+ },
+ {
+  "file": "models/kenney/space/rock_crystalsLargeA.glb",
+  "raw": 26160,
+  "br5": 7970,
+  "br11": 7336,
+  "meshopt": {
+   "raw": 14720,
+   "br5": 9425,
+   "br11": 9050
+  }
+ },
+ {
+  "file": "models/kenney/space/rock_crystalsLargeB.glb",
+  "raw": 25924,
+  "br5": 7917,
+  "br11": 7275,
+  "meshopt": {
+   "raw": 14684,
+   "br5": 9379,
+   "br11": 9023
+  }
+ },
+ {
+  "file": "models/kenney/survival/barrel.glb",
+  "raw": 34256,
+  "br5": 5242,
+  "br11": 4031,
+  "meshopt": {
+   "raw": 10829,
+   "br5": 5277,
+   "br11": 4943
+  }
+ },
+ {
+  "file": "models/kenney/survival/box-large.glb",
+  "raw": 14072,
+  "br5": 3219,
+  "br11": 2754,
+  "meshopt": {
+   "raw": 7055,
+   "br5": 4185,
+   "br11": 3911
+  }
+ },
+ {
+  "file": "models/kenney/survival/box-open.glb",
+  "raw": 17052,
+  "br5": 3625,
+  "br11": 3005,
+  "meshopt": {
+   "raw": 7984,
+   "br5": 4739,
+   "br11": 4475
+  }
+ },
+ {
+  "file": "models/kenney/survival/bucket.glb",
+  "raw": 7816,
+  "br5": 1729,
+  "br11": 1574,
+  "meshopt": {
+   "raw": 4788,
+   "br5": 2134,
+   "br11": 1915
+  }
+ },
+ {
+  "file": "models/kenney/survival/chest.glb",
+  "raw": 35172,
+  "br5": 5290,
+  "br11": 4430,
+  "meshopt": {
+   "raw": 14036,
+   "br5": 5805,
+   "br11": 5284
+  }
+ },
+ {
+  "file": "models/kenney/survival/fence-doorway.glb",
+  "raw": 13588,
+  "br5": 2008,
+  "br11": 1793,
+  "meshopt": {
+   "raw": 7065,
+   "br5": 2094,
+   "br11": 1931
+  }
+ },
+ {
+  "file": "models/kenney/survival/fish-large.glb",
+  "raw": 31728,
+  "br5": 12545,
+  "br11": 11201,
+  "meshopt": {
+   "raw": 13777,
+   "br5": 10494,
+   "br11": 10151
+  }
+ },
+ {
+  "file": "models/kenney/survival/fish.glb",
+  "raw": 31688,
+  "br5": 12424,
+  "br11": 11083,
+  "meshopt": {
+   "raw": 13743,
+   "br5": 10462,
+   "br11": 10046
+  }
+ },
+ {
+  "file": "models/kenney/survival/resource-stone-large.glb",
+  "raw": 12664,
+  "br5": 3557,
+  "br11": 3233,
+  "meshopt": {
+   "raw": 6710,
+   "br5": 4124,
+   "br11": 3830
+  }
+ },
+ {
+  "file": "models/kenney/survival/rock-a.glb",
+  "raw": 10812,
+  "br5": 2817,
+  "br11": 2627,
+  "meshopt": {
+   "raw": 5199,
+   "br5": 2616,
+   "br11": 2491
+  }
+ },
+ {
+  "file": "models/kenney/survival/rock-b.glb",
+  "raw": 15184,
+  "br5": 3690,
+  "br11": 3312,
+  "meshopt": {
+   "raw": 6211,
+   "br5": 3400,
+   "br11": 3252
+  }
+ },
+ {
+  "file": "models/kenney/survival/rock-c.glb",
+  "raw": 11692,
+  "br5": 2830,
+  "br11": 2667,
+  "meshopt": {
+   "raw": 5438,
+   "br5": 2780,
+   "br11": 2657
+  }
+ },
+ {
+  "file": "models/kenney/survival/signpost-single.glb",
+  "raw": 4452,
+  "br5": 1176,
+  "br11": 1081,
+  "meshopt": {
+   "raw": 3554,
+   "br5": 1377,
+   "br11": 1275
+  }
+ },
+ {
+  "file": "models/kenney/survival/structure.glb",
+  "raw": 9672,
+  "br5": 1514,
+  "br11": 1369,
+  "meshopt": {
+   "raw": 4484,
+   "br5": 1380,
+   "br11": 1274
+  }
+ },
+ {
+  "file": "models/kenney/survival/tool-pickaxe.glb",
+  "raw": 8152,
+  "br5": 1628,
+  "br11": 1512,
+  "meshopt": {
+   "raw": 4375,
+   "br5": 1957,
+   "br11": 1800
+  }
+ }
+]
