@@ -1,9 +1,11 @@
+import { useGLTF } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Vector3, type Group } from 'three'
 import {
   BODY_PART_LABEL, BODY_PARTS, BODY_RANGES, DEFAULT_BODY, DYE_COLORS, GENDER_LABEL, HAIR_COLORS, HAIRS, HEIGHT_RANGE, LOOK_PRESETS, OUTFITS, SKIN_COLORS,
 } from '../data/characterParts'
+import { CHARACTER_FILES } from '../data/characters'
 import type { CharacterLook, Gender, OutfitId } from '../data/types'
 import { randomLook, switchGender } from '../logic/characterLook'
 import { IDLE_ACTION } from '../logic/playerMotion'
@@ -128,6 +130,10 @@ export function CharacterCreator({ firstTime }: { firstTime: boolean }) {
   const [spinning, setSpinning] = useState(true)
   const [restoring, setRestoring] = useState(false)
   const drag = useRef<PreviewDrag>({ pointer: null, x: 0, extra: 0 })
+  // 성별을 바꿔 보면 다른 캐릭터 파일이 필요하다. 꾸미기 화면을 열 때 둘 다 받아 둔다
+  useEffect(() => {
+    for (const file of Object.values(CHARACTER_FILES)) useGLTF.preload(`${import.meta.env.BASE_URL}models/${file}`)
+  }, [])
   const endDrag = (e: PointerEvent<HTMLDivElement>) => {
     if (drag.current.pointer === e.pointerId) drag.current.pointer = null
   }

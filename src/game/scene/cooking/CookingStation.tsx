@@ -4,6 +4,7 @@ import { Suspense, useRef } from 'react'
 import { Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
 import { CHEF_LOOK, STALL } from '../../data/cooking'
 import { CHEF_IDLE, COOK_LENGTH, cookTimeline } from '../../logic/cookTimeline'
+import { useNpcModelReady } from '../../stores/loadingStore'
 import { useSessionStore } from '../../stores/sessionStore'
 import { ASSET } from '../assets'
 import { Prop } from '../Prop'
@@ -20,6 +21,7 @@ const knife = new Vector3()
  */
 export function CookingStation() {
   const chef = useRef<WorkerHandle>(null)
+  const chefReady = useNpcModelReady(CHEF_LOOK.gender)
   const fish = useRef<Group>(null)
   const plate = useRef<Group>(null)
   const steam = useRef<(Mesh | null)[]>([])
@@ -92,9 +94,12 @@ export function CookingStation() {
 
   return (
     <group ref={self}>
-      <Suspense fallback={null}>
-        <Worker ref={chef} look={CHEF_LOOK} gear="chef" />
-      </Suspense>
+      {/* 내 캐릭터와 성별이 다르면 로딩 화면이 닫힌 뒤 받는다 (useNpcModelReady) */}
+      {chefReady && (
+        <Suspense fallback={null}>
+          <Worker ref={chef} look={CHEF_LOOK} gear="chef" />
+        </Suspense>
+      )}
       <group ref={fish} position={STALL.boardTop}>
         <Prop url={ASSET.fish} height={0.15} rotationY={0.4} />
       </group>
