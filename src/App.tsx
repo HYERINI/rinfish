@@ -1,5 +1,5 @@
 import { Game } from './game/Game'
-import { readHubEntry } from './game/logic/hubParams'
+import { readHubEntry, withoutHubToken } from './game/logic/hubParams'
 import { startCloud } from './game/net/cloudBoot'
 import { holdTabLock } from './game/net/tabLock'
 import { TabGate } from './game/ui/TabGate'
@@ -13,8 +13,11 @@ function tabStorage(): Storage | null {
   }
 }
 
-// 팀 허브 로비는 이 페이지로 이동시키며 hub_return·hub_name·hub_room 을 붙인다 (game-entry-contract v3)
+// 팀 허브 로비는 이 페이지로 이동시키며 hub_return·hub_name·hub_room 을 붙인다 (docs/hub/game-entry-contract.md, v4)
 const hub = readHubEntry(window.location.search, tabStorage())
+// 로그인한 사람에게 붙는 hub_token 은 아직 쓰지 않는다. 주소창에 남지 않게 바로 지운다
+const cleanHref = withoutHubToken(window.location.href)
+if (cleanHref) window.history.replaceState(window.history.state, '', cleanHref)
 
 // 한 브라우저에서 게임 탭은 하나만. 잠금을 잡은 탭만 진행을 서버와 맞추기 시작한다 (방 서버가 없으면 아무것도 안 한다)
 const tabLock = holdTabLock(typeof navigator === 'undefined' ? undefined : navigator.locks).then((ok) => {

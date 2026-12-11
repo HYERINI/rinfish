@@ -67,12 +67,15 @@ src/
 - ⚠️ 복구 코드는 허브 로그인이 생기기 전까지 쓰는 임시 방식이다. **허브 로그인이 구현되면 로그인 방식으로 바꾼다** (설계: `docs/superpowers/specs/2026-11-26-server-save-design.md` 「허브 로그인 전환」).
 - 확인: `node tools/save-smoke.mjs` (서버), `node tools/cloud-check.mjs http://127.0.0.1:5190` (브라우저).
 
-## 허브 로비 연결 (game-entry-contract v3)
+## 허브 로비 연결 (game-entry-contract v4)
 
-팀 허브 로비는 섬마을을 iframe 이나 import 없이 **주소로** 연다: `https://seommaeul.vercel.app/?hub_return=<복귀 주소>&hub_name=<이름>&hub_room=<방 코드>`.
+계약 문서: [docs/hub/game-entry-contract.md](docs/hub/game-entry-contract.md) (허브 쪽에서 받은 사본. 새 버전이 오면 덮어쓴다)
+
+팀 허브 로비는 섬마을을 iframe 이나 import 없이 **주소로** 연다: `https://seommaeul.vercel.app/?hub_return=<복귀 주소>&hub_name=<이름>&hub_room=<방 코드>[&hub_token=<토큰>]`.
 
 - 등록 정보: `id: rinfish` (그대로), `title: 섬마을`, `url: https://seommaeul.vercel.app/`. 옛 주소로 등록돼 있어도 넘어가긴 하지만 허브 쪽 등록을 새 이름·주소로 바꾼다
 - `hub_return`: http(s) 일 때만 받아 이번 탭(sessionStorage)에 기억한다. 첫 화면과 ESC 메뉴에 「🏠 허브 로비로」가 생기고, 누르면 방 연결을 닫고 그 주소로 **고치지 않고** 이동한다. 없으면 버튼도 없다.
 - `hub_name`: 닉네임 칸을 미리 채운다 (10자로 자름). 표시용 힌트일 뿐이고 서버가 다시 검사한다.
 - `hub_room`: 형식(6자, `23456789abcdefghjkmnpqrstuvwxyz`)이 맞으면 「👥 허브 방 친구들과 같이 하기」 버튼이 생긴다. 섬마을 방 `hub-<코드>` 로 들어가고, 없으면 만든다. 이 방의 암호는 코드에서 만들므로 비밀이 아니다.
+- `hub_token` (v4, 로그인한 사람의 서명 토큰): **아직 쓰지 않는다.** 주소창·브라우저 기록에 남지 않게 읽자마자 주소에서 지우기만 한다. 그래서 허브로 들어와도 지금은 손님(복구 코드)으로 플레이한다. 로그인 연동은 `docs/superpowers/specs/2026-11-26-server-save-design.md` 「허브 로그인 전환」.
 - 읽는 곳: `src/App.tsx` → `logic/hubParams.ts`. 확인: `node tools/hub-entry-check.mjs http://localhost:5190` (서버·Vite 준비는 스크립트 머리말).
