@@ -9,6 +9,7 @@ import { IDLE_ACTION } from '../game/logic/playerMotion'
 import { MeadowHtml } from '../game/scene/PlaceHtml'
 import { Prop } from '../game/scene/Prop'
 import { PlayerModel, type PlayerModelHandle } from '../game/scene/PlayerModel'
+import { useNpcModelReady } from '../game/stores/loadingStore'
 import { useSessionStore } from '../game/stores/sessionStore'
 
 /** 은지 마을 키트의 노점 모델 (키트 1단위 = 2.4m, town.js TOWN_SCALE) */
@@ -49,6 +50,7 @@ export function MeadowSmithy() {
     return o
   }, [scene])
   const look = LOOK_PRESETS.find((p) => p.id === MEADOW_SMITHY.look)?.look ?? DEFAULT_LOOK
+  const ready = useNpcModelReady(look.gender)
   const near = useSessionStore((s) => s.nearby?.kind === 'smithy')
   const [x, z] = toWorld(...MEADOW_SMITHY.at)
   const [nx, nz] = toWorld(...MEADOW_SMITHY.npc)
@@ -166,7 +168,7 @@ export function MeadowSmithy() {
       </group>
       {/* 대장장이 (모델 앞면이 +z): +x 를 본다 */}
       <group position={[nx, 0, nz]} rotation-y={Math.PI / 2}>
-        <PlayerModel ref={model} look={look} />
+        {ready && <PlayerModel ref={model} look={look} />}
         {near && (
           <MeadowHtml center position={[0, 2.1, 0]} zIndexRange={[100, 0]} style={nameTag}>
             {MEADOW_SMITHY.name}
