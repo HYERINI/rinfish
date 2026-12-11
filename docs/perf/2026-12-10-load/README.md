@@ -60,7 +60,7 @@
   - 빌드할 때 `public/` 의 glb·png·jpg 마다 내용 지문(sha256 앞 8자)을 만든다 (`vite.config.ts` public-hashes 플러그인)
   - three.js 로더가 받는 주소에 `?v=지문` 을 붙인다 (`src/game/assetVersion.ts`, `DefaultLoadingManager.setURLModifier`).
     drei `useGLTF`·`useTexture`, 초원 `GLTFLoader` 가 모두 이 길로 받는다
-  - `vercel.json`: `?v` 가 붙은 주소만 1년 캐시. 파일이 바뀌면 지문이 바뀌어 새 주소로 받는다
+  - `vercel.json`: 모델·그림 파일(glb·png·jpg 등) 주소에 `?v` 가 붙었을 때만 1년 캐시. 파일이 바뀌면 지문이 바뀌어 새 주소로 받는다. 화면 주소(HTML)는 `?v` 가 붙어도 캐시하지 않는다 (붙으면 1년 동안 옛 게임이 뜰 수 있어서)
   - 게임 모듈이 읽히자마자 모델을 받기 시작해서(`useGLTF.preload`), `main.tsx` 맨 앞 import 에서 설치한다. 처음엔 App 뒤에 두어 69개가 지문 없이 나갔다
   - 개발 서버·테스트에선 지문 표가 비어 아무것도 안 바뀐다
 - 빌드(`vite preview`)로 확인: 모델·그림 244개 중 242개에 지문, 오류 0. 남은 2개는 간판 그림(`/signs/`)으로 로더를 안 써서 예전처럼 묻는다
