@@ -2,7 +2,7 @@ import { NET } from '../data/net'
 import { cleanText } from './roomKey'
 
 /**
- * 팀 허브 로비에서 들어올 때 주소에 붙는 값 (game-entry-contract v3).
+ * 팀 허브 로비에서 들어올 때 주소에 붙는 값 (docs/hub/game-entry-contract.md, v4).
  * back: 나갈 때 그대로 이동할 주소, name: 이름 힌트, room: 허브 방 코드. 없으면 null (혼자 실행)
  */
 export type HubEntry = { back: string | null; name: string | null; room: string | null }
@@ -47,6 +47,22 @@ export function readHubEntry(search: string, storage: TabStorage | null): HubEnt
   const name = [...cleanText(q.get('hub_name') ?? '')].slice(0, NET.nick[1]).join('').trim() || null
   const code = q.get('hub_room') ?? ''
   return { back, name, room: ROOM_CODE.test(code) ? code : null }
+}
+
+/**
+ * 주소에서 hub_token(허브 로그인 토큰, v4)을 뺀 주소. 토큰이 없으면 null (바꿀 것 없음).
+ * 섬마을은 아직 토큰을 쓰지 않지만, 주소창·브라우저 기록·화면 공유에 남지 않게 읽자마자 지운다
+ */
+export function withoutHubToken(href: string): string | null {
+  let url: URL
+  try {
+    url = new URL(href)
+  } catch {
+    return null
+  }
+  if (!url.searchParams.has('hub_token')) return null
+  url.searchParams.delete('hub_token')
+  return url.toString()
 }
 
 /** 허브 방 코드로 만드는 낚시섬 방 이름 */

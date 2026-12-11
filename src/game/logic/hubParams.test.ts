@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hubRoomName, hubRoomPassword, readHubEntry } from './hubParams'
+import { hubRoomName, hubRoomPassword, readHubEntry, withoutHubToken } from './hubParams'
 
 /** sessionStorage 대신 쓰는 간단한 저장소 */
 const memory = () => {
@@ -59,6 +59,30 @@ describe('readHubEntry', () => {
     expect(readHubEntry('?hub_room=abc23', memory()).room).toBeNull()
     expect(readHubEntry('?hub_room=abc230', memory()).room).toBeNull()
     expect(readHubEntry('?hub_room=ABC234', memory()).room).toBeNull()
+  })
+})
+
+describe('withoutHubToken', () => {
+  it('hub_token 만 빼고 나머지 쿼리·해시는 그대로 둔다', () => {
+    const next = withoutHubToken('https://seommaeul.vercel.app/?room=study&hub_return=https%3A%2F%2Fexample.com%2Flobby%3Fx%3D1&hub_name=%EC%B2%A0%EC%88%98&hub_room=abc234&hub_token=aaa.bbb.ccc#top')!
+    const url = new URL(next)
+    expect(url.searchParams.has('hub_token')).toBe(false)
+    expect(url.searchParams.get('room')).toBe('study')
+    expect(url.searchParams.get('hub_return')).toBe('https://example.com/lobby?x=1')
+    expect(url.searchParams.get('hub_name')).toBe('철수')
+    expect(url.searchParams.get('hub_room')).toBe('abc234')
+    expect(url.hash).toBe('#top')
+    expect(next).not.toContain('aaa.bbb.ccc')
+  })
+
+  it('토큰이 없으면 바꿀 것이 없다 (null)', () => {
+    expect(withoutHubToken('https://seommaeul.vercel.app/?hub_room=abc234')).toBeNull()
+    expect(withoutHubToken('https://seommaeul.vercel.app/')).toBeNull()
+    expect(withoutHubToken('주소 아님')).toBeNull()
+  })
+
+  it('토큰만 있던 주소는 쿼리 없이 남는다', () => {
+    expect(withoutHubToken('https://seommaeul.vercel.app/?hub_token=x')).toBe('https://seommaeul.vercel.app/')
   })
 })
 

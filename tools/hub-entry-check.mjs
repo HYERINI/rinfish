@@ -1,4 +1,4 @@
-// 허브 로비 연결 확인 (game-entry-contract v3 자가 점검): 헤드리스 Chrome 으로 hub_return·hub_name·hub_room 을 붙여 연다.
+// 허브 로비 연결 확인 (docs/hub/game-entry-contract.md v4 자가 점검 중 hub_token 을 안 쓰는 게임의 항목): 헤드리스 Chrome 으로 hub_return·hub_name·hub_room 을 붙여 연다.
 // 준비: npm run server:dev (8787) 와 VITE_ROOM_SERVER=ws://127.0.0.1:8787 npx vite --port 5190 --strictPort
 // 사용: node tools/hub-entry-check.mjs [게임 주소] [스크린샷 폴더]
 import { spawn } from 'node:child_process'
