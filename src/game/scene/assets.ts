@@ -1,4 +1,3 @@
-import { useGLTF } from '@react-three/drei'
 
 const base = `${import.meta.env.BASE_URL}models/kenney`
 
@@ -50,8 +49,3 @@ export const ASSET = {
   visitorB: `${base}/characters/character-male-c.glb`,
   visitorC: `${base}/characters/character-female-d.glb`,
 } as const
-
-/** 씬이 그려지기 전에 미리 받아 둔다 */
-export function preloadFacilityAssets() {
-  for (const url of Object.values(ASSET)) useGLTF.preload(url)
-}
