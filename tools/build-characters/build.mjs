@@ -2,7 +2,7 @@
 // 사용: npm run fetch 로 .cache 를 채운 뒤 npm run build
 // 노드·재질·클립 이름은 게임 코드(src/game/data/characterParts.ts)가 그대로 쓴다. 바꾸면 거기도 바꿔야 한다
 import { NodeIO } from '@gltf-transform/core'
-import { KHRMeshQuantization } from '@gltf-transform/extensions'
+import { EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { compactPrimitive, dedup, mergeDocuments, prune, quantize, resample, textureCompress, unpartition } from '@gltf-transform/functions'
 import sharp from 'sharp'
 import fs from 'node:fs'
@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CACHE = path.join(HERE, '.cache')
 const OUT = path.resolve(HERE, '../../public/models/characters')
 // quantize() 가 붙이는 KHR_mesh_quantization 을 등록해야 쓸 때 extensionsUsed/Required 에 남는다
-const io = new NodeIO().registerExtensions([KHRMeshQuantization])
+const io = new NodeIO().registerExtensions([KHRMeshQuantization, EXTTextureWebP])
 
 // ---- 원본 경로 ----
 const BASE = path.join(CACHE, 'universal-base-characters/Universal Base Characters[Standard]')
@@ -25,8 +25,8 @@ const OUTFIT = (n) => path.join(FANT, `Exports/glTF (Godot-Unreal)/Modular Parts
 // 남자 레인저 팔찌는 Modular Parts 에 따로 없고 옷 한 벌 파일(Outfits/Male_Ranger.gltf)에만 있다
 const OUTFIT_SET = (n) => path.join(FANT, `Exports/glTF (Godot-Unreal)/Outfits/${n}.gltf`)
 const ALT_TEXTURES = {
-  'peasant_alt.jpg': path.join(FANT, 'Textures/Peasant/T_Peasant_2_BaseColor.png'),
-  'ranger_alt.jpg': path.join(FANT, 'Textures/Ranger/T_Ranger_3_BaseColor.png'),
+  'peasant_alt.webp': path.join(FANT, 'Textures/Peasant/T_Peasant_2_BaseColor.png'),
+  'ranger_alt.webp': path.join(FANT, 'Textures/Ranger/T_Ranger_3_BaseColor.png'),
 }
 
 // ---- 성별별 부위: [원본 파일, { 원본 노드 이름: 새 노드 이름 }] ----
@@ -320,6 +320,7 @@ async function buildGender(gender) {
   for (const s of root.listScenes()) if (s !== refScene) s.dispose()
 
   // ---- 정리·압축 ----
+  // 그림은 webp 85: jpg 80 보다 원본 PNG 와의 차이가 같거나 작고(PSNR, 머리카락만 0.4dB 낮음) 크기는 약 40% 작다 (docs/perf/2026-12-13-webp)
   await doc.transform(
     unpartition(),
     dedup(),
@@ -329,7 +330,7 @@ async function buildGender(gender) {
     quantize({ quantizationVolume: 'scene' }),
     dedup(),
     prune({ keepLeaves: true }),
-    textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [1024, 1024], quality: 80 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 85 }),
   )
   fs.mkdirSync(OUT, { recursive: true })
   const file = path.join(OUT, `${gender}.glb`)
@@ -342,6 +343,6 @@ for (const gender of Object.keys(PARTS)) await buildGender(gender)
 fs.mkdirSync(path.join(OUT, 'textures'), { recursive: true })
 for (const [name, src] of Object.entries(ALT_TEXTURES)) {
   const out = path.join(OUT, 'textures', name)
-  await sharp(src).resize(1024, 1024).jpeg({ quality: 80 }).toFile(out)
+  await sharp(src).resize(1024, 1024).webp({ quality: 85 }).toFile(out)
   console.log(name, '→', out, fs.statSync(out).size, 'bytes')
 }

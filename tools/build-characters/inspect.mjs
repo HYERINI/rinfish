@@ -1,5 +1,5 @@
 import { NodeIO } from '@gltf-transform/core'
-import { KHRMeshQuantization } from '@gltf-transform/extensions'
+import { EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -30,7 +30,7 @@ const EXPECTED_CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Pistol_Aim_Up
 let failed = false
 for (const gender of ['male', 'female']) {
   const file = `${OUT}${gender}.glb`
-  const doc = await new NodeIO().registerExtensions([KHRMeshQuantization]).read(file)
+  const doc = await new NodeIO().registerExtensions([KHRMeshQuantization, EXTTextureWebP]).read(file)
   const quantMissing = quantizationProblems(readGlbJson(file))
   const root = doc.getRoot()
   const nodes = new Set(root.listNodes().map((n) => n.getName()))
