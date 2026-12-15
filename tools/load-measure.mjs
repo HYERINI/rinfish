@@ -14,9 +14,11 @@ const GAME = process.argv[2] ?? 'http://127.0.0.1:5190'
 const OUT = process.argv[3] ?? join(tmpdir(), 'load-measure.json')
 const AFTER_MS = Number(process.env.AFTER_MS ?? 15000)
 const PUBLIC = resolve(fileURLToPath(import.meta.url), '../../public')
+// [이름, 캐릭터 프리셋(0 남, 1 여), 시작 자리(null = 처음 자리, 초원)]
 const CASES = [
-  ['남자 캐릭터', 0],
-  ['여자 캐릭터', 1],
+  ['남자 캐릭터', 0, null],
+  ['여자 캐릭터', 1, null],
+  ['남자 캐릭터 · 섬에서 시작', 0, { x: 0, z: 15 }],
 ]
 
 const brCache = new Map()
@@ -32,13 +34,13 @@ const mb = (n) => (n / 1e6).toFixed(2) + 'MB'
 const isChar = (p) => p.includes('/models/characters/')
 
 const results = []
-for (const [name, preset] of CASES) {
-  const g = await openGame(GAME, 'mobile', { preset })
+for (const [name, preset, place] of CASES) {
+  const g = await openGame(GAME, 'mobile', { preset, place })
   await wait(AFTER_MS)
   const all = await g.evaluate(`performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).filter((p) => /\\.(glb|png|jpe?g|webp|ktx2)$/.test(p))`)
   const start = [...new Set(g.filesAtStart)]
   const later = [...new Set(all)].filter((p) => !start.includes(p))
-  const r = { name, preset, start, later, startBytes: total(start), laterBytes: total(later), errors: g.errors }
+  const r = { name, preset, place, start, later, startBytes: total(start), laterBytes: total(later), errors: g.errors }
   results.push(r)
   console.log(`■ ${name}`)
   console.log(`  로딩 화면 동안 ${start.length}개 · ${mb(r.startBytes)} (캐릭터 파일: ${start.filter(isChar).map((p) => p.split('/').pop()).join(', ') || '없음'})`)

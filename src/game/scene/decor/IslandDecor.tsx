@@ -8,14 +8,13 @@ import type { Placement } from '../../logic/decor'
 import { thinOut } from '../../logic/quality'
 import { useQualityPreset } from '../../input/touchDevice'
 import { BeachBits } from './BeachBits'
-import { BUSH_URLS, FLOWER_URLS, MUSHROOM_URLS, NATURE, ROCK_URLS, preloadDecorAssets } from './decorAssets'
+import { BUSH_URLS, FLOWER_URLS, MUSHROOM_URLS, NATURE, ROCK_URLS } from './decorAssets'
 import { GrassField } from './GrassField'
 import { buildGroundGeometry } from './groundGeometry'
 import { ModelInstances } from './ModelInstances'
 import { Trees } from './Trees'
 import { windUniforms } from './wind'
 
-preloadDecorAssets()
 
 /** 모래 경계 갈대 색 */
 const DUNE_TINT = '#b9c46e'

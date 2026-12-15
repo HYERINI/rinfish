@@ -1,4 +1,3 @@
-import { useGLTF } from '@react-three/drei'
 import type { TreeKind } from '../../data/decor'
 
 const base = `${import.meta.env.BASE_URL}models/kenney/nature`
@@ -58,9 +57,4 @@ export const NATURE_COLORS: Record<string, string> = {
   colorPurple: '#b08cf0',
   colorTan: '#e8c49a',
   dirt: '#b8ae9f',
-}
-
-/** 씬이 그려지기 전에 미리 받아 둔다 */
-export function preloadDecorAssets() {
-  for (const url of Object.values(NATURE)) useGLTF.preload(url)
 }

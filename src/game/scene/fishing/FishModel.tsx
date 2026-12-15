@@ -4,6 +4,7 @@ import { forwardRef, Suspense, useEffect, useLayoutEffect, useMemo, useRef } fro
 import type { Group } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { fishLookFor, type FishLook } from '../../data/fishLooks'
+import { Deferred } from '../DeferModels'
 import { disposeFishMaterials, disposeObject, dressFish } from './fishAppearance'
 import { fishModelUrl } from './fishModels'
 
@@ -74,9 +75,11 @@ export const FishModel = forwardRef<Group, { speciesId: string | null; scale?: n
   return (
     <group ref={ref} scale={scale}>
       <group ref={body} scale={look.size}>
-        <Suspense fallback={null}>
-          <Model key={speciesId ?? ''} look={look} />
-        </Suspense>
+        <Deferred>
+          <Suspense fallback={null}>
+            <Model key={speciesId ?? ''} look={look} />
+          </Suspense>
+        </Deferred>
       </group>
     </group>
   )

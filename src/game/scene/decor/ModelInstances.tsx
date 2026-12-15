@@ -2,6 +2,7 @@ import { useGLTF } from '@react-three/drei'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
 import type { Placement } from '../../logic/decor'
+import { Deferred } from '../DeferModels'
 import { bakeModel, fillInstances, type ModelPart } from './instancing'
 
 type Props = {
@@ -15,7 +16,15 @@ type Props = {
 }
 
 /** 같은 glb 를 여러 자리에 한 번에 그린다 (조각마다 InstancedMesh 하나). 충돌 없음 */
-export function ModelInstances({ url, placements, wind = 0, castShadow = false, y = 0 }: Props) {
+export function ModelInstances(props: Props) {
+  return (
+    <Deferred>
+      <Instances {...props} />
+    </Deferred>
+  )
+}
+
+function Instances({ url, placements, wind = 0, castShadow = false, y = 0 }: Props) {
   const { scene } = useGLTF(url)
   const parts = useMemo(() => bakeModel(scene, wind), [scene, wind])
   useEffect(

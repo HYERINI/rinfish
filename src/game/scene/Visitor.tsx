@@ -2,6 +2,7 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import { useEffect, useMemo } from 'react'
 import { Vector3 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { Deferred } from './DeferModels'
 import { restBox } from './modelBounds'
 
 /** 구경꾼 키 */
@@ -16,7 +17,15 @@ type Props = {
 }
 
 /** 어항 구경꾼. 같은 모델을 여러 명 세우므로 뼈대까지 복제한다 */
-export function Visitor({ url, position, rotationY = 0, clip = 'idle' }: Props) {
+export function Visitor(props: Props) {
+  return (
+    <Deferred>
+      <VisitorModel {...props} />
+    </Deferred>
+  )
+}
+
+function VisitorModel({ url, position, rotationY = 0, clip = 'idle' }: Props) {
   const { scene, animations } = useGLTF(url)
   const object = useMemo(() => cloneSkinned(scene), [scene])
   const { actions } = useAnimations(animations, object)

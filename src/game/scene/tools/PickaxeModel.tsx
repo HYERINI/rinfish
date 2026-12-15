@@ -29,6 +29,9 @@ function splitHead(source: BufferGeometry): BufferGeometry {
   return geometry
 }
 
+// 곡괭이는 손에 들 때 처음 그려진다. 그때 받으면 위쪽 Suspense 까지 비므로 미리 받아 둔다 (작은 파일 하나)
+useGLTF.preload(ASSET.pickaxe)
+
 /**
  * 손에 든 곡괭이 (원점이 주먹 가운데, 머리가 위로. 칼처럼 그룹을 x 축으로 기울이면 앞으로 숙여진다).
  * 모델의 머리는 x 쪽으로 뻗어 있어 90° 돌려 앞뒤(z)로 둔다. 내 캐릭터와 다른 사람이 같이 쓴다.

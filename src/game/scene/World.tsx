@@ -22,7 +22,8 @@ import { Docks } from './boat/Docks'
 import { DayCycle } from './day/DayCycle'
 import { PROBE, RenderProbe } from './debug/RenderProbe'
 import { FishingSpots } from './facilities/FishingSpots'
-import { preloadFacilityAssets } from './assets'
+import { DeferModels } from './DeferModels'
+import { useLandModelsReady } from '../stores/loadingStore'
 import { Aquarium } from './facilities/Aquarium'
 import { Bench } from './facilities/Bench'
 import { Clinic } from './facilities/Clinic'
@@ -42,8 +43,6 @@ import { PlayTimeTicker } from './PlayTimeTicker'
 import { RepairCutscene } from './zones/RepairCutscene'
 import { ZoneGates } from './zones/ZoneGates'
 
-preloadFacilityAssets()
-
 /**
  * 땅 위의 것들 (섬·초원·마을·동물). 광산 안(땅속)에 있는 동안은 통째로 숨긴다.
  * 땅속에서 옆을 보면 땅 위 물체들도 카메라 시야(절두체) 안에 들어온다: 화면 밖 가리기로는 안 걸러지고, 동굴 벽에 가려 한 픽셀도 안 보이는데 다 그렸다
@@ -58,6 +57,9 @@ function Surface({ children }: { children: ReactNode }) {
 }
 
 export function World() {
+  // 시작하지 않는 땅의 모델은 로딩 화면이 닫힌 뒤에 받는다 (처음 시작은 초원이라 보통 섬 시설·장식이 뒤로 간다)
+  const islandReady = useLandModelsReady('island')
+  const meadowReady = useLandModelsReady('meadow')
   return (
     <>
       {/* 빛·하늘색은 은지 것 한 벌 (meadow/MeadowLighting) */}
@@ -68,22 +70,23 @@ export function World() {
         <MeadowSmithy />
         <Docks />
         <Island />
-        <IslandDecor />
         <IslandLanterns />
         <ZoneGates />
         <FishingSpots />
-        <SellBox />
-        <GearShop />
-        <Market />
-        <Clinic />
-        <Bench />
-        <Wardrobe />
-        <Aquarium />
+        {/* 섬 시설·장식: 모델만 미룬다. 충돌체·E 감지 상자는 바로 있다 */}
+        <DeferModels ready={islandReady}>
+          <IslandDecor />
+          <SellBox />
+          <GearShop />
+          <Market />
+          <Clinic />
+          <Bench />
+          <Wardrobe />
+          <Aquarium />
+        </DeferModels>
         <FishingVisuals />
         {/* 동물 모델을 받는 동안 다른 것은 먼저 그린다 */}
-        <Suspense fallback={null}>
-          <Animals />
-        </Suspense>
+        <Suspense fallback={null}>{meadowReady && <Animals />}</Suspense>
         <LootItems />
       </Surface>
       <MeadowInteractions />
