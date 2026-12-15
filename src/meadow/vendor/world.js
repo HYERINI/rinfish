@@ -153,6 +153,15 @@ export function createWorld() {
   const furnitureReady = (async () => {
     const P = furniture.place;
     const H = Math.PI / 2;
+    // 아래는 위 가구 크기를 보고 놓느라 하나씩 await 한다. 받기까지 하나씩 하면 파일마다 왕복을 기다려
+    // 폰(왕복 0.15초)에서 25개가 줄줄이 약 4초 걸렸다. 그래서 받기는 여기서 한꺼번에 시작하고 (load 는 캐시), 놓기만 차례로 한다
+    for (const name of [
+      'desk', 'laptop', 'chairDesk', 'books', 'bedDouble', 'pillow', 'bookcaseOpen', 'cardboardBoxClosed',
+      'rugRectangle', 'loungeSofa', 'tableCoffee', 'cabinetTelevision', 'televisionModern', 'sideTable', 'lampRoundFloor', 'pottedPlant',
+      'kitchenFridge', 'kitchenCabinet', 'kitchenSink', 'kitchenCabinetDrawer', 'kitchenStove',
+      'kitchenCabinetUpper', 'kitchenCabinetUpperDouble', 'hoodModern', 'kitchenBlender', 'toaster', 'kitchenCoffeeMachine', 'kitchenMicrowave',
+      'trashcan', 'tableCross', 'chairCushion',
+    ]) furniture.load(name).catch(() => {}); // 실패는 아래 P 가 같은 약속을 기다리며 받는다
     // 침실 (모델은 rotY=0 일 때 앞면이 +z 를 본다)
     const desk = await P('desk', -2.5, -3.6);                                 // 책상 (등이 -z 벽)
     await P('laptop', -2.5, -3.6, { y: desk.box.max.y, rotY: 0.15, collide: false });
