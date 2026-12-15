@@ -79,7 +79,7 @@ async function openBrowser() {
     source: `window.__doneAt = null
     const __watch = setInterval(() => {
       const el = [...document.querySelectorAll('div')].find((d) => d.children.length === 0 && d.textContent.startsWith(${JSON.stringify(LOADING_TEXT)}))
-      if (el) window.__seen = true
+      if (el && !window.__seen) { window.__seen = true; window.__shownAt = performance.now() }
       let n = el, faded = false
       while (n) { if (n.style && n.style.opacity === '0') faded = true; n = n.parentElement }
       if (window.__seen && (!el || faded)) { window.__doneAt = performance.now(); clearInterval(__watch) }
@@ -99,8 +99,14 @@ async function visit(b) {
     const res = performance.getEntriesByType('resource').filter((e) => ${beforeDone ? 'e.responseEnd <= doneAt' : 'true'})
     const all = [nav, ...res]
     const fromNet = all.filter((e) => e.transferSize > 0)
+    // index.html 의 임시 화면 다음, 게임 코드가 돌기 시작해 진행 막대가 있는 로딩 화면이 뜬 때와 첫 모델을 받기 시작한 때
+    const firstModel = Math.min(...res.filter((e) => /\\.(glb|gltf)(\\?|$)/.test(e.name)).map((e) => e.startTime))
+    const code = res.filter((e) => /\\/assets\\/.*\\.(js|wasm)(\\?|$)/.test(e.name))
     return {
       ms: Math.round(doneAt),
+      shownMs: Math.round(window.__shownAt ?? -1),
+      firstModelMs: Number.isFinite(firstModel) ? Math.round(firstModel) : null,
+      codeBytes: code.reduce((a, e) => a + e.transferSize, 0),
       files: all.length,
       bytes: fromNet.reduce((a, e) => a + e.transferSize, 0),
       fromNet: fromNet.length,
@@ -137,14 +143,14 @@ for (const [name, look, place] of CASES) {
     name,
     look: look ? 'male' : null,
     place,
-    first: { ms: pick((r) => r.first.atDone.ms), bytes: pick((r) => r.first.atDone.bytes), bytesAfter: pick((r) => r.first.after.bytes) },
-    again: { ms: pick((r) => r.again.atDone.ms), bytes: pick((r) => r.again.atDone.bytes), asked: pick((r) => r.again.atDone.asked), fromCache: pick((r) => r.again.atDone.fromCache) },
+    first: { shownMs: pick((r) => r.first.atDone.shownMs), firstModelMs: pick((r) => r.first.atDone.firstModelMs), codeBytes: pick((r) => r.first.atDone.codeBytes), ms: pick((r) => r.first.atDone.ms), bytes: pick((r) => r.first.atDone.bytes), bytesAfter: pick((r) => r.first.after.bytes) },
+    again: { shownMs: pick((r) => r.again.atDone.shownMs), firstModelMs: pick((r) => r.again.atDone.firstModelMs), codeBytes: pick((r) => r.again.atDone.codeBytes), ms: pick((r) => r.again.atDone.ms), bytes: pick((r) => r.again.atDone.bytes), asked: pick((r) => r.again.atDone.asked), fromCache: pick((r) => r.again.atDone.fromCache) },
     runs,
   }
   results.push(row)
   console.log(`■ ${name} (${RUNS}번 중 가운데 값)`)
-  console.log(`  첫 방문: 로딩 화면 ${s(row.first.ms)} · 받은 양 ${mb(row.first.bytes)} (${AFTER_MS / 1000}초 뒤까지 ${mb(row.first.bytesAfter)})`)
-  console.log(`  다시 방문: 로딩 화면 ${s(row.again.ms)} · 받은 양 ${mb(row.again.bytes)} · 캐시에서 바로 ${row.again.fromCache}개 · 서버에 물은 파일 ${row.again.asked}개`)
+  console.log(`  첫 방문: 진행 막대 화면 ${s(row.first.shownMs)} · 첫 모델 받기 시작 ${s(row.first.firstModelMs)} · 코드 ${mb(row.first.codeBytes)} · 로딩 화면 닫힘 ${s(row.first.ms)} · 받은 양 ${mb(row.first.bytes)} (${AFTER_MS / 1000}초 뒤까지 ${mb(row.first.bytesAfter)})`)
+  console.log(`  다시 방문: 진행 막대 화면 ${s(row.again.shownMs)} · 로딩 화면 닫힘 ${s(row.again.ms)} · 받은 양 ${mb(row.again.bytes)} · 캐시에서 바로 ${row.again.fromCache}개 · 서버에 물은 파일 ${row.again.asked}개`)
   const errs = runs.flatMap((r) => r.errors)
   console.log(`  오류 ${errs.length}${errs.length ? ': ' + errs[0] : ''}`)
   if (runs.some((r) => !r.first.ok || !r.again.ok)) console.log('  ! 로딩 화면이 240초 안에 안 닫힌 번이 있다')
