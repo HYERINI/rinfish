@@ -104,7 +104,7 @@ export async function openGame(GAME, MODE = 'mobile', { preset = 0, place = null
     return true
   })()`)
   await until(`document.body.innerText.includes('혼자 하기')`, Number(process.env.WAIT_MS ?? 120000))
-  await until(`!document.body.innerText.includes('헤엄쳐 오는 중')`, Number(process.env.WAIT_MS ?? 240000))
+  await until(`!document.body.innerText.includes('배가 오가는 중')`, Number(process.env.WAIT_MS ?? 240000))
   // 로딩 화면이 닫힐 때까지 받은 모델·그림 (주소에서 앞쪽 서버 부분은 뗀다)
   const filesAtStart = await evaluate(`performance.getEntriesByType('resource').filter((e) => !window.__loadDoneAt || e.startTime < window.__loadDoneAt).map((e) => new URL(e.name).pathname).filter((p) => /\\.(glb|png|jpe?g|webp|ktx2)$/.test(p))`)
   const glbAtStart = filesAtStart.filter((p) => p.endsWith('.glb')).length
