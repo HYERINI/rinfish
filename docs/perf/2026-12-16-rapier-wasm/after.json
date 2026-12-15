@@ -1,0 +1,564 @@
+{
+ "site": "https://127.0.0.1:5302",
+ "net": {
+  "offline": false,
+  "latency": 150,
+  "downloadThroughput": 1500000,
+  "uploadThroughput": 750000
+ },
+ "at": "2026-12-15T23:26:54.122Z",
+ "results": [
+  {
+   "name": "처음 온 사람 (꾸미기 화면)",
+   "look": null,
+   "place": null,
+   "first": {
+    "shownMs": 1132,
+    "firstModelMs": 1072,
+    "codeBytes": 1013278,
+    "ms": 4440,
+    "bytes": 4354268,
+    "bytesAfter": 4706922
+   },
+   "again": {
+    "shownMs": 251,
+    "firstModelMs": 206,
+    "codeBytes": 0,
+    "ms": 2433,
+    "bytes": 70438,
+    "asked": 0,
+    "fromCache": 190
+   },
+   "runs": [
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 4399,
+       "shownMs": 1192,
+       "firstModelMs": 1088,
+       "codeBytes": 1013278,
+       "files": 149,
+       "bytes": 4354268,
+       "fromNet": 120,
+       "asked": 0,
+       "fromCache": 29
+      },
+      "after": {
+       "ms": 4399,
+       "shownMs": 1192,
+       "firstModelMs": 1088,
+       "codeBytes": 1013278,
+       "files": 203,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 29
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2456,
+       "shownMs": 253,
+       "firstModelMs": 206,
+       "codeBytes": 0,
+       "files": 193,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 190
+      },
+      "after": {
+       "ms": 2456,
+       "shownMs": 253,
+       "firstModelMs": 206,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 4440,
+       "shownMs": 1132,
+       "firstModelMs": 1072,
+       "codeBytes": 1013278,
+       "files": 148,
+       "bytes": 4354268,
+       "fromNet": 120,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 4440,
+       "shownMs": 1132,
+       "firstModelMs": 1072,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2431,
+       "shownMs": 251,
+       "firstModelMs": 207,
+       "codeBytes": 0,
+       "files": 193,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 190
+      },
+      "after": {
+       "ms": 2431,
+       "shownMs": 251,
+       "firstModelMs": 207,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 4453,
+       "shownMs": 1132,
+       "firstModelMs": 1064,
+       "codeBytes": 1013278,
+       "files": 148,
+       "bytes": 4354268,
+       "fromNet": 120,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 4453,
+       "shownMs": 1132,
+       "firstModelMs": 1064,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2433,
+       "shownMs": 242,
+       "firstModelMs": 196,
+       "codeBytes": 0,
+       "files": 193,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 190
+      },
+      "after": {
+       "ms": 2433,
+       "shownMs": 242,
+       "firstModelMs": 196,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    }
+   ]
+  },
+  {
+   "name": "남 캐릭터 · 초원에서 시작",
+   "look": "male",
+   "place": null,
+   "first": {
+    "shownMs": 1160,
+    "firstModelMs": 1074,
+    "codeBytes": 1013278,
+    "ms": 3428,
+    "bytes": 3029412,
+    "bytesAfter": 4706922
+   },
+   "again": {
+    "shownMs": 228,
+    "firstModelMs": 190,
+    "codeBytes": 0,
+    "ms": 2046,
+    "bytes": 70438,
+    "asked": 0,
+    "fromCache": 189
+   },
+   "runs": [
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 3563,
+       "shownMs": 1177,
+       "firstModelMs": 1082,
+       "codeBytes": 1013278,
+       "files": 148,
+       "bytes": 3029412,
+       "fromNet": 119,
+       "asked": 0,
+       "fromCache": 29
+      },
+      "after": {
+       "ms": 3563,
+       "shownMs": 1177,
+       "firstModelMs": 1082,
+       "codeBytes": 1013278,
+       "files": 203,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 29
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2162,
+       "shownMs": 238,
+       "firstModelMs": 194,
+       "codeBytes": 0,
+       "files": 192,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 189
+      },
+      "after": {
+       "ms": 2162,
+       "shownMs": 238,
+       "firstModelMs": 194,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 3415,
+       "shownMs": 1154,
+       "firstModelMs": 1055,
+       "codeBytes": 1013278,
+       "files": 147,
+       "bytes": 3029412,
+       "fromNet": 119,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 3415,
+       "shownMs": 1154,
+       "firstModelMs": 1055,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2046,
+       "shownMs": 226,
+       "firstModelMs": 189,
+       "codeBytes": 0,
+       "files": 193,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 190
+      },
+      "after": {
+       "ms": 2046,
+       "shownMs": 226,
+       "firstModelMs": 189,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 3428,
+       "shownMs": 1160,
+       "firstModelMs": 1074,
+       "codeBytes": 1013278,
+       "files": 147,
+       "bytes": 3029412,
+       "fromNet": 119,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 3428,
+       "shownMs": 1160,
+       "firstModelMs": 1074,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 1982,
+       "shownMs": 228,
+       "firstModelMs": 190,
+       "codeBytes": 0,
+       "files": 152,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 149
+      },
+      "after": {
+       "ms": 1982,
+       "shownMs": 228,
+       "firstModelMs": 190,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    }
+   ]
+  },
+  {
+   "name": "남 캐릭터 · 섬에서 시작",
+   "look": "male",
+   "place": {
+    "x": 0,
+    "z": 15
+   },
+   "first": {
+    "shownMs": 1140,
+    "firstModelMs": 1059,
+    "codeBytes": 1013278,
+    "ms": 3987,
+    "bytes": 3207020,
+    "bytesAfter": 4706922
+   },
+   "again": {
+    "shownMs": 224,
+    "firstModelMs": 179,
+    "codeBytes": 0,
+    "ms": 2235,
+    "bytes": 70438,
+    "asked": 0,
+    "fromCache": 195
+   },
+   "runs": [
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 3987,
+       "shownMs": 1143,
+       "firstModelMs": 1059,
+       "codeBytes": 1013278,
+       "files": 187,
+       "bytes": 3207020,
+       "fromNet": 159,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 3987,
+       "shownMs": 1143,
+       "firstModelMs": 1059,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2235,
+       "shownMs": 232,
+       "firstModelMs": 191,
+       "codeBytes": 0,
+       "files": 191,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 188
+      },
+      "after": {
+       "ms": 2235,
+       "shownMs": 232,
+       "firstModelMs": 191,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 3620,
+       "shownMs": 1140,
+       "firstModelMs": 1072,
+       "codeBytes": 1013278,
+       "files": 187,
+       "bytes": 3207020,
+       "fromNet": 159,
+       "asked": 0,
+       "fromCache": 28
+      },
+      "after": {
+       "ms": 3620,
+       "shownMs": 1140,
+       "firstModelMs": 1072,
+       "codeBytes": 1013278,
+       "files": 202,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 28
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2189,
+       "shownMs": 218,
+       "firstModelMs": 179,
+       "codeBytes": 0,
+       "files": 198,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 195
+      },
+      "after": {
+       "ms": 2189,
+       "shownMs": 218,
+       "firstModelMs": 179,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    },
+    {
+     "first": {
+      "ok": true,
+      "atDone": {
+       "ms": 4061,
+       "shownMs": 1125,
+       "firstModelMs": 1058,
+       "codeBytes": 1013278,
+       "files": 188,
+       "bytes": 3207020,
+       "fromNet": 159,
+       "asked": 0,
+       "fromCache": 29
+      },
+      "after": {
+       "ms": 4061,
+       "shownMs": 1125,
+       "firstModelMs": 1058,
+       "codeBytes": 1013278,
+       "files": 203,
+       "bytes": 4706922,
+       "fromNet": 174,
+       "asked": 0,
+       "fromCache": 29
+      }
+     },
+     "again": {
+      "ok": true,
+      "atDone": {
+       "ms": 2526,
+       "shownMs": 224,
+       "firstModelMs": 178,
+       "codeBytes": 0,
+       "files": 199,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 196
+      },
+      "after": {
+       "ms": 2526,
+       "shownMs": 224,
+       "firstModelMs": 178,
+       "codeBytes": 0,
+       "files": 200,
+       "bytes": 70438,
+       "fromNet": 3,
+       "asked": 0,
+       "fromCache": 197
+      }
+     },
+     "errors": []
+    }
+   ]
+  }
+ ]
+}
