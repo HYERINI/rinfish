@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export const BATCH_CELL = 24
 
 /** 꼭짓점 속성 모양 (같아야 합칠 수 있다) */
-function shape(g: BufferGeometry): string {
+export function shape(g: BufferGeometry): string {
   const attrs = Object.keys(g.attributes)
     .sort()
     .map((k) => {
@@ -18,7 +18,7 @@ function shape(g: BufferGeometry): string {
 /** 재질 내용 (같으면 같은 재질로 본다). 객체마다 새로 만든 재질이라도 색·설정·그림이 같으면 같은 문자열 */
 const matKeys = new WeakMap<Material, string>()
 const SKIP = new Set(['uuid', 'name', 'id', 'version', 'userData', 'uniforms', '_listeners'])
-function materialKey(m: Material): string {
+export function materialKey(m: Material): string {
   let k = matKeys.get(m)
   if (k !== undefined) return k
   // 셰이더를 고쳐 쓰는 재질(onBeforeCompile)은 내용으로 비교할 수 없어 그 재질 객체끼리만
