@@ -12,6 +12,19 @@ import { useProgressStore } from '../stores/progressStore'
  * 전리품은 잡은 사람 화면에만 있다 (혼자든 같이든)
  */
 
+/** 오늘 우유를 짠 소 (동물 번호). 다시 열면 번호가 새로 매겨져 비지만, 하루 횟수는 저장된 기록(progress.milked)이 막는다 */
+const milkedToday = { day: -1, ids: new Set<number>() }
+export function wasMilked(id: number, day: number): boolean {
+  return milkedToday.day === day && milkedToday.ids.has(id)
+}
+export function markMilked(id: number, day: number) {
+  if (milkedToday.day !== day) {
+    milkedToday.day = day
+    milkedToday.ids.clear()
+  }
+  milkedToday.ids.add(id)
+}
+
 /** 장면에 그려 둔 동물 수 (scene/animals/Animals 가 매 프레임 적는다. 헤드리스 점검이 모델이 붙었는지 본다) */
 export const herdDrawn = { count: 0 }
 
@@ -90,5 +103,7 @@ export function resetAnimalRig() {
   room = []
   loot = []
   lootKey = 1
+  milkedToday.day = -1
+  milkedToday.ids.clear()
   hurtHandler = () => {}
 }

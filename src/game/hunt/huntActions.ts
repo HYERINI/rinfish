@@ -3,11 +3,13 @@ import { GUNS, type GunId } from '../data/guns'
 import { ITEMS, rollDrops } from '../data/meadowItems'
 import { MELEE, type MeleeId } from '../data/melee'
 import { canLeash, hitAnimal, leashAnimal, leashedBy, unleashAnimal } from '../logic/animalSim'
+import { milkLeft } from '../logic/farmProduce'
 import { netNow } from '../net/remoteRig'
+import { useDayStore } from '../stores/dayStore'
 import { useNetStore } from '../stores/netStore'
 import { useProgressStore } from '../stores/progressStore'
 import { useSessionStore } from '../stores/sessionStore'
-import { ME, setSoloHerd, soloHerd, spawnLoot, takeLoot } from './animalRig'
+import { ME, markMilked, setSoloHerd, soloHerd, spawnLoot, takeLoot, wasMilked } from './animalRig'
 
 /**
  * 내 휘두르기가 동물 id 에 맞았다. 같이 하면 서버에 알린다 (서버가 검사·체력·전리품). 혼자면 바로 때리고, 쓰러뜨리면 전리품을 떨어뜨린다
@@ -90,6 +92,31 @@ export function toggleLeash(id: number): boolean {
   setSoloHerd(leashAnimal(herd, id, ME).herd)
   const built = useProgressStore.getState().pastureBuilt
   session.notify(built ? `🪢 ${speciesOf(a.sp).name}를 묶었어요 · 목장 안으로 데려가요` : `🪢 ${speciesOf(a.sp).name}를 묶었어요 · 목장을 먼저 지어야 살 곳이 생겨요 (마당 북쪽 목장 터)`)
+  return true
+}
+
+/**
+ * 목장의 소 앞에서 E: 양동이로 우유를 짠다. 소 한 마리에 게임 하루 한 번 (혼자 하기에서만 목장에 소가 있다)
+ */
+export function milkCow(id: number): boolean {
+  const session = useSessionStore.getState()
+  const progress = useProgressStore.getState()
+  const day = useDayStore.getState().day
+  const cow = soloHerd().animals.find((a) => a.id === id)
+  if (!cow || cow.sp !== 'cow' || cow.home !== 'pasture' || cow.state === 'dead') return false
+  if (progress.items.bucket <= 0) {
+    session.notify(`🪣 ${ITEMS.bucket.name}가 있으면 우유를 짤 수 있어요 · 광장 잡화점에서 팔아요`)
+    return false
+  }
+  if (wasMilked(id, day) || !progress.milkCow(day)) {
+    session.notify('🥛 이 소는 오늘 벌써 짰어요 · 내일 아침에 다시 와요')
+    return false
+  }
+  markMilked(id, day)
+  const now = useProgressStore.getState()
+  const left = milkLeft(now.milked, day, now.penned.cow)
+  session.clearNearby({ kind: 'milk', id })
+  session.notify(`${ITEMS.milk.icon} ${ITEMS.milk.name} 획득 (${now.items.milk}개)${left > 0 ? ` · 오늘 ${left}마리 더 짤 수 있어요` : ''}`)
   return true
 }
 

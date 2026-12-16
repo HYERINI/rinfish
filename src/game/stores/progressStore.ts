@@ -35,6 +35,7 @@ import { normalizeLook } from '../logic/characterLook'
 import { NO_SNACKS, buyAndEatSnack as buyAndEatSnackRule, buySnacks as buySnacksRule, eatSnackFromBag, type SnackCounts, type SnackEatResult } from '../logic/snacks'
 import { cook, ingredientsOk } from '../logic/cooking'
 import { NO_ITEMS, addItems, bestFood, consumeRecipe, eatBagFood, type BagFood, type ItemCounts } from '../logic/inventory'
+import { milkLeft, type Milked } from '../logic/farmProduce'
 import { FULL_STOCK, buyFromVendor, readStock, sellToVendor, type ClockSource, type VendorStock } from '../logic/meadowShop'
 import type { VendorId } from '../data/meadowPrices'
 import { buyGearUpgrade, sellPrice } from '../logic/economy'
@@ -100,6 +101,8 @@ type ProgressData = {
   pastureBuilt: boolean
   /** 목장에 사는 가축 수 (종마다). 다음에 와도 목장에 있다 */
   penned: Record<LivestockId, number>
+  /** 우유를 짠 기록 (혼자 시계의 날짜와 그날 짠 횟수). 소 한 마리에 하루 한 번 */
+  milked: Milked
 }
 
 
@@ -184,6 +187,8 @@ type ProgressActions = {
   /** 끌고 온 가축이 목장에 들어왔다 / 목장의 가축이 죽었다 */
   penAnimal: (sp: LivestockId) => void
   losePenned: (sp: LivestockId) => void
+  /** 목장의 소에게서 우유를 짠다 (day: 혼자 시계의 날짜). 양동이가 없거나 오늘 다 짰으면 false */
+  milkCow: (day: number) => boolean
 }
 
 export const INITIAL_PROGRESS: ProgressData = {
@@ -213,6 +218,7 @@ export const INITIAL_PROGRESS: ProgressData = {
   mineTorches: MINE_SCONCES.map(() => false),
   pastureBuilt: false,
   penned: { cow: 0, pig: 0, chick: 0 },
+  milked: { day: 0, n: 0 },
 }
 
 /** 종마다 목장에 살 수 있는 최대 수 = 세상에 있는 수 (data/animals HERD_PLAN) */
@@ -672,6 +678,13 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
 
       losePenned: (sp) => set((s) => ({ penned: { ...s.penned, [sp]: Math.max(0, s.penned[sp] - 1) } })),
 
+      milkCow: (day) => {
+        const s = get()
+        if (s.items.bucket <= 0 || milkLeft(s.milked, day, s.penned.cow) <= 0) return false
+        set({ items: { ...s.items, milk: s.items.milk + 1 }, milked: { day, n: (s.milked.day === day ? s.milked.n : 0) + 1 } })
+        return true
+      },
+
       upgradePickaxe: () => {
         const s = get()
         const r = upgradePick(s.coins, s.items, s.pickTier)
@@ -733,6 +746,7 @@ export const useProgressStore = create<ProgressData & ProgressActions>()(
           pastureBuilt: saved.pastureBuilt === true,
           // 목장을 안 지었으면 가축도 없다. 종마다 세상에 있는 수를 넘지 않는다
           penned: readPenned(saved.pastureBuilt === true ? saved.penned : null),
+          milked: isRecord(saved.milked) ? { day: readCount(saved.milked.day, 0), n: readCount(saved.milked.n, 0) } : current.milked,
         }
       },
     },

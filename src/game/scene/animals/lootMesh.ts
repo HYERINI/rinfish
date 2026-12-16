@@ -12,6 +12,7 @@ const geo = {
   egg: new SphereGeometry(0.1, 10, 10),
   meat: new SphereGeometry(0.16, 12, 10),
   meatBone: new CylinderGeometry(0.03, 0.03, 0.3, 8),
+  truffle: new SphereGeometry(0.1, 7, 5),
 }
 const mats = new Map<number, MeshStandardMaterial>()
 const std = (color: number, roughness = 0.6) => {
@@ -40,6 +41,13 @@ export function makeLootMesh(id: RawItemId): Group {
     add(new Mesh(geo.fat, std(0xf4e2b0)))
   } else if (id === 'egg') {
     add(new Mesh(geo.egg, std(0xfaf3e0, 0.4))).scale.set(1, 1.3, 1)
+  } else if (id === 'truffle') {
+    // 송로버섯: 울퉁불퉁한 검은 덩이 (크고 작은 공 셋)
+    add(new Mesh(geo.truffle, std(0x3a2a22, 0.95))).scale.set(1.2, 0.9, 1.1)
+    add(new Mesh(geo.truffle, std(0x4a362b, 0.95))).position.set(0.08, 0.04, 0.05)
+    const small = add(new Mesh(geo.truffle, std(0x2e211b, 0.95)))
+    small.scale.setScalar(0.7)
+    small.position.set(-0.07, 0.05, -0.04)
   } else {
     add(new Mesh(geo.meat, std(MEAT_COLOR[id] ?? 0xc8484e))).scale.set(1.3, 0.7, 1)
     const bone = add(new Mesh(geo.meatBone, std(0xf2eee4)))

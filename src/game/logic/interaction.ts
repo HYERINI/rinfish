@@ -64,6 +64,8 @@ export type Interactable =
   | { kind: 'pastureSite' }
   /** 숲의 가축 (id: 동물 번호). led: 내가 밧줄로 끌고 있다 (E 로 푼다), 아니면 E 로 밧줄을 건다 */
   | { kind: 'animal'; id: number; sp: LivestockId; led: boolean }
+  /** 목장의 소 (id: 동물 번호): E 로 우유를 짠다 (양동이, 하루 한 번) */
+  | { kind: 'milk'; id: number }
   /** 사격장 무기 선반 */
   | { kind: 'rack' }
   /** 마을 대장간 (도구 강화) */
@@ -97,6 +99,7 @@ export function isSameInteractable(a: Interactable | null, b: Interactable): boo
   if (a.kind === 'mineWall' && b.kind === 'mineWall') return a.index === b.index
   if (a.kind === 'mineSconce' && b.kind === 'mineSconce') return a.index === b.index
   if (a.kind === 'animal' && b.kind === 'animal') return a.id === b.id && a.led === b.led
+  if (a.kind === 'milk' && b.kind === 'milk') return a.id === b.id
   return true
 }
 
@@ -146,6 +149,8 @@ export type KeyAction =
   | { type: 'buildPasture' }
   /** 가축에 밧줄 걸기 (led 면 풀기) */
   | { type: 'leash'; id: number; led: boolean }
+  /** 목장의 소에게서 우유 짜기 */
+  | { type: 'milk'; id: number }
 
 /** 요리 연출을 건너뛰는 키 (E·Space·Enter·ESC). 수리 연출은 건너뛰지 않는다 */
 export function isCookingSkipKey(code: string): boolean {
@@ -244,6 +249,8 @@ export function resolveKeyAction(code: string, mode: Mode, nearby: Interactable 
         return { type: 'buildPasture' }
       case 'animal':
         return { type: 'leash', id: nearby.id, led: nearby.led }
+      case 'milk':
+        return { type: 'milk', id: nearby.id }
       case 'stove':
         // 가방의 요리법 탭이 열린다 (BagPanel 이 가스레인지 앞인지 본다)
         return { type: 'openMode', mode: 'bag' }

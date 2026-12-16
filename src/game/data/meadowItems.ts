@@ -7,9 +7,13 @@ import type { SpeciesId } from './animals'
 
 /** 광산에서 캐는 광석 (은지 게임에는 없다. 가방·상인은 은지 물건과 같이 다룬다) */
 export type OreId = 'stone' | 'copper' | 'iron' | 'silver' | 'gold' | 'ruby'
-/** 도구로 쓰는 물건 (은지 게임에는 없다): 밧줄 = 가축을 묶어 목장으로 데려온다. 쓰고 나면 돌아온다 */
-export type GearItemId = 'rope'
-export type RawItemId = 'beef' | 'pork' | 'boar' | 'venison' | 'rabbit' | 'foxmeat' | 'chicken' | 'egg' | 'bone' | 'fat' | 'pumpkin' | 'mushroom' | OreId | GearItemId
+/** 도구로 쓰는 물건 (은지 게임에는 없다): 밧줄 = 가축을 묶어 목장으로 데려온다, 양동이 = 목장의 소에게서 우유를 짠다. 둘 다 써도 없어지지 않는다 */
+export type GearItemId = 'rope' | 'bucket'
+/** 목장에서 나는 것 (은지 게임에는 없다): 소의 우유, 돼지가 캐는 송로버섯. 달걀은 은지 재료 그대로 */
+export type FarmItemId = 'milk' | 'truffle'
+export type RawItemId = 'beef' | 'pork' | 'boar' | 'venison' | 'rabbit' | 'foxmeat' | 'chicken' | 'egg' | 'bone' | 'fat' | 'pumpkin' | 'mushroom' | OreId | GearItemId | FarmItemId
+/** 목장 재료로 만드는 요리 (은지 게임에는 없다) */
+export type FarmDishId = 'custard' | 'creamstew' | 'trufflesteak'
 export type MeadowDishId =
   | 'roast'
   | 'skewer'
@@ -24,7 +28,8 @@ export type MeadowDishId =
   | 'mushroomfry'
   | 'friedegg'
   | 'omelet'
-/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 6종 + 밧줄 */
+  | FarmDishId
+/** 가방에 들어가는 물건: 은지 25종 (재료 12 + 요리 13. 스펙의 "22종" 은 잘못 센 수) + 광석 6종 + 도구 2종 + 목장 재료 2종 + 목장 요리 3종 */
 export type ItemId = RawItemId | MeadowDishId
 export type ItemTag = 'meat' | 'dish'
 
@@ -33,7 +38,7 @@ export type ItemDef = {
   /** 그림 대신 쓰는 이모지 (은지 그대로) */
   icon: string
   tags: ItemTag[]
-  /** 요리만: 포만감 2~6. 먹으면 배고픔 sate × 8, 체력 sate × 2 */
+  /** 요리만: 포만감 2~7. 먹으면 배고픔 sate × 8, 체력 sate × 2 */
   sate?: number
   desc: string
 }
@@ -73,6 +78,13 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   ruby: { name: '루비', icon: '💎', tags: [], desc: '용암 굴에서만 난다. 가장 비싸다' },
   // 도구 (잡화점에서 산다)
   rope: { name: '밧줄', icon: '🪢', tags: [], desc: '소·돼지·병아리를 묶어 목장으로 데려온다. 하나에 한 마리, 풀면 돌아온다' },
+  bucket: { name: '양동이', icon: '🪣', tags: [], desc: '목장의 소에게서 우유를 짠다. 소 한 마리에 하루 한 번' },
+  // 목장에서 나는 것
+  milk: { name: '우유', icon: '🥛', tags: [], desc: '목장의 소를 양동이로 짠다. 푸딩·크림 스튜' },
+  truffle: { name: '송로버섯', icon: '🟤', tags: [], desc: '목장의 돼지가 가끔 캐낸다. 귀해서 비싸다' },
+  custard: { name: '달걀 푸딩', icon: '🍮', tags: ['dish'], sate: 4, desc: '우유와 달걀' },
+  creamstew: { name: '크림 스튜', icon: '🫕', tags: ['dish'], sate: 6, desc: '우유·고기·버섯' },
+  trufflesteak: { name: '송로 스테이크', icon: '🍽️', tags: ['dish'], sate: 7, desc: '소고기에 송로버섯을 올렸다' },
 }
 
 /** 사전 순서 (가방·상점 카드 순서) */
@@ -82,6 +94,11 @@ export const RAW_ITEM_IDS = ITEM_IDS.filter((id) => !ITEMS[id].tags.includes('di
 /** 광석 (사전 순서) */
 export const ORE_IDS: OreId[] = ['stone', 'copper', 'iron', 'silver', 'gold', 'ruby']
 export const isOre = (id: string): id is OreId => (ORE_IDS as string[]).includes(id)
+/** 도구 (사전 순서) */
+export const GEAR_ITEM_IDS: GearItemId[] = ['rope', 'bucket']
+/** 목장 재료와 목장 요리 (사전 순서) */
+export const FARM_ITEM_IDS: FarmItemId[] = ['milk', 'truffle']
+export const FARM_DISH_IDS: FarmDishId[] = ['custard', 'creamstew', 'trufflesteak']
 export const MEADOW_DISH_IDS = ITEM_IDS.filter((id) => ITEMS[id].tags.includes('dish')) as MeadowDishId[]
 
 export const TAGS: Record<ItemTag, { name: string; icon: string }> = { meat: { name: '아무 고기', icon: '🥩' }, dish: { name: '요리', icon: '🍽️' } }
@@ -104,6 +121,10 @@ export const RECIPES: Recipe[] = [
   { id: 'venisonstew', name: '사슴 스튜', time: 5, ingredients: [{ id: 'venison', n: 1 }, { id: 'mushroom', n: 2 }], result: 'venisonstew' },
   { id: 'boarstew', name: '멧돼지 스튜', time: 6, ingredients: [{ id: 'boar', n: 1 }, { id: 'pumpkin', n: 1 }, { id: 'mushroom', n: 1 }], result: 'boarstew' },
   { id: 'chickensoup', name: '닭고기 수프', time: 5, ingredients: [{ id: 'chicken', n: 1 }, { id: 'egg', n: 1 }, { id: 'bone', n: 1 }], result: 'chickensoup' },
+  // 목장 요리 (은지 13가지 뒤에 붙인다)
+  { id: 'custard', name: '달걀 푸딩', time: 3.5, ingredients: [{ id: 'milk', n: 1 }, { id: 'egg', n: 1 }], result: 'custard' },
+  { id: 'creamstew', name: '크림 스튜', time: 5.5, ingredients: [{ id: 'milk', n: 1 }, { tag: 'meat', n: 1 }, { id: 'mushroom', n: 1 }], result: 'creamstew' },
+  { id: 'trufflesteak', name: '송로 스테이크', time: 5, ingredients: [{ id: 'beef', n: 1 }, { id: 'truffle', n: 1 }], result: 'trufflesteak' },
 ]
 
 export function getRecipe(id: MeadowDishId): Recipe {

@@ -11,6 +11,7 @@ export const GROUND = { minX: -25, maxX: 82, minZ: -33, maxZ: 67 };            /
 export const YARD = { id: 'yard', name: '마당', outdoor: true, minX: -10, maxX: 32.5, minZ: -17.5, maxZ: 22.5 }; // 울타리 안
 export const WILD = { id: 'wild', name: '들판 (울타리 밖)', outdoor: true, ...GROUND };
 export const GATE = { minX: 12.5, maxX: 15 };          // +z 쪽 울타리의 빈 칸 (문 x 12.5~13.5 와 같은 줄)
+export const PASTURE = { minX: 2, maxX: 22, minZ: 28, maxZ: 42 }; // rinfish: 목장 (data/animals PASTURE 와 같은 값. 같은지 테스트)
 export const GATE_E = { minZ: 0, maxZ: 2.5 };          // +x 쪽 울타리의 빈 칸: 광장으로 가는 길 (33단계)
 export const ANIMAL_ZONE = { minX: -6, maxX: 34, minZ: 26, maxZ: 52 }; // 동물이 돌아다니는 들판 (울타리 북쪽)
 
@@ -115,10 +116,23 @@ export function buildOutdoor({ group, colliders, shootables, wallMeshes, house }
   const TREES = ['tree_default', 'tree_oak', 'tree_pineTallA', 'tree_pineRoundA', 'tree_detailed', 'tree_fat', 'tree_small', 'tree_default_fall'];
   const ROCKS = ['rock_largeA', 'rock_smallA', 'rock_tallB'];
   const jobs = [];
-  const tree = (p, big = true) => decor.push({ x: p.x, z: p.z, kind: 'tree' }) && jobs.push(kit.place(TREES[Math.floor(R() * TREES.length)], p.x, p.z, {
-    y: SINK, rotY: R() * Math.PI * 2, scale: NATURE_SCALE * rnd(big ? 0.9 : 0.7, big ? 1.3 : 1.0), footprint: [0.8, 0.8],
-  }));
-  const rock = (p) => decor.push({ x: p.x, z: p.z, kind: 'rock' }) && jobs.push(kit.place(ROCKS[Math.floor(R() * ROCKS.length)], p.x, p.z, { y: SINK, rotY: R() * Math.PI * 2, scale: NATURE_SCALE * rnd(0.8, 1.4) }));
+  // rinfish: 목장 터(PASTURE)와 그 둘레 2m 에는 나무·바위를 세우지 않는다. 울타리와 나무 사이 틈이 몸보다 좁으면 울타리를 뛰어넘다 끼기 때문.
+  // 난수는 그대로 뽑고 세우기만 건너뛴다 (건너뛴다고 나머지 숲 배치가 달라지지 않게)
+  const inPasture = (p) => inRect(p, PASTURE, 2);
+  const tree = (p, big = true) => {
+    const name = TREES[Math.floor(R() * TREES.length)];
+    const opts = { y: SINK, rotY: R() * Math.PI * 2, scale: NATURE_SCALE * rnd(big ? 0.9 : 0.7, big ? 1.3 : 1.0), footprint: [0.8, 0.8] };
+    if (inPasture(p)) return;
+    decor.push({ x: p.x, z: p.z, kind: 'tree' });
+    jobs.push(kit.place(name, p.x, p.z, opts));
+  };
+  const rock = (p) => {
+    const name = ROCKS[Math.floor(R() * ROCKS.length)];
+    const opts = { y: SINK, rotY: R() * Math.PI * 2, scale: NATURE_SCALE * rnd(0.8, 1.4) };
+    if (inPasture(p)) return;
+    decor.push({ x: p.x, z: p.z, kind: 'rock' });
+    jobs.push(kit.place(name, p.x, p.z, opts));
+  };
 
   // 마당 안: 나무 조금, 바위 조금
   for (let i = 0; i < 7; i++) { const p = pick(Y, { gap: 4 }); if (p) tree(p, false); }

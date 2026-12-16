@@ -135,10 +135,24 @@ describe('맞기·반격', () => {
     h = r.herd
     expect(h.animals[0].pose).toBe('butt')
   })
-  it('야생동물은 때린 사람을 마당 안까지 쫓아와 들이받고, 포기하면 숲으로 돌아간다', () => {
-    const me = at('me', 144, -19)
+  it('야생동물은 마당 울타리를 못 넘는다: 울타리 너머의 사람은 들이받지 못하고 붙어 서성이다 포기한다', () => {
+    // 마당 북쪽 울타리(z -22.5) 안쪽 1m 에 선 사람, 울타리 밖의 사슴 (문은 x 157~159.5 라 여기선 멀다)
+    const me = at('me', 144, -21.5)
+    let h = hitAnimal(deer({ x: 144, z: -27, tx: 144, tz: -27 }), 1, 1, 'me').herd
+    for (let i = 0; i < 400; i++) {
+      const r = stepHerd(h, [me], 0.1, seeded(i))
+      h = r.herd
+      expect(r.events.some((e) => e.type === 'attack')).toBe(false)
+      expect(h.animals[0].z).toBeLessThan(-22.5)
+    }
+    // 포기하고 숲으로 돌아갔다
+    expect(h.animals[0].state).not.toBe('attack')
+  })
+  it('야생동물은 때린 사람을 문으로는 마당 안까지 쫓아와 들이받고, 포기하면 숲으로 돌아간다', () => {
+    // 마당 북쪽 문(x 157~159.5) 바로 앞의 사슴, 문 안쪽의 사람
+    const me = at('me', 158.25, -19)
     expect(canRoam('wild', me.x, me.z)).toBe(false)
-    const r = run(hitAnimal(deer({ x: 144, z: -27, tx: 144, tz: -27 }), 1, 1, 'me').herd, [me], 40, 0.1)
+    const r = run(hitAnimal(deer({ x: 158.25, z: -27, tx: 158.25, tz: -27 }), 1, 1, 'me').herd, [me], 40, 0.1)
     expect(r.events.some((e) => e.type === 'attack')).toBe(true)
     const a = r.herd.animals[0]
     expect(canRoam('wild', a.x, a.z)).toBe(false)

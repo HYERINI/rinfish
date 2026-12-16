@@ -5,7 +5,7 @@ import { ITEMS } from '../data/meadowItems'
 import { ORE_NODES, SCONCE_COST } from '../data/mine'
 import type { Interactable } from '../logic/interaction'
 
-const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup' | 'door' | 'vendor' | 'loot' | 'ore' | 'mineWall' | 'mineSconce' | 'pastureSite' | 'animal'>, string> = {
+const LABEL: Record<Exclude<Interactable['kind'], 'zoneGate' | 'dock' | 'pickup' | 'door' | 'vendor' | 'loot' | 'ore' | 'mineWall' | 'mineSconce' | 'pastureSite' | 'animal' | 'milk'>, string> = {
   fishingSpot: '낚시하기',
   sellBox: '물고기 팔기',
   gearShop: '장비 상점',
@@ -47,6 +47,7 @@ export function interactLabel(target: Interactable): string {
   }
   if (target.kind === 'pastureSite') return `🔨 목장 짓기 (코인 ${PASTURE_COST})`
   if (target.kind === 'animal') return target.led ? `🪢 밧줄 풀기 (${speciesOf(target.sp).name})` : `🪢 밧줄로 묶기 (${speciesOf(target.sp).name})`
+  if (target.kind === 'milk') return `🥛 우유 짜기 (${speciesOf('cow').name})`
   if (target.kind === 'mineWall') return '⛏️ 금 간 벽 부수기'
   if (target.kind === 'mineSconce') return `🔥 횃불 켜기 (${ITEMS.stone.name} ${SCONCE_COST}개)`
   if (target.kind === 'dock') return target.dir === 'toIsland' ? '⛵ 배 타기 (섬으로)' : '⛵ 배 타기 (초원으로)'

@@ -1,4 +1,4 @@
-import { AGGRESSIVE, ANIMAL, HABITATS, HERD_PLAN, ROPE, canChase, canLead, canRoam, homeOf, isLivestock, speciesOf, type HabitatId, type LivestockId, type SpeciesId } from '../data/animals'
+import { AGGRESSIVE, ANIMAL, HABITATS, HERD_PLAN, ROPE, canChase, canLead, canRoam, crossesFence, homeOf, isLivestock, speciesOf, type HabitatId, type LivestockId, type SpeciesId } from '../data/animals'
 import { MEADOW_RECT } from '../data/meadow'
 import type { Rng } from './rng'
 
@@ -118,6 +118,7 @@ export function newHerd(rng: Rng = Math.random, penned: Partial<Record<Livestock
 /** a 에서 p 까지 곧장 걸어갈 수 있나 (1m 마다 짚어 본다: 집 안·목장처럼 못 지나가는 곳이 없다) */
 function straightWay(a: Animal, p: Point): boolean {
   const d = Math.hypot(p.x - a.x, p.z - a.z)
+  if (crossesFence(a.x, a.z, p.x, p.z)) return false
   for (let t = 1; t < d; t += 1) if (!canChase(a.home, a.x + ((p.x - a.x) * t) / d, a.z + ((p.z - a.z) * t) / d)) return false
   return true
 }
@@ -219,7 +220,8 @@ function stepOne(a: Animal, players: readonly HerdPlayer[], dt: number, rng: Rng
     } else {
       a.h = Math.atan2(t.x - a.x, t.z - a.z)
       a.atkCool -= dt
-      if (dT > ANIMAL.attackDist) {
+      // 울타리 너머의 사람은 닿는 거리여도 못 들이받는다 (울타리에 붙어 서성이다 포기한다)
+      if (dT > ANIMAL.attackDist || crossesFence(a.x, a.z, t.x, t.z)) {
         speed = sp.run
         a.pose = 'run'
       } else {
@@ -287,9 +289,10 @@ function stepOne(a: Animal, players: readonly HerdPlayer[], dt: number, rng: Rng
   }
   if (speed > 0) {
     // 사는 곳 안에서만 걷는다. 쫓을 때와, 사는 곳 밖에 남았을 때(돌아가는 길)는 더 넓게 (canChase). 밧줄에 묶이면 초원 어디든 (canLead).
-    // 나무·바위는 비켜 간다
+    // 나무·바위는 비켜 가고, 울타리는 못 넘는다 (문으로만. 밧줄에 끌려올 때만 넘어온다)
     const wide = a.state === 'attack' || !canRoam(a.home, a.x, a.z)
-    const ok = (x: number, z: number) => (a.state === 'lead' ? canLead(x, z) : wide ? canChase(a.home, x, z) : canRoam(a.home, x, z)) && !obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r)
+    const ok = (x: number, z: number) =>
+      (a.state === 'lead' ? canLead(x, z) : (wide ? canChase(a.home, x, z) : canRoam(a.home, x, z)) && !crossesFence(a.x, a.z, x, z)) && !obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r)
     // 곧장 못 가면 조금씩 옆으로 틀어 본다 (왼쪽 먼저: 늘 같은 쪽으로 돌아야 나무 앞에서 떨지 않는다). 다 막혔으면 그 자리에
     let moved = false
     for (const turn of TURNS) {

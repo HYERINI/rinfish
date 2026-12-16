@@ -76,6 +76,55 @@ export const PASTURE: Rect = areaToWorld({ minX: 2, maxX: 22, minZ: 28, maxZ: 42
 /** 목장 문: 남쪽 울타리 가운데의 빈 칸 (세계 x 범위) */
 export const PASTURE_GATE = { x0: (PASTURE.x0 + PASTURE.x1) / 2 - 1.3, x1: (PASTURE.x0 + PASTURE.x1) / 2 + 1.3 }
 
+/** 마당 울타리의 빈 칸 (은지 outdoor.js GATE · GATE_E, 은지 좌표. 같은지 테스트): 북쪽(+z) 문과 광장 쪽(+x) 문 */
+export const EUNJI_GATE = { minX: 12.5, maxX: 15 }
+export const EUNJI_GATE_E = { minZ: 0, maxZ: 2.5 }
+
+/** 울타리 한 줄 [x0, z0, x1, z1] (세계 좌표) */
+export type FenceRun = [number, number, number, number]
+const YARD_RECT = areaToWorld(EUNJI_YARD)
+const YARD_GATE = areaToWorld({ minX: EUNJI_GATE.minX, maxX: EUNJI_GATE.maxX, minZ: EUNJI_YARD.maxZ, maxZ: EUNJI_YARD.maxZ })
+const YARD_GATE_E = areaToWorld({ minX: EUNJI_YARD.maxX, maxX: EUNJI_YARD.maxX, minZ: EUNJI_GATE_E.minZ, maxZ: EUNJI_GATE_E.maxZ })
+/** 마당 울타리: 세계 좌표는 은지와 x·z 가 모두 뒤집힌다. 은지 +z 변 = 북쪽(z0)에 문, 은지 +x 변 = 서쪽(x0)에 광장 가는 문 */
+export const YARD_FENCE: FenceRun[] = [
+  [YARD_RECT.x0, YARD_RECT.z1, YARD_RECT.x1, YARD_RECT.z1],
+  [YARD_RECT.x1, YARD_RECT.z0, YARD_RECT.x1, YARD_RECT.z1],
+  [YARD_RECT.x0, YARD_RECT.z0, YARD_GATE.x0, YARD_RECT.z0],
+  [YARD_GATE.x1, YARD_RECT.z0, YARD_RECT.x1, YARD_RECT.z0],
+  [YARD_RECT.x0, YARD_RECT.z0, YARD_RECT.x0, YARD_GATE_E.z0],
+  [YARD_RECT.x0, YARD_GATE_E.z1, YARD_RECT.x0, YARD_RECT.z1],
+]
+/** 목장 울타리: 남쪽(마당 쪽) 가운데가 문 */
+export const PASTURE_FENCE: FenceRun[] = [
+  [PASTURE.x0, PASTURE.z0, PASTURE.x1, PASTURE.z0],
+  [PASTURE.x0, PASTURE.z0, PASTURE.x0, PASTURE.z1],
+  [PASTURE.x1, PASTURE.z0, PASTURE.x1, PASTURE.z1],
+  [PASTURE.x0, PASTURE.z1, PASTURE_GATE.x0, PASTURE.z1],
+  [PASTURE_GATE.x1, PASTURE.z1, PASTURE.x1, PASTURE.z1],
+]
+/** 동물이 못 넘는 울타리 전부 (문으로만 드나든다). 목장은 짓기 전에도 야생동물이 들어가지 않는 곳이라 늘 넣어 둔다 */
+export const FENCES: FenceRun[] = [...YARD_FENCE, ...PASTURE_FENCE]
+
+/**
+ * (ax, az) 에서 (bx, bz) 로 가는 길이 울타리를 넘나. 울타리는 모두 가로·세로로 곧은 줄이다.
+ * 울타리 줄 위에 딱 올라서는 것도 넘는 것으로 본다 (줄 위에 서면 다음 걸음에 어느 쪽으로든 나갈 수 있어서). 이미 줄 위에 있으면 막지 않는다
+ */
+export function crossesFence(ax: number, az: number, bx: number, bz: number): boolean {
+  for (const [x0, z0, x1, z1] of FENCES) {
+    if (z0 === z1) {
+      // 가로 줄 (z 고정): 길이 그 z 를 건너고, 건너는 자리의 x 가 줄 안
+      if (az === z0 || (az - z0) * (bz - z0) > 0) continue
+      const x = ax + ((bx - ax) * (z0 - az)) / (bz - az)
+      if (x >= x0 && x <= x1) return true
+    } else {
+      if (ax === x0 || (ax - x0) * (bx - x0) > 0) continue
+      const z = az + ((bz - az) * (x0 - ax)) / (bx - ax)
+      if (z >= z0 && z <= z1) return true
+    }
+  }
+  return false
+}
+
 /**
  * 사는 곳. pasture = 목장 (울타리 안에서만), wild = 초원 숲 전체 (사람 사는 곳은 피한다), woods = 서쪽 깊은 숲 (광산 가는 길 북쪽).
  * area: 돌아다니는 사각형, avoid: 그 안에서 들어가지 않는 곳
@@ -139,7 +188,7 @@ export function canRoam(home: HabitatId, x: number, z: number): boolean {
 
 /**
  * 때린 사람을 쫓을 때 갈 수 있는 곳 (사는 곳보다 넓다). 가축은 울타리를 못 넘는다.
- * 야생동물은 초원 어디든 쫓아오지만 (마당·광장까지) 집 안과 목장 안에는 못 들어온다
+ * 야생동물은 초원 어디든 쫓아오지만 (마당·광장까지) 집 안과 목장 안에는 못 들어온다. 울타리는 못 넘어 문으로만 드나든다 (crossesFence)
  */
 export function canChase(home: HabitatId, x: number, z: number): boolean {
   if (home === 'pasture') return canRoam(home, x, z)

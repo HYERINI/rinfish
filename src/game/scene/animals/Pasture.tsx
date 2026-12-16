@@ -2,7 +2,7 @@ import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { useMemo } from 'react'
 import { BoxGeometry, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { PASTURE, PASTURE_GATE } from '../../data/animals'
+import { PASTURE, PASTURE_FENCE, PASTURE_GATE } from '../../data/animals'
 import type { Interactable } from '../../logic/interaction'
 import { useProgressStore } from '../../stores/progressStore'
 import { InteractionZone } from '../facilities/InteractionZone'
@@ -21,14 +21,8 @@ const D = PASTURE.z1 - PASTURE.z0
 const CX = (PASTURE.x0 + PASTURE.x1) / 2
 const CZ = (PASTURE.z0 + PASTURE.z1) / 2
 
-/** 울타리 한 줄 [x0, z0, x1, z1]. 남쪽은 문 자리를 비우고 둘로 나눈다 */
-const RUNS: [number, number, number, number][] = [
-  [PASTURE.x0, PASTURE.z0, PASTURE.x1, PASTURE.z0],
-  [PASTURE.x0, PASTURE.z0, PASTURE.x0, PASTURE.z1],
-  [PASTURE.x1, PASTURE.z0, PASTURE.x1, PASTURE.z1],
-  [PASTURE.x0, PASTURE.z1, PASTURE_GATE.x0, PASTURE.z1],
-  [PASTURE_GATE.x1, PASTURE.z1, PASTURE.x1, PASTURE.z1],
-]
+/** 울타리 한 줄 [x0, z0, x1, z1]. 남쪽은 문 자리를 비우고 둘로 나눈다 (동물이 못 넘는 줄과 같은 값) */
+const RUNS = PASTURE_FENCE
 
 /** 울타리 전체를 한 덩어리 형상으로 (기둥과 가로대 상자를 합친다 = 드로우 콜 1번) */
 function fenceGeometry(): BufferGeometry {
@@ -114,8 +108,9 @@ function PastureBuilt() {
         {RUNS.map(([x0, z0, x1, z1]) => (
           <CuboidCollider key={`${x0},${z0},${x1},${z1}`} args={[Math.abs(x1 - x0) / 2 + WALL / 2, WALL_HEIGHT / 2, Math.abs(z1 - z0) / 2 + WALL / 2]} position={[(x0 + x1) / 2, WALL_HEIGHT / 2, (z0 + z1) / 2]} />
         ))}
-        <CuboidCollider args={[1.1, 0.3, 0.4]} position={[PASTURE.x0 + 2, 0.3, PASTURE.z0 + 1.2]} />
-        <CuboidCollider args={[0.9, 0.5, 0.9]} position={[PASTURE.x1 - 1.8, 0.5, PASTURE.z0 + 1.6]} />
+        {/* 물통·건초 더미: 울타리까지 틈 없이 막는다. 틈(0.6m)이 몸(0.8m)보다 좁으면 울타리를 뛰어넘다 그 사이에 끼어 떤다 */}
+        <CuboidCollider args={[1.1, 0.3, 0.8]} position={[PASTURE.x0 + 2, 0.3, PASTURE.z0 + 0.8]} />
+        <CuboidCollider args={[1.35, 0.5, 1.25]} position={[PASTURE.x1 - 1.35, 0.5, PASTURE.z0 + 1.25]} />
       </RigidBody>
       {/* 흙바닥 (풀밭 바로 위) */}
       <mesh rotation-x={-Math.PI / 2} position={[CX, 0.004, CZ]} receiveShadow>

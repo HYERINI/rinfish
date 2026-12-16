@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { ANIMAL_ZONE, YARD } from '../../meadow/vendor/outdoor.js'
+import { ANIMAL_ZONE, GATE, GATE_E, PASTURE as EUNJI_PASTURE, YARD } from '../../meadow/vendor/outdoor.js'
 import { TOWN } from '../../meadow/vendor/town.js'
 import { ROOMS } from '../../meadow/vendor/world.js'
-import { AGGRESSIVE, EUNJI_ANIMAL_ZONE, EUNJI_TOWN, EUNJI_YARD, HABITATS, HERD_PLAN, HERD_SIZE, LIVESTOCK, PASTURE, PASTURE_COST, PASTURE_GATE, ROPE, SPECIES, canChase, canLead, canRoam, hitRadius, homeOf, isLivestock } from './animals'
+import { AGGRESSIVE, EUNJI_ANIMAL_ZONE, EUNJI_TOWN, EUNJI_YARD, HABITATS, HERD_PLAN, HERD_SIZE, LIVESTOCK, EUNJI_GATE, EUNJI_GATE_E, FENCES, crossesFence, PASTURE, PASTURE_COST, PASTURE_GATE, ROPE, SPECIES, canChase, canLead, canRoam, hitRadius, homeOf, isLivestock } from './animals'
 import { MEADOW_RECT, MEADOW_ROOMS, areaToWorld, isIndoor, toWorld } from './meadow'
 import { MINE_ENTRANCE } from './mine'
 import { NET } from './net'
@@ -17,10 +17,48 @@ describe('들판 동물 수치', () => {
     expect(EUNJI_ANIMAL_ZONE).toEqual({ minX: ANIMAL_ZONE.minX, maxX: ANIMAL_ZONE.maxX, minZ: ANIMAL_ZONE.minZ, maxZ: ANIMAL_ZONE.maxZ })
     expect(EUNJI_YARD).toEqual({ minX: YARD.minX, maxX: YARD.maxX, minZ: YARD.minZ, maxZ: YARD.maxZ })
     expect(EUNJI_TOWN).toEqual({ minX: TOWN.minX, maxX: TOWN.maxX, minZ: TOWN.minZ, maxZ: TOWN.maxZ })
+    expect(PASTURE).toEqual(areaToWorld(EUNJI_PASTURE))
+    expect(EUNJI_GATE).toEqual(GATE)
+    expect(EUNJI_GATE_E).toEqual(GATE_E)
   })
   it('판정 원: 소 0.52, 병아리처럼 작아도 0.35', () => {
     expect(hitRadius('cow')).toBeCloseTo(0.52)
     expect(hitRadius('chick')).toBe(0.35)
+  })
+})
+
+describe('울타리 (동물은 못 넘고 문으로만)', () => {
+  const yard = areaToWorld(EUNJI_YARD)
+  const midX = (yard.x0 + yard.x1) / 2
+  const midZ = (yard.z0 + yard.z1) / 2
+  it('울타리는 모두 가로·세로로 곧은 줄이고 시작이 끝보다 작다', () => {
+    for (const [x0, z0, x1, z1] of FENCES) {
+      expect(x0 === x1 || z0 === z1).toBe(true)
+      expect(x0 <= x1 && z0 <= z1).toBe(true)
+    }
+  })
+  it('마당 울타리 네 변을 가로지르면 넘은 것', () => {
+    expect(crossesFence(midX, yard.z1 + 1, midX, yard.z1 - 1)).toBe(true)
+    expect(crossesFence(yard.x1 + 1, midZ, yard.x1 - 1, midZ)).toBe(true)
+    expect(crossesFence(midX, yard.z0 - 1, midX, yard.z0 + 1)).toBe(true)
+    expect(crossesFence(yard.x0 - 1, yard.z1 - 3, yard.x0 + 1, yard.z1 - 3)).toBe(true)
+  })
+  it('문으로는 지나간다: 마당 북쪽 문, 광장 쪽(서쪽) 문, 목장 남쪽 문', () => {
+    const [gx] = toWorld((EUNJI_GATE.minX + EUNJI_GATE.maxX) / 2, 0)
+    expect(crossesFence(gx, yard.z0 - 1, gx, yard.z0 + 1)).toBe(false)
+    const [, gz] = toWorld(0, (EUNJI_GATE_E.minZ + EUNJI_GATE_E.maxZ) / 2)
+    expect(crossesFence(yard.x0 - 1, gz, yard.x0 + 1, gz)).toBe(false)
+    const px = (PASTURE_GATE.x0 + PASTURE_GATE.x1) / 2
+    expect(crossesFence(px, PASTURE.z1 + 1, px, PASTURE.z1 - 1)).toBe(false)
+    expect(crossesFence(PASTURE.x0 + 2, PASTURE.z1 + 1, PASTURE.x0 + 2, PASTURE.z1 - 1)).toBe(true)
+  })
+  it('울타리 줄 위에 딱 올라서는 걸음도 막는다 (한 걸음이 줄에서 끝나도 못 넘는다)', () => {
+    expect(crossesFence(midX, yard.z0 - 0.5, midX, yard.z0)).toBe(true)
+    expect(crossesFence(yard.x1 + 0.5, midZ, yard.x1, midZ)).toBe(true)
+  })
+  it('울타리와 나란히 걷거나 같은 쪽에 머물면 안 넘은 것', () => {
+    expect(crossesFence(yard.x0 + 1, yard.z0 + 1, yard.x1 - 1, yard.z1 - 1)).toBe(false)
+    expect(crossesFence(yard.x0 - 3, yard.z0, yard.x0 - 3, yard.z1)).toBe(false)
   })
 })
 
