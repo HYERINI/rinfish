@@ -3,7 +3,8 @@
 // 사용: node tools/deploy-measure.mjs [사이트 주소] [결과 JSON]
 //   환경 변수: RUNS=3 (경우마다 반복 횟수, 가운데 값을 쓴다), AFTER_MS=15000 (로딩이 끝난 뒤 더 기다릴 시간)
 // 로딩 화면이 닫히기 시작한 때(흐려지기 시작)를 페이지 안에서 50ms 마다 보고 __doneAt 에 남긴다
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -25,13 +26,22 @@ const CASES = [
   ['남 캐릭터 · 섬에서 시작', MALE, { x: 0, z: 15 }],
 ]
 const LOADING_TEXT = '섬과 마을 사이로'
+// 내 컴퓨터의 serve-dist.mjs (자체 서명 인증서) 를 잴 때만 그 인증서 하나를 믿게 한다.
+// 오류를 무시하기(--ignore-certificate-errors)만 하면 크롬이 캐시를 안 써 다시 방문 값이 틀린다
+const LOCAL_TLS = /^https:\/\/(127\.0\.0\.1|localhost)[:/]/.test(SITE) ? [`--ignore-certificate-errors-spki-list=${localSpki()}`] : []
+function localSpki() {
+  const cert = join(tmpdir(), 'serve-dist-cert', 'cert.pem')
+  const pub = execFileSync('openssl', ['x509', '-in', cert, '-pubkey', '-noout'])
+  const der = execFileSync('openssl', ['pkey', '-pubin', '-outform', 'der'], { input: pub })
+  return createHash('sha256').update(der).digest('base64')
+}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function openBrowser() {
   const port = 9300 + Math.floor(Math.random() * 600)
   const proc = spawn(
     CHROME,
-    ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'dmeasure-'))}`, '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal', '--window-size=1000,800', '--no-first-run', 'about:blank'],
+    ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'dmeasure-'))}`, '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal', '--window-size=1000,800', '--no-first-run', ...LOCAL_TLS, 'about:blank'],
     { stdio: 'ignore' },
   )
   let target
