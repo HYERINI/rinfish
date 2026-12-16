@@ -14,7 +14,8 @@ type Attachment = { phase: 'hello' } | ({ phase: 'in' } & Member)
 
 import type { Save } from './save'
 /** SAVE_LIMIT: /save 호출 수 제한 (wrangler.toml [[ratelimits]]). 없는 환경도 있어 선택 */
-export type Env = { ROOM: DurableObjectNamespace<Room>; SAVE: DurableObjectNamespace<Save>; SAVE_LIMIT?: RateLimit }
+/** HUB_ORIGIN: 허브 로비 출처 (hub_token 의 iss, 공개키를 받는 곳). 없으면 허브 로그인을 받지 않는다. HUB_GAME_ID: 로비에 등록한 이 게임의 id (aud) */
+export type Env = { ROOM: DurableObjectNamespace<Room>; SAVE: DurableObjectNamespace<Save>; SAVE_LIMIT?: RateLimit; HUB_ORIGIN?: string; HUB_GAME_ID?: string }
 
 const toMember = (a: Extract<Attachment, { phase: 'in' }>): Member => memberFrom(a)
 

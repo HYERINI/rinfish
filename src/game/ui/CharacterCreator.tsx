@@ -15,6 +15,7 @@ import { useSessionStore } from '../stores/sessionStore'
 import { button, panelBox } from './styles'
 import { ROOM_SERVER } from '../net/serverUrl'
 import { cloud } from '../net/cloudBoot'
+import { useCloudStore } from '../stores/cloudStore'
 import { CloudRestoreForm } from './CloudRestore'
 
 /** 자동 회전 속도 (라디안/초) */
@@ -129,6 +130,8 @@ export function CharacterCreator({ firstTime }: { firstTime: boolean }) {
   const [draft, setDraft] = useState<CharacterLook>(saved ?? LOOK_PRESETS[0].look)
   const [spinning, setSpinning] = useState(true)
   const [restoring, setRestoring] = useState(false)
+  // 허브 계정으로 저장하는 동안에는 복구 코드로 바꾸지 않는다
+  const account = useCloudStore((s) => s.account)
   const drag = useRef<PreviewDrag>({ pointer: null, x: 0, extra: 0 })
   // 성별을 바꿔 보면 다른 캐릭터 파일이 필요하다. 꾸미기 화면을 열 때 둘 다 받아 둔다
   useEffect(() => {
@@ -239,7 +242,7 @@ export function CharacterCreator({ firstTime }: { firstTime: boolean }) {
           </div>
         </Row>
 
-        {firstTime && cloud && (restoring ? <CloudRestoreForm onDone={restored} /> : (
+        {firstTime && cloud && !account && (restoring ? <CloudRestoreForm onDone={restored} /> : (
           <button style={{ ...button, opacity: 0.85, marginTop: 12 }} onClick={() => setRestoring(true)}>
             🔑 이미 하던 진행이 있어요 (코드로 이어 하기)
           </button>

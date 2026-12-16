@@ -49,9 +49,21 @@ export function readHubEntry(search: string, storage: TabStorage | null): HubEnt
   return { back, name, room: ROOM_CODE.test(code) ? code : null }
 }
 
+/** 허브 로그인 토큰 길이 한도 (서명된 JWT 는 몇백 자) */
+const TOKEN_MAX = 4096
+
 /**
- * 주소에서 hub_token(허브 로그인 토큰, v4)을 뺀 주소. 토큰이 없으면 null (바꿀 것 없음).
- * 섬마을은 아직 토큰을 쓰지 않지만, 주소창·브라우저 기록·화면 공유에 남지 않게 읽자마자 지운다
+ * 주소의 hub_token(허브 로그인 토큰, v4). 없거나 비었거나 너무 길면 null (= 손님).
+ * 진짜인지는 브라우저가 가리지 않는다: 방 서버가 확인한다. 방 서버 말고는 어디에도 보내지 않고, 저장소에도 적지 않는다
+ */
+export function readHubToken(search: string): string | null {
+  const token = new URLSearchParams(search).get('hub_token')
+  return token && token.length <= TOKEN_MAX ? token : null
+}
+
+/**
+ * 주소에서 hub_token 을 뺀 주소. 토큰이 없으면 null (바꿀 것 없음).
+ * 주소창·브라우저 기록·화면 공유에 남지 않게 읽자마자 지운다
  */
 export function withoutHubToken(href: string): string | null {
   let url: URL

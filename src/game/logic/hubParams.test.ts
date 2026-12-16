@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hubRoomName, hubRoomPassword, readHubEntry, withoutHubToken } from './hubParams'
+import { hubRoomName, hubRoomPassword, readHubEntry, readHubToken, withoutHubToken } from './hubParams'
 
 /** sessionStorage 대신 쓰는 간단한 저장소 */
 const memory = () => {
@@ -91,5 +91,19 @@ describe('허브 방', () => {
     expect(hubRoomName('abc234')).toBe('hub-abc234')
     expect(hubRoomPassword('abc234').length).toBeGreaterThanOrEqual(4)
     expect(hubRoomPassword('abc234')).not.toBe(hubRoomPassword('abc235'))
+  })
+})
+
+describe('readHubToken', () => {
+  it('주소의 hub_token 을 그대로 읽는다 (진짜인지는 방 서버가 가린다)', () => {
+    expect(readHubToken('?hub_return=https%3A%2F%2Fexample.com%2F&hub_token=aaa.bbb.ccc')).toBe('aaa.bbb.ccc')
+    expect(readHubToken('?hub_token=abc')).toBe('abc')
+  })
+
+  it('없거나 비었거나 너무 길면 null (손님)', () => {
+    expect(readHubToken('')).toBeNull()
+    expect(readHubToken('?hub_room=abc234')).toBeNull()
+    expect(readHubToken('?hub_token=')).toBeNull()
+    expect(readHubToken(`?hub_token=${'x'.repeat(4097)}`)).toBeNull()
   })
 })
