@@ -8,6 +8,7 @@ import { ISLAND_VISITOR } from '../../data/aquariumVisitors'
 import { FACILITY } from '../../data/zones'
 import { visitorPose, type VisitorAct, type VisitorPhase } from '../../logic/aquariumVisitors'
 import { ASSET } from '../assets'
+import { Deferred } from '../DeferModels'
 import { restBox } from '../modelBounds'
 
 const VISITOR_URLS = [ASSET.visitorA, ASSET.visitorB, ASSET.visitorC]
@@ -68,7 +69,9 @@ export function AquariumVisitors({ count, size }: { count: number; size: [number
   return (
     <>
       {Array.from({ length: ISLAND_VISITOR.max }, (_, lane) => (
-        <StrollingVisitor key={lane} lane={lane} url={VISITOR_URLS[lane % VISITOR_URLS.length]} active={lane < count} size={size} />
+        <Deferred key={lane}>
+          <StrollingVisitor lane={lane} url={VISITOR_URLS[lane % VISITOR_URLS.length]} active={lane < count} size={size} />
+        </Deferred>
       ))}
     </>
   )

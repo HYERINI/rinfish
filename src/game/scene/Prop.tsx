@@ -2,6 +2,7 @@ import { useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Vector3 } from 'three'
 import type { Mesh } from 'three'
+import { Deferred } from './DeferModels'
 import { restBox } from './modelBounds'
 
 type Props = {
@@ -13,7 +14,15 @@ type Props = {
 }
 
 /** 움직이지 않는 장식용 glb. 바닥면이 position 의 y 에 오도록 세운다 */
-export function Prop({ url, height, position = [0, 0, 0], rotationY = 0 }: Props) {
+export function Prop(props: Props) {
+  return (
+    <Deferred>
+      <PropModel {...props} />
+    </Deferred>
+  )
+}
+
+function PropModel({ url, height, position = [0, 0, 0], rotationY = 0 }: Props) {
   const { scene } = useGLTF(url)
   const { object, scale, lift } = useMemo(() => {
     const object = scene.clone(true)

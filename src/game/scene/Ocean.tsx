@@ -1,13 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, PlaneGeometry, ShaderMaterial, Vector2 } from 'three'
+import { BufferAttribute, BufferGeometry, Color, ShaderMaterial, Vector2, type Mesh } from 'three'
 import { MEADOW_RECT } from '../data/meadow'
 import { ISLAND_RADIUS, WATER_Y } from '../data/zones'
+import { SEA_GRID, seaAxis, snapSea } from '../logic/seaGrid'
 import { WAVES } from '../logic/waves'
 import { skyNow } from './skyNow'
 
-/** 바다 판: 섬(원점)과 초원(x 90..290)을 다 덮는다 (x -90..360, z -180..160). 격자 한 칸 1.5m */
-const SEA = { width: 450, depth: 340, centerX: 135, centerZ: -10, segX: 300, segZ: 230 }
+/**
+ * 바다가 보이는 범위: 섬(원점)과 초원(x 90..290)을 다 덮는다 (x -90..360, z -180..160).
+ * 격자는 카메라를 따라다니고(logic/seaGrid.ts), 이 범위 밖으로 나간 꼭짓점은 셰이더가 범위 끝에 붙인다
+ */
+const SEA = { width: 450, depth: 340, centerX: 135, centerZ: -10 }
 /** 판 가장자리에서 이만큼(m) 안쪽부터 하늘색·투명으로 흐려져 판 끝이 하늘에 선으로 보이지 않는다 */
 const EDGE_FADE = 40
 
@@ -26,18 +30,25 @@ const waveGlsl = WAVES.map((w) => {
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
+  uniform vec2 uSeaCenter;
+  uniform vec2 uSeaHalf;
+  uniform vec2 uWaveFade;
   varying vec3 vWorld;
   varying vec3 vNormal;
 
   void main() {
-    vec2 p = position.xz;
+    // 격자가 카메라를 따라다니므로 물결은 세계 좌표로 계산한다. 바다 범위 밖 꼭짓점은 범위 끝에 붙인다
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    world.xz = clamp(world.xz, uSeaCenter - uSeaHalf, uSeaCenter + uSeaHalf);
+    vec2 p = world.xz;
     float h = 0.0;
     float phase;
     vec2 slope = vec2(0.0);
     ${waveGlsl}
-    vec3 pos = vec3(position.x, position.y + h, position.z);
-    vNormal = normalize(vec3(-slope.x, 1.0, -slope.y));
-    vec4 world = modelMatrix * vec4(pos, 1.0);
+    // 먼 바다는 칸이 성겨서 물결을 그릴 수 없다. 칸이 성겨지기 전에 물결을 평평하게 줄인다
+    float keep = 1.0 - smoothstep(uWaveFade.x, uWaveFade.y, distance(p, cameraPosition.xz));
+    world.y += h * keep;
+    vNormal = normalize(vec3(-slope.x * keep, 1.0, -slope.y * keep));
     vWorld = world.xyz;
     gl_Position = projectionMatrix * viewMatrix * world;
   }
@@ -116,11 +127,26 @@ const fragmentShader = /* glsl */ `
 /** 물결치는 바다. 섬 둘레는 얕고 밝게, 멀리는 깊고 어둡게 보인다 */
 export function Ocean() {
   const geometry = useMemo(() => {
-    // 처음부터 바닥(xz)에 눕힌 평면을 만들어서 셰이더에서 position.xz 를 그대로 쓴다.
-    // 메시는 원점에 두고 판만 옮겨서 position.xz 가 곧 세계 좌표다
-    const g = new PlaneGeometry(SEA.width, SEA.depth, SEA.segX, SEA.segZ)
-    g.rotateX(-Math.PI / 2)
-    g.translate(SEA.centerX, 0, SEA.centerZ)
+    // 가로·세로 줄을 같은 간격표(가까이는 촘촘, 멀리는 성김)로 그은 격자. 바닥(xz)에 눕혀 만든다
+    const axis = seaAxis()
+    const n = axis.length
+    const positions = new Float32Array(n * n * 3)
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        positions[(j * n + i) * 3] = axis[i]
+        positions[(j * n + i) * 3 + 2] = axis[j]
+      }
+    }
+    const indices: number[] = []
+    for (let j = 0; j < n - 1; j++) {
+      for (let i = 0; i < n - 1; i++) {
+        const a = j * n + i
+        indices.push(a, a + n, a + 1, a + 1, a + n, a + n + 1)
+      }
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(positions, 3))
+    g.setIndex(indices)
     return g
   }, [])
 
@@ -144,15 +170,20 @@ export function Ocean() {
           uSeaCenter: { value: new Vector2(SEA.centerX, SEA.centerZ) },
           uSeaHalf: { value: new Vector2(SEA.width / 2, SEA.depth / 2) },
           uEdgeFade: { value: EDGE_FADE },
+          uWaveFade: { value: new Vector2(SEA_GRID.waveFadeStart, SEA_GRID.waveFadeEnd) },
         },
       }),
     [],
   )
 
-  useFrame(({ clock }) => {
+  const mesh = useRef<Mesh>(null)
+  useFrame(({ clock, camera }) => {
     material.uniforms.uTime.value = clock.elapsedTime
+    // 격자를 카메라 밑으로 옮긴다. 격자 간격으로만 옮겨서 꼭짓점이 늘 같은 자리에서 물결을 잰다
+    mesh.current?.position.set(snapSea(camera.position.x), WATER_Y, snapSea(camera.position.z))
   })
 
   // renderOrder: 물속 물고기 그림자(0)를 먼저 그리고 물을 위에 덮는다
-  return <mesh geometry={geometry} material={material} position={[0, WATER_Y, 0]} renderOrder={1} />
+  // frustumCulled: 격자가 늘 카메라를 둘러싸고 있어 가려 낼 일이 없다
+  return <mesh ref={mesh} geometry={geometry} material={material} position={[0, WATER_Y, 0]} renderOrder={1} frustumCulled={false} />
 }

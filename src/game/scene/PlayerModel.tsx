@@ -34,8 +34,8 @@ export type PlayerModelHandle = {
 }
 
 const modelUrl = (file: string) => `${import.meta.env.BASE_URL}models/${file}`
-// 성별을 바꾸면 다른 파일이 필요하므로 둘 다 미리 받아 둔다
-for (const file of Object.values(CHARACTER_FILES)) useGLTF.preload(modelUrl(file))
+// 남·여 파일을 둘 다 미리 받지 않는다 (하나가 약 1.5MB). 로딩 화면은 내 캐릭터 파일만 기다리고,
+// 다른 성별 NPC 는 로딩 뒤에 부른다 (stores/loadingStore useNpcModelReady). 꾸미기 화면은 열 때 둘 다 받는다
 const ALT_URLS = Object.values(OUTFIT_ALT_TEXTURES).map(modelUrl)
 
 /** 자세가 바뀔 때 섞이는 속도. 클수록 빨리 바뀐다 */

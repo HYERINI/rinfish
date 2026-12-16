@@ -14,7 +14,9 @@ import { InteractionZone } from '../facilities/InteractionZone'
 import { restBox } from '../modelBounds'
 import { takeHit } from '../day/dayActions'
 import { FOOT_Y, playerRig } from '../Player'
+import { DeferModels, Deferred } from '../DeferModels'
 import { Prop } from '../Prop'
+import { useLoadingStore } from '../../stores/loadingStore'
 import { gemCluster, gemMaterial, gemTime } from './oreGems'
 import { EMBERS, lavaMaterial, lavaRim, lavaSurface, lavaTime } from './lavaMaterial'
 import { CAVE_LAVA, CAVE_MAX_LIGHTS, caveLights, caveMaterial, setCaveLight, toCave } from './caveMaterial'
@@ -154,7 +156,15 @@ type Tint = Record<string, { color: string; glow?: number; shine?: boolean }>
  * tint 를 주면 그 이름의 재질을 복제해 색을 바꾼다 (같은 모델을 광석마다 다른 색으로).
  * cave 면 재질을 동굴 재질로 바꾼다 (아래층: 장면의 빛을 안 받고 횃불이 닿는 곳만 밝다)
  */
-function MineModel({ url, height, position, rotationY = 0, tint, cave = false }: { url: string; height: number; position: [number, number, number]; rotationY?: number; tint?: Tint; cave?: boolean }) {
+function MineModel(props: { url: string; height: number; position: [number, number, number]; rotationY?: number; tint?: Tint; cave?: boolean }) {
+  return (
+    <Deferred>
+      <MineModelInner {...props} />
+    </Deferred>
+  )
+}
+
+function MineModelInner({ url, height, position, rotationY = 0, tint, cave = false }: { url: string; height: number; position: [number, number, number]; rotationY?: number; tint?: Tint; cave?: boolean }) {
   const { scene } = useGLTF(url)
   const { object, scale, offset } = useMemo(() => {
     const object = scene.clone(true)
@@ -211,7 +221,15 @@ const ORE_HEIGHT = [1.9, 1.9, 1.3]
  * 광맥 바위에 박힌 결정 (광석마다 생김새가 다르다: 루비는 뾰족한 육각기둥, 은은 바늘 다발, 금·구리는 덩이, 철은 각진 덩어리. scene/mine/oreGems).
  * 바위 모델의 실제 표면에 붙이고 한 덩어리로 그린다. 돌 광맥에는 없다
  */
-function OreGems({ url, height, ore, seed }: { url: string; height: number; ore: OreId; seed: number }) {
+function OreGems(props: { url: string; height: number; ore: OreId; seed: number }) {
+  return (
+    <Deferred>
+      <OreGemsInner {...props} />
+    </Deferred>
+  )
+}
+
+function OreGemsInner({ url, height, ore, seed }: { url: string; height: number; ore: OreId; seed: number }) {
   const { scene } = useGLTF(url)
   const geometry = useMemo(() => (ore === 'stone' ? null : gemCluster(scene, height, ore, seed)), [scene, height, ore, seed])
   if (!geometry || ore === 'stone') return null
@@ -913,6 +931,7 @@ export function Mine() {
   const lower = useRef<Group>(null)
   const lava = useRef<Group>(null)
   const [ex, ez] = MINE_EXIT.spot
+  const loaded = useLoadingStore((s) => s.done)
   useFrame(({ clock }) => {
     const y = playerRig.position.y
     if (isUnderground(y)) gemTime.value = clock.elapsedTime
@@ -923,15 +942,18 @@ export function Mine() {
   return (
     <>
       <Entrance />
-      <group ref={interior} visible={false}>
-        <Interior />
-      </group>
-      <group ref={lower} visible={false}>
-        <LowerRoom />
-      </group>
-      <group ref={lava} visible={false}>
-        <LavaRoom />
-      </group>
+      {/* 땅속 모델은 시작할 때 안 보이므로 로딩 화면이 닫힌 뒤에 받는다. 충돌체·E 감지 상자는 바로 있다 */}
+      <DeferModels ready={loaded}>
+        <group ref={interior} visible={false}>
+          <Interior />
+        </group>
+        <group ref={lower} visible={false}>
+          <LowerRoom />
+        </group>
+        <group ref={lava} visible={false}>
+          <LavaRoom />
+        </group>
+      </DeferModels>
       <InteractionZone position={[LAVA_LADDER.down[0], LFLOOR + 0.8, LAVA_LADDER.down[1]]} halfSize={[1.2, 1.2, 1.2]} target={LAVA_DOWN} />
       <InteractionZone position={[LAVA_LADDER.up[0], VFLOOR + 0.8, LAVA_LADDER.up[1]]} halfSize={[1.2, 1.2, 1.2]} target={LAVA_UP} />
       <InteractionZone position={[MINE_LADDER.down[0], FLOOR + 0.8, MINE_LADDER.down[1]]} halfSize={[1.2, 1.2, 1.2]} target={LADDER_DOWN} />

@@ -1,8 +1,10 @@
 import { Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import { GRAVITY } from './data/balance'
 import { AIM_VIEW } from './data/guns'
+import { CHARACTER_FILES } from './data/characters'
 import { useInteractionKeys } from './input/useInteractionKeys'
 import { usePlayerActionKeys } from './input/usePlayerActionKeys'
 import { useWheelZoom } from './input/useWheelZoom'
@@ -95,8 +97,12 @@ export function Game({ onExit, hub }: GameProps) {
     // 시계는 저장된 혼자 시계에서 (같이 하면 welcome 에서 방 시계로 바꾼다)
     useDayStore.getState().reset()
     // 아직 캐릭터를 만들지 않았으면 꾸미기 화면부터
-    if (!useProgressStore.getState().look) useSessionStore.getState().setMode('wardrobe')
+    const look = useProgressStore.getState().look
+    if (!look) useSessionStore.getState().setMode('wardrobe')
     else {
+      // 내 캐릭터 파일(약 1.3MB, 가장 큼)을 바로 받기 시작한다. 세상(World)은 물리 엔진 wasm 이 준비돼야 그려져
+      // 그때까지 모델을 하나도 안 부르므로, 가장 오래 걸리는 파일은 엔진과 같이 받는다
+      useGLTF.preload(`${import.meta.env.BASE_URL}models/${CHARACTER_FILES[look.gender]}`)
       // 지난번 카메라 거리와, 벤치에 앉아 있었으면 앉은 채로 이어서 (자리·방향은 Player 가 읽는다)
       const place = normalizePlace(usePlaceStore.getState().place, useProgressStore.getState().unlockedZones)
       useSessionStore.setState({ zoom: place.zoom, meadowZoom: place.meadowZoom })

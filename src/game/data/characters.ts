@@ -72,6 +72,6 @@ export const CHARACTER_FILES: Record<Gender, string> = {
 
 /** 옷 색 변형 텍스처 (public/models 아래) */
 export const OUTFIT_ALT_TEXTURES: Record<OutfitId, string> = {
-  peasant: 'characters/textures/peasant_alt.jpg',
-  ranger: 'characters/textures/ranger_alt.jpg',
+  peasant: 'characters/textures/peasant_alt.webp',
+  ranger: 'characters/textures/ranger_alt.webp',
 }

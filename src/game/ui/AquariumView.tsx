@@ -11,6 +11,7 @@ import { isHungry, slotCount, viewFishList } from '../logic/aquarium'
 import { swimSeed, tankFloorY } from '../logic/aquariumSwim'
 import { AquariumFish } from '../scene/facilities/AquariumFish'
 import { TankBody } from '../scene/facilities/Aquarium'
+import { DeferModels } from '../scene/DeferModels'
 import { FISH_LENGTH } from '../scene/fishing/fishAppearance'
 import { useProgressStore } from '../stores/progressStore'
 import { useMediaQuery, useTouchUi } from '../input/touchDevice'
@@ -234,7 +235,10 @@ export function AquariumView() {
         {/* 수면 위에서 내리쬐는 부드러운 빛 */}
         <directionalLight position={[1, 10, 3]} intensity={1.5} color="#f0fbff" />
         <pointLight position={[0, VIEW_TANK[1] / 2 + 0.5, 0]} intensity={4} distance={10} color="#9fe3ff" />
-        <TankBody type={aquarium.activeType} size={VIEW_TANK} big />
+        {/* 꾸밈 모델(동굴 바위 등)은 미리 받지 않아서, 받는 동안 그 모델만 비운다 (어항 화면 전체가 비지 않게) */}
+        <DeferModels ready>
+          <TankBody type={aquarium.activeType} size={VIEW_TANK} big />
+        </DeferModels>
         <Bubbles />
         {view.fish.map((fish) => (
           <ViewFish

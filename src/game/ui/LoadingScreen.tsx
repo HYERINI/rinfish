@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useProgress } from '@react-three/drei'
 import { useTouchUi } from '../input/touchDevice'
 import { useCloudStore } from '../stores/cloudStore'
+import { useLoadingStore } from '../stores/loadingStore'
 import { HORIZON, LoadingScenery, SCENERY_KEYFRAMES } from './LoadingScenery'
 
 /** 다 불러온 뒤에도 풍경·물고기 떼를 잠깐은 보여 준다 (너무 빨리 깜빡이지 않게) */
@@ -77,6 +78,7 @@ export function LoadingScreen() {
 
   useEffect(() => {
     if (!closing) return
+    useLoadingStore.setState({ done: true })
     const id = setTimeout(() => setGone(true), FADE_MS)
     return () => clearTimeout(id)
   }, [closing])

@@ -10,8 +10,8 @@ import { useNetStore } from '../../stores/netStore'
 import { disposeAnimal, makeAnimal, updateAnimal, type AnimalObject } from './animalModel'
 
 const petUrl = (id: SpeciesId) => `${import.meta.env.BASE_URL}meadow/models/pets/animal-${id}.glb`
+// 미리 받지 않는다: 초원에서 시작하면 바로, 섬에서 시작하면 로딩 화면이 닫힌 뒤에 World 가 그리기 시작할 때 받는다
 const URLS = SPECIES_IDS.map(petUrl)
-for (const url of URLS) useGLTF.preload(url)
 
 /**
  * 들판 동물 그리기 (은지 Kenney Cube Pets, CC0). 혼자면 내 화면 무리, 같이면 서버 목록을 이어 그린 값 (hunt/animalRig).

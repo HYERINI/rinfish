@@ -5,6 +5,7 @@ import { DEFAULT_LOOK, LOOK_PRESETS } from '../game/data/characterParts'
 import { MEADOW_VENDORS, toWorld } from '../game/data/meadow'
 import { IDLE_ACTION } from '../game/logic/playerMotion'
 import { PlayerModel, type PlayerModelHandle } from '../game/scene/PlayerModel'
+import { useNpcModelReady } from '../game/stores/loadingStore'
 import { useSessionStore } from '../game/stores/sessionStore'
 
 /** 상인 팔 각도 (낚싯대 기본 자세와 같은 값. 들고 있는 건 없다) */
@@ -15,11 +16,12 @@ function Vendor({ vendor }: { vendor: (typeof MEADOW_VENDORS)[number] }) {
   const model = useRef<PlayerModelHandle>(null)
   const look = LOOK_PRESETS.find((p) => p.id === vendor.look)?.look ?? DEFAULT_LOOK
   const near = useSessionStore((s) => s.nearby?.kind === 'vendor' && s.nearby.id === vendor.id)
+  const ready = useNpcModelReady(look.gender)
   const [x, z] = toWorld(...vendor.npc)
   useFrame(({ clock }, delta) => model.current?.update(delta, clock.elapsedTime, null, IDLE_ACTION, 0, ARM_REST, false))
   return (
     <group position={[x, 0, z]}>
-      <PlayerModel ref={model} look={look} />
+      {ready && <PlayerModel ref={model} look={look} />}
       {near && (
         <MeadowHtml center position={[0, 2.1, 0]} zIndexRange={[100, 0]} style={nameTag}>
           {vendor.name}

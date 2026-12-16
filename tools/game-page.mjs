@@ -10,10 +10,11 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const CHROME = process.env.CHROME ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => existsSync(p))
 
 /**
- * GAME 주소의 게임을 MODE(mobile: 390×844·DPR 3·터치, desktop)로 연다.
- * 돌려주는 것: send(CDP)·evaluate(페이지에서 실행)·until(조건 기다리기)·teleport·setTime(시각 붙잡기)·readTime·close, 처음 받은 모델 수(glbAtStart), 페이지 오류(errors)
+ * GAME 주소의 게임을 MODE(mobile: 390×844·DPR 3·터치, desktop)로 연다. preset: 저장해 둘 캐릭터 (LOOK_PRESETS 순번, 0=남 1=여)
+ * 돌려주는 것: send(CDP)·evaluate(페이지에서 실행)·until(조건 기다리기)·teleport·setTime(시각 붙잡기)·readTime·close, 처음 받은 모델 수(glbAtStart)와 모델·그림 경로(filesAtStart), 페이지 오류(errors)
  */
-export async function openGame(GAME, MODE = 'mobile') {
+// place: 이어서 시작할 자리 {x, z} (없으면 처음 자리, 초원)
+export async function openGame(GAME, MODE = 'mobile', { preset = 0, place = null } = {}) {
   const PORT = 9300 + Math.floor(Math.random() * 600)
   const proc = spawn(
     CHROME,
@@ -73,8 +74,10 @@ export async function openGame(GAME, MODE = 'mobile') {
   await until(`document.readyState === 'complete'`)
   await evaluate(`(async () => {
     const { LOOK_PRESETS } = await import('/src/game/data/characterParts.ts')
-    localStorage.setItem('fishing-island-save-v1', JSON.stringify({ state: { look: LOOK_PRESETS[0].look }, version: 5 }))
+    localStorage.setItem('fishing-island-save-v1', JSON.stringify({ state: { look: LOOK_PRESETS[${preset}].look }, version: 5 }))
     localStorage.removeItem('fishing-island-place-v1')
+    const place = ${JSON.stringify(place)}
+    if (place) localStorage.setItem('fishing-island-place-v1', JSON.stringify({ state: { place }, version: 2 }))
     return true
   })()`)
   await send('Page.navigate', { url: probeUrl })
@@ -91,9 +94,20 @@ export async function openGame(GAME, MODE = 'mobile') {
     return true
   };
   true`)
-  await until(`document.body.innerText.includes('혼자 하기')`, 120000)
-  await until(`!document.body.innerText.includes('헤엄쳐 오는 중')`, 240000)
-  const glbAtStart = await evaluate(`performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.glb')).length`)
+  // 로딩 화면이 닫히기 시작한 때 (loadingStore.done). 닫히는 0.7초 동안 받기 시작한 건 로딩에 안 센다
+  await evaluate(`(async () => {
+    window.__loadDoneAt = null
+    const m = await __mod('/src/game/stores/loadingStore.ts').catch(() => null)
+    if (!m) return false
+    if (m.useLoadingStore.getState().done) window.__loadDoneAt = 0
+    else m.useLoadingStore.subscribe((s) => { if (s.done && window.__loadDoneAt === null) window.__loadDoneAt = performance.now() })
+    return true
+  })()`)
+  await until(`document.body.innerText.includes('혼자 하기')`, Number(process.env.WAIT_MS ?? 120000))
+  await until(`!document.body.innerText.includes('배가 오가는 중')`, Number(process.env.WAIT_MS ?? 240000))
+  // 로딩 화면이 닫힐 때까지 받은 모델·그림 (주소에서 앞쪽 서버 부분은 뗀다)
+  const filesAtStart = await evaluate(`performance.getEntriesByType('resource').filter((e) => !window.__loadDoneAt || e.startTime < window.__loadDoneAt).map((e) => new URL(e.name).pathname).filter((p) => /\\.(glb|png|jpe?g|webp|ktx2)$/.test(p))`)
+  const glbAtStart = filesAtStart.filter((p) => p.endsWith('.glb')).length
   await evaluate(`__click('혼자 하기')`)
   await until(`!!window.__three && !!window.__render && window.__render.calls > 0`, 60000)
   await wait(3000)
@@ -132,5 +146,5 @@ export async function openGame(GAME, MODE = 'mobile') {
     ws.close()
     proc.kill()
   }
-  return { send, evaluate, until, teleport, setTime, readTime, close, errors, glbAtStart }
+  return { send, evaluate, until, teleport, setTime, readTime, close, errors, glbAtStart, filesAtStart }
 }
