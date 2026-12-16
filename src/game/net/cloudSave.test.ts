@@ -96,7 +96,7 @@ describe('start', () => {
     const t = setup()
     await t.cloud.start()
     expect(t.cloud.code()).toHaveLength(20)
-    expect(JSON.parse(localStorage.getItem(CLOUD_KEY)!)).toEqual({ code: t.cloud.code(), syncedRev: 1, dirty: false, pending: null })
+    expect(JSON.parse(localStorage.getItem(CLOUD_KEY)!)).toEqual({ code: t.cloud.code(), syncedRev: 1, dirty: false, pending: null, hub: null, next: null })
     const put = t.server.calls.find((c) => c.method === 'PUT')!
     expect(put.auth).toBe(`Bearer ${t.cloud.code()}`)
     expect(put.body).toEqual({ baseRev: 0, data: { state: { ...CORE, coins: 1 }, version: 5 }, writeId: expect.any(String) })
@@ -256,7 +256,7 @@ describe('코드로 이어 하기', () => {
     expect((t.server.saves.get(`Bearer ${oldCode}`)!.data as { state: { coins: number } }).state.coins).toBe(3)
     expect(t.cloud.code()).toBe('QX7K29PMH4TB8WNC5RDA')
     expect(JSON.parse(t.getRaw()!).state.coins).toBe(8)
-    expect(JSON.parse(localStorage.getItem(CLOUD_KEY)!)).toEqual({ code: 'QX7K29PMH4TB8WNC5RDA', syncedRev: 4, dirty: false, pending: null })
+    expect(JSON.parse(localStorage.getItem(CLOUD_KEY)!)).toEqual({ code: 'QX7K29PMH4TB8WNC5RDA', syncedRev: 4, dirty: false, pending: null, hub: null, next: null })
   })
 })
 

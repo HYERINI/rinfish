@@ -13,15 +13,29 @@ import { button } from './styles'
 const input: CSSProperties = { width: '100%', padding: '10px 12px', fontSize: 16, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box', pointerEvents: 'auto', letterSpacing: 1 }
 const note: CSSProperties = { margin: 0, fontSize: 13, opacity: 0.75 }
 
-/** ESC 메뉴: 내 복구 코드와 복사, 코드로 이어 하기, 덮어쓰기 전 진행으로 되돌리기. 서버 저장이 꺼져 있으면 없다 */
+/**
+ * ESC 메뉴: 내 복구 코드와 복사, 코드로 이어 하기, 덮어쓰기 전 진행으로 되돌리기. 서버 저장이 꺼져 있으면 없다.
+ * 허브 로비에서 로그인하고 들어왔으면 복구 코드 대신 계정을 보인다 (진행이 그 계정에 저장된다)
+ */
 export function CloudCodeSection() {
   const code = useCloudStore((s) => s.code)
   const backup = useCloudStore((s) => s.backup)
+  const account = useCloudStore((s) => s.account)
   // 같이 하기 방 안에서는 진행을 바꾸는 일(되돌리기)을 숨긴다 (생김새가 방과 어긋난다)
   const online = useNetStore((s) => s.phase !== 'off')
   const [open, setOpen] = useState(false)
   if (!cloud || !code) return null
   const copy = () => void copyCode(formatCode(code), navigator.clipboard, (t) => useSessionStore.getState().notify(t))
+  if (account) {
+    return (
+      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.15)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <h3 style={{ margin: 0, fontSize: 15, opacity: 0.85 }}>☁️ 진행 저장</h3>
+        <p style={{ margin: 0, fontSize: 15 }}>👤 허브 계정{account.name ? ` (${account.name})` : ''}에 저장돼요</p>
+        <p style={note}>허브 로비에서 로그인하고 들어오면 어느 기기에서든 이어 할 수 있어요.</p>
+        {backup && !online && <BackupRow backup={backup} onRestore={() => cloud!.restoreBackup()} onClear={() => cloud!.clearBackup()} />}
+      </div>
+    )
+  }
   return (
     <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.15)', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <h3 style={{ margin: 0, fontSize: 15, opacity: 0.85 }}>☁️ 진행 저장</h3>

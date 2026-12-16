@@ -8,6 +8,7 @@ import { useNetStore, type NetError } from '../stores/netStore'
 import { useProgressStore } from '../stores/progressStore'
 import { useSessionStore } from '../stores/sessionStore'
 import { cloud } from '../net/cloudBoot'
+import { useCloudStore } from '../stores/cloudStore'
 import { CloudRestoreForm } from './CloudRestore'
 import { button, panelBox } from './styles'
 
@@ -36,6 +37,8 @@ export function Lobby({ onExit, hub }: { onExit?: () => void; hub?: HubHint }) {
   const phase = useNetStore((s) => s.phase)
   const error = useNetStore((s) => s.error)
   const [restoring, setRestoring] = useState(false)
+  // 허브 계정으로 저장하는 동안에는 복구 코드로 바꾸지 않는다
+  const account = useCloudStore((s) => s.account)
   const [linkRoom] = useState(() => readRoomParam(window.location.search))
   const [tab, setTab] = useState<JoinMode>(linkRoom ? 'join' : 'create')
   const [room, setRoom] = useState(() => linkRoom || useNetStore.getState().lastRoom)
@@ -83,6 +86,7 @@ export function Lobby({ onExit, hub }: { onExit?: () => void; hub?: HubHint }) {
           혼자 하기
         </button>
         {cloud &&
+          !account &&
           (restoring ? (
             <CloudRestoreForm onDone={() => setRestoring(false)} />
           ) : (

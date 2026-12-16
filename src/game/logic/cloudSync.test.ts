@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GET_TIMEOUT_MS, PUT_TIMEOUT_MS, parsePutReply, parseServerSave, pushDelay, retryDelay, saveUrl, startupStep, summarize } from './cloudSync'
+import { GET_TIMEOUT_MS, PUT_TIMEOUT_MS, hubLoginUrl, parseHubLogin, parsePutReply, parseServerSave, pushDelay, retryDelay, saveUrl, startupStep, summarize } from './cloudSync'
 import { SAVE_VERSION } from './saveMigration'
 import { INITIAL_PROGRESS } from '../stores/progressStore'
 
@@ -117,5 +117,36 @@ describe('parsePutReply', () => {
     expect(parsePutReply({ rev: '4' })).toBeNull()
     expect(parsePutReply({})).toBeNull()
     expect(parsePutReply(null)).toBeNull()
+  })
+})
+
+describe('허브 로그인', () => {
+  it('로그인 주소는 저장 주소 옆에 있다', () => {
+    expect(hubLoginUrl('wss://rooms.example.dev')).toBe('https://rooms.example.dev/hub/login')
+    expect(hubLoginUrl('ws://127.0.0.1:8787/')).toBe('http://127.0.0.1:8787/hub/login')
+  })
+
+  it('로그인 응답에서 계정 ID·세션·이름을 꺼낸다', () => {
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.dV8x.abc-_DEF', name: '철수' })).toEqual({ sub: 'u_1', session: 'hub.dV8x.abc-_DEF', name: '철수' })
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.dV8x.abc', name: null })).toEqual({ sub: 'u_1', session: 'hub.dV8x.abc', name: null })
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.dV8x.abc' })?.name).toBeNull()
+  })
+
+  it('이름은 표시용이라 제어 문자를 지우고 16자로 자른다', () => {
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.a.b', name: ' 철\n수 ' })?.name).toBe('철수')
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.a.b', name: 'a'.repeat(30) })?.name).toBe('a'.repeat(16))
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.a.b', name: '   ' })?.name).toBeNull()
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.a.b', name: 7 })?.name).toBeNull()
+  })
+
+  it('모양이 틀리면 null', () => {
+    expect(parseHubLogin(null)).toBeNull()
+    expect(parseHubLogin({ session: 'hub.a.b' })).toBeNull()
+    expect(parseHubLogin({ sub: '', session: 'hub.a.b' })).toBeNull()
+    expect(parseHubLogin({ sub: 'x'.repeat(65), session: 'hub.a.b' })).toBeNull()
+    expect(parseHubLogin({ sub: 'u_1' })).toBeNull()
+    expect(parseHubLogin({ sub: 'u_1', session: 'QX7K29PMH4TB8WNC5RDA' })).toBeNull()
+    expect(parseHubLogin({ sub: 'u_1', session: 'hub.a.b c' })).toBeNull()
+    expect(parseHubLogin({ sub: 'u_1', session: `hub.a.${'b'.repeat(300)}` })).toBeNull()
   })
 })

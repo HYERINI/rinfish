@@ -23,3 +23,10 @@ new_sqlite_classes = ["Save"]
 name = "SAVE_LIMIT"
 namespace_id = "1001"
 simple = { limit = 60, period = 60 }
+
+# 허브 로그인 (docs/hub/game-entry-contract.md v4): 로비가 붙여 준 hub_token 을 이 출처의 공개키로 확인한다.
+# HUB_ORIGIN 은 로비 출처 그대로 (토큰의 iss, 끝에 / 없음). 비우면 허브 로그인을 받지 않고 모두 손님이다.
+# HUB_GAME_ID 는 로비에 등록한 이 게임의 id (토큰의 aud)
+[vars]
+HUB_ORIGIN = "https://nolja-lobby.duckdns.org"
+HUB_GAME_ID = "rinfish"
