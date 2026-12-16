@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HERD_SIZE } from '../data/animals'
 import { NET } from '../data/net'
 import type { AnimalView } from '../logic/animalSim'
 import { animalViews, forgetRoomAnimals, lootList, receiveAnimals, receiveHurt, resetAnimalRig, setHurtHandler, soloHerd, spawnLoot, takeLoot } from './animalRig'
@@ -8,10 +9,10 @@ const cow = (x: number): AnimalView => ({ id: 1, sp: 'cow', x, z: -40, h: 0, pos
 beforeEach(() => resetAnimalRig())
 
 describe('animalRig', () => {
-  it('혼자: 처음 쓸 때 무리 12마리를 만들고 그 값을 그린다', () => {
+  it('혼자: 처음 쓸 때 무리(HERD_SIZE 마리)를 만들고 그 값을 그린다', () => {
     expect(animalViews(false, 0)).toEqual([])
     soloHerd()
-    expect(animalViews(false, 0)).toHaveLength(12)
+    expect(animalViews(false, 0)).toHaveLength(HERD_SIZE)
   })
   it('같이: 받은 목록을 NET.interpDelay 늦게 이어 그리고, 방을 나오면 지운다', () => {
     receiveAnimals([cow(180)], 10)

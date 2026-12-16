@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { MEADOW_DOCK, MEADOW_RECT, MEADOW_SMITHY, areaToWorld, toWorld, type Rect } from '../data/meadow'
+import { PASTURE } from '../data/animals'
 import { MINE_ENTRANCE } from '../data/mine'
 import { ISLAND_RADIUS, ZONES } from '../data/zones'
 import { MAP_BOUNDS, MAP_PX_PER_M, fitBigMap, mapPixel, miniMapPoint } from '../logic/mapView'
@@ -37,6 +38,8 @@ function drawStatic(): HTMLCanvasElement {
   rect(MEADOW_RECT, SAND)
   rect({ x0: MEADOW_RECT.x0 + 4, x1: MEADOW_RECT.x1 - 4, z0: MEADOW_RECT.z0 + 4, z1: MEADOW_RECT.z1 - 4 }, '#7fb15a')
   rect(areaToWorld(ANIMAL_ZONE), '#9cc76f')
+  // 목장 (흙바닥)
+  rect(PASTURE, '#b9a37a')
   rect(areaToWorld(YARD), '#a6d07a')
   rect(areaToWorld(TOWN_LAYOUT.square), '#c9bfae')
   for (const room of ROOMS) rect(areaToWorld(room), '#efe6d6')

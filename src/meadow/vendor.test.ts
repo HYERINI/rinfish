@@ -54,6 +54,9 @@ describe('은지 맵 복사본', () => {
       expect(d.z).toBeGreaterThanOrEqual(GROUND.minZ)
       expect(d.z).toBeLessThanOrEqual(GROUND.maxZ)
     }
+    // 목장 터와 둘레 2m 에는 나무·바위가 없다 (울타리와의 좁은 틈에 끼지 않게)
+    const P = { minX: 2, maxX: 22, minZ: 28, maxZ: 42 }
+    expect(w.outdoor.decor.some((d) => d.x > P.minX - 2 && d.x < P.maxX + 2 && d.z > P.minZ - 2 && d.z < P.maxZ + 2)).toBe(false)
     for (const b of w.allColliders()) {
       if (!Number.isFinite(b.min.x)) continue
       expect(b.max.x).toBeLessThanOrEqual(GROUND.maxX + 1)

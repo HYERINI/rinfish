@@ -19,6 +19,9 @@ const hub = readHubEntry(window.location.search, tabStorage())
 const cleanHref = withoutHubToken(window.location.href)
 if (cleanHref) window.history.replaceState(window.history.state, '', cleanHref)
 
+// 개발 서버에서만: 주소에 ?devfarm 을 붙이면 목장을 지은 상태로 시작한다 (debug/devFarm)
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('devfarm')) void import('./game/debug/devFarm').then((m) => m.applyDevFarm())
+
 // 한 브라우저에서 게임 탭은 하나만. 잠금을 잡은 탭만 진행을 서버와 맞추기 시작한다 (방 서버가 없으면 아무것도 안 한다)
 const tabLock = holdTabLock(typeof navigator === 'undefined' ? undefined : navigator.locks).then((ok) => {
   if (ok) startCloud()

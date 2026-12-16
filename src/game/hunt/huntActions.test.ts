@@ -31,9 +31,9 @@ describe('전리품 줍기', () => {
 
 describe('총으로 사냥 (혼자)', () => {
   it('알마다 은지 피해: 산탄 3알이 소(체력 3)를 쓰러뜨리고 전리품, 권총 한 알은 1', () => {
-    // 새 무리는 1번 소(체력 3), 2번 돼지(체력 2)
-    shootAnimal(2, 'pistol', 1)
-    expect(soloHerd().animals.find((a) => a.id === 2)?.hp).toBe(1)
+    // 새 무리는 1·2번 소(체력 3), 3·4번 돼지(체력 2)
+    shootAnimal(3, 'pistol', 1)
+    expect(soloHerd().animals.find((a) => a.id === 3)).toMatchObject({ sp: 'pig', hp: 1 })
     shootAnimal(1, 'shotgun', 3)
     expect(soloHerd().animals.find((a) => a.id === 1)?.state).toBe('dead')
     expect(useSessionStore.getState().notice?.text).toContain('사냥 성공')

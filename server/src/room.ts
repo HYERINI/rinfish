@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import { isIndoor } from '../../src/game/data/meadow'
+import { isUnderground } from '../../src/game/data/mine'
 import { rollDrops } from '../../src/game/data/meadowItems'
 import { NET } from '../../src/game/data/net'
 import { herdViews, hitAnimal, newHerd, stepHerd, type Herd, type HerdPlayer } from '../../src/game/logic/animalSim'
@@ -168,7 +169,8 @@ export class Room extends DurableObject<Env> {
     if (dt === null) return null
     this.herd ??= newHerd()
     this.herdAt = now
-    const players: HerdPlayer[] = all.flatMap(({ m }) => (m.s ? [{ id: m.id, x: m.s.p[0], z: m.s.p[2], indoor: isIndoor(m.s.p[0], m.s.p[2]) }] : []))
+    // 광산 안(땅속)에 있는 사람은 동물에게 없다: 광산이 초원 바로 밑이라 자리(x, z)만 보면 땅속의 사람을 보고 달아나거나 들이받는다
+    const players: HerdPlayer[] = all.flatMap(({ m }) => (m.s && !isUnderground(m.s.p[1]) ? [{ id: m.id, x: m.s.p[0], z: m.s.p[2], indoor: isIndoor(m.s.p[0], m.s.p[2]) }] : []))
     const r = stepHerd(this.herd, players, dt)
     this.herd = r.herd
     for (const e of r.events) {

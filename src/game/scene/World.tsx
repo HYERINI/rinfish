@@ -12,6 +12,8 @@ import { NetBridge } from '../net/NetBridge'
 import { Animals } from './animals/Animals'
 import { HerdRunner } from './animals/HerdRunner'
 import { LootItems } from './animals/LootItems'
+import { LeadRopes } from './animals/LeadRopes'
+import { Pasture } from './animals/Pasture'
 import { MeleeController } from './melee/MeleeController'
 import { Mine } from './mine/Mine'
 import { MineController } from './mine/MineController'
@@ -88,6 +90,8 @@ export function World() {
         {/* 동물 모델을 받는 동안 다른 것은 먼저 그린다 */}
         <Suspense fallback={null}>{meadowReady && <Animals />}</Suspense>
         <LootItems />
+        <Pasture />
+        <LeadRopes />
       </Surface>
       <MeadowInteractions />
       <RangeRunner />
