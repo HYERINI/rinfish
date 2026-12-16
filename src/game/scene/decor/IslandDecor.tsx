@@ -11,6 +11,7 @@ import { BeachBits } from './BeachBits'
 import { BUSH_URLS, FLOWER_URLS, MUSHROOM_URLS, NATURE, ROCK_URLS } from './decorAssets'
 import { GrassField } from './GrassField'
 import { buildGroundGeometry } from './groundGeometry'
+import { MergedModels } from './MergedModels'
 import { ModelInstances } from './ModelInstances'
 import { Trees } from './Trees'
 import { windUniforms } from './wind'
@@ -33,7 +34,7 @@ export function IslandDecor() {
       <GrassField placements={layout.dune} tint={DUNE_TINT} wind={1.3} />
       <ByVariant urls={FLOWER_URLS} placements={layout.flowers} count={DECOR_VARIANTS.flower} wind={1} />
       <ByVariant urls={BUSH_URLS} placements={layout.bushes} count={DECOR_VARIANTS.bush} wind={0.25} castShadow />
-      <ByVariant urls={ROCK_URLS} placements={layout.rocks} count={DECOR_VARIANTS.rock} castShadow />
+      <MergedVariants urls={ROCK_URLS} placements={layout.rocks} count={DECOR_VARIANTS.rock} castShadow />
       <ByVariant urls={MUSHROOM_URLS} placements={layout.mushrooms} count={DECOR_VARIANTS.mushroom} />
       <ModelInstances url={NATURE.lily} placements={layout.lilies} y={INLAND_WATER_Y + 0.005} />
       <BeachBits shells={layout.shells} starfish={layout.starfish} pebbles={layout.pebbles} />
@@ -74,4 +75,10 @@ function ByVariant({ urls, placements, count, wind = 0, castShadow = false }: { 
       ))}
     </>
   )
+}
+
+/** 종류(variant)가 달라도 재질이 같으면 한 번에 그린다 (바람 없는 것만: 바위) */
+function MergedVariants({ urls, placements, count, castShadow = false }: { urls: string[]; placements: Placement[]; count: number; castShadow?: boolean }) {
+  const kinds = useMemo(() => Array.from({ length: count }, (_, v) => ({ url: urls[v], placements: placements.filter((p) => p.variant === v) })).filter((k) => k.placements.length > 0), [urls, placements, count])
+  return <MergedModels kinds={kinds} castShadow={castShadow} />
 }
