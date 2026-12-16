@@ -1,6 +1,7 @@
 // 로컬 방 서버(npm run server:dev) 확인: 만들기·틀린 암호·들어가기·state·chat·나가기, 방 시계·잠 투표·잠 표시 횟수 제한·아침 직후 눕기 미루기, 들판 동물(메시지에 맞춰 움직임)·명중·전리품·반격, PvP·사격 중계·쓰러짐 알림·총 사냥·산탄 여럿 명중·PvP 도구·간격
 // 사용: node tools/room-smoke.mjs [ws://127.0.0.1:8787]
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 const base = process.argv[2] ?? 'ws://127.0.0.1:8787'
 const sha = (s) => createHash('sha256').update(s).digest('hex')
@@ -20,7 +21,19 @@ function open(mode, pass, nick, id = roomId) {
     }
   })
 }
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+// 배포 서버(인터넷 너머)는 답이 늦게 온다. 답을 기다리는 짧은 기다림(100~300ms)에만 더 기다린다.
+// 50ms(같은 연결 안 순서)와 긴 기다림(간격·시간을 재는 것)은 그대로 둔다
+// 처음 무리 수: src/game/data/animals.ts 의 HERD_PLAN 수를 더한다 (손으로 적어 두면 무리를 바꿀 때 낡는다)
+const HERD = (() => {
+  const src = readFileSync(new URL('../src/game/data/animals.ts', import.meta.url), 'utf8')
+  const plan = src.match(/export const HERD_PLAN[^=]*=\s*\[([\s\S]*?)\n\]/)?.[1] ?? ''
+  const n = [...plan.matchAll(/\bn:\s*(\d+)/g)].reduce((t, m) => t + Number(m[1]), 0)
+  if (!n) throw new Error('animals.ts 에서 HERD_PLAN 을 못 읽었다')
+  return n
+})()
+const REMOTE_EXTRA = /^wss?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(base) ? 0 : 400
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const wait = (ms) => sleep(ms >= 100 && ms <= 300 ? ms + REMOTE_EXTRA : ms)
 const assert = (ok, label) => {
   console.log(ok ? 'OK  ' : 'FAIL', label)
   if (!ok) process.exitCode = 1
@@ -115,18 +128,18 @@ async function pump(ms, ...who) {
   const end = Date.now() + ms
   while (Date.now() < end) {
     for (const [c, x, z] of who) c.ws.send(JSON.stringify({ type: 'state', s: hstate(typeof x === 'function' ? x() : x, typeof z === 'function' ? z() : z) }))
-    await wait(200)
+    await sleep(200) // 보내는 간격(5Hz)이라 늘리지 않는다
   }
 }
 const room4 = sha(`rinfish-room|smoke-animals-${Date.now()}`).slice(0, 32)
 const h1 = await open('create', 'secret1', 'H1', room4)
 await wait(100)
-assert(animalsOf(h1).length >= 1 && lastAnimals(h1).length === 12, '들어오자마자 동물 12마리를 받는다')
+assert(animalsOf(h1).length >= 1 && lastAnimals(h1).length === HERD, `들어오자마자 동물 ${HERD}마리를 받는다`)
 const h2 = await open('join', 'secret1', 'H2', room4)
 await wait(100)
 const l1 = lastAnimals(h1)
 const l2 = lastAnimals(h2)
-assert(l1.length === 12 && l2.length === 12, `둘 다 동물 12마리를 받는다 (${l1.length}, ${l2.length})`)
+assert(l1.length === HERD && l2.length === HERD, `둘 다 동물 ${HERD}마리를 받는다 (${l1.length}, ${l2.length})`)
 assert(JSON.stringify(l1.map((a) => [a[0], a[1]])) === JSON.stringify(l2.map((a) => [a[0], a[1]])), '둘이 같은 동물(번호·종)을 본다')
 // 둘 다 들판 근처(울타리 바깥 옆)에서 5Hz 로 보내면 동물은 약 5Hz 로 움직여 온다
 const before = animalsOf(h2).length
