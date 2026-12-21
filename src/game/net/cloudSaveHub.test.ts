@@ -11,6 +11,7 @@ const coinsOf = (raw: string | null) => (JSON.parse(raw!) as { state: { coins: n
 const GUEST = 'QX7K29PMH4TB8WNC5RDA'
 const SAVE_URL = 'https://x/save'
 const LOGIN_URL = 'https://x/hub/login'
+const LOGOUT_URL = 'https://x/hub/logout'
 const session = (sub: string, n = 1) => `hub.${btoa(sub).replace(/=+$/, '')}.secret${n}`
 const A = { sub: 'u_a', name: '철수', session: session('u_a') }
 const B = { sub: 'u_b', name: '영희', session: session('u_b') }
@@ -40,6 +41,11 @@ function fakeServer() {
       return reply ? new Response(JSON.stringify(reply), { status: 200 }) : new Response('{}', { status: 401 })
     }
     if (down) throw new TypeError('network')
+    if (url === LOGOUT_URL) {
+      // 그 세션을 끊는다: 그 뒤로는 서버가 모른다
+      dead.add(auth)
+      return new Response(null, { status: 204 })
+    }
     if (dead.has(auth)) return new Response('{}', { status: 401 })
     const cur = saves.get(auth)
     if (init.method === 'PUT') {
@@ -64,6 +70,7 @@ function setup(server = fakeServer(), over: Partial<CloudDeps> = {}) {
   const deps: CloudDeps = {
     base: SAVE_URL,
     loginUrl: LOGIN_URL,
+    logoutUrl: LOGOUT_URL,
     fetch: server.fetch as unknown as typeof fetch,
     storage: localStorage,
     now: () => Date.now(),
@@ -420,5 +427,131 @@ describe('허브 계정으로 저장하는 동안', () => {
     await t.cloud.start()
     expect(t.cloud.backup()).toBeNull()
     expect(await t.cloud.restoreBackup()).toBe(false)
+  })
+})
+
+describe('로그아웃 (이 브라우저에서 계정 나가기)', () => {
+  /** 손님으로 coins 만큼 하다가 계정 A 로 로그인해 맞춰 둔 브라우저 */
+  async function loggedIn(guestCoins = 1) {
+    const server = fakeServer()
+    guestBrowser(server, guestCoins)
+    server.tokens.set('tok', A)
+    const t = setup(server)
+    t.setRaw(progress(guestCoins))
+    await t.cloud.start('tok')
+    return t
+  }
+  const logoutCalls = (t: ReturnType<typeof setup>) => t.server.calls.filter((c) => c.url === LOGOUT_URL)
+
+  it('지금 진행을 계정에 올려 둔 뒤, 로그인 전 손님 진행으로 돌아가고 서버의 세션을 끊는다', async () => {
+    const t = await loggedIn(3)
+    t.setRaw(progress(500))
+    t.cloud.markDirty()
+    expect(await t.cloud.logout()).toBe(true)
+    // 계정에는 나가기 직전 진행이 남는다
+    expect(t.server.saves.get(`Bearer ${A.session}`)).toMatchObject({ data: { state: { coins: 500 } } })
+    // 이 브라우저는 손님 진행으로
+    expect(coinsOf(t.getRaw())).toBe(3)
+    expect(t.cloud.account()).toBeNull()
+    expect(t.accounts.at(-1)).toBeNull()
+    expect(persisted()).toMatchObject({ code: GUEST, syncedRev: 1, dirty: false, hub: null, next: null })
+    expect(logoutCalls(t)).toEqual([{ url: LOGOUT_URL, method: 'POST', auth: `Bearer ${A.session}`, body: undefined }])
+    expect(t.notices.at(-1)).toBe('허브 계정에서 로그아웃했어요. 계정의 진행은 서버에 남아 있어요')
+    expect(t.statuses.at(-1)).toBe('saved')
+    // 계정 진행을 손님 이름으로 백업하지 않는다 (손님이 되돌려 가져갈 수 없게)
+    expect(backup()).toBeNull()
+  })
+
+  it('나간 뒤의 진행은 복구 코드로 올리고, 계정 세션은 다시 쓰지 않는다', async () => {
+    const t = await loggedIn(3)
+    await t.cloud.logout()
+    const before = saveCalls(t, 'PUT', A.session).length
+    t.setRaw(progress(4))
+    t.cloud.markDirty()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(t.server.saves.get(`Bearer ${GUEST}`)).toMatchObject({ rev: 2, data: { state: { coins: 4 } } })
+    expect(saveCalls(t, 'PUT', A.session).length).toBe(before)
+    expect(localStorage.getItem(CLOUD_KEY)).not.toContain(A.session)
+  })
+
+  it('손님 저장이 없으면 계정의 진행을 남기지 않고 새로 시작해 손님의 첫 저장으로 올린다', async () => {
+    const t = await loggedIn(3)
+    t.server.saves.delete(`Bearer ${GUEST}`)
+    expect(await t.cloud.logout()).toBe(true)
+    expect(t.resetLocal).toHaveBeenCalledTimes(1)
+    expect(coinsOf(t.getRaw())).toBe(0)
+    expect(t.server.saves.get(`Bearer ${GUEST}`)).toMatchObject({ rev: 1, data: { state: { coins: 0 } } })
+    expect(t.server.saves.get(`Bearer ${A.session}`)).toMatchObject({ data: { state: { coins: 3 } } })
+  })
+
+  it('계정에 올려 두지 못하면(서버에 못 닿음) 나가지 않는다', async () => {
+    const t = await loggedIn(3)
+    t.setRaw(progress(500))
+    t.cloud.markDirty()
+    t.server.setDown(true)
+    expect(await t.cloud.logout()).toBe(false)
+    expect(t.cloud.account()).toEqual(A)
+    expect(coinsOf(t.getRaw())).toBe(500)
+    expect(persisted()).toMatchObject({ hub: A, dirty: true })
+    expect(logoutCalls(t)).toEqual([])
+  })
+
+  it('세션 끊기 요청이 실패해도 이 브라우저에서는 나간다', async () => {
+    const t = await loggedIn(3)
+    const real = t.server.fetch.getMockImplementation()!
+    t.server.fetch.mockImplementation(async (url: string, init: RequestInit) => {
+      if (url === LOGOUT_URL) throw new TypeError('network')
+      return real(url, init)
+    })
+    expect(await t.cloud.logout()).toBe(true)
+    expect(t.cloud.account()).toBeNull()
+    expect(coinsOf(t.getRaw())).toBe(3)
+  })
+
+  it('세션이 이미 끝났으면 못 올린 진행을 그 계정 이름으로 백업하고 나간다', async () => {
+    const t = await loggedIn(3)
+    t.server.dead.add(`Bearer ${A.session}`)
+    t.setRaw(progress(500))
+    t.cloud.markDirty()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(t.notices).toContain('허브 로그인이 끝났어요. 로비에서 다시 들어오면 이어서 저장돼요')
+    expect(await t.cloud.logout()).toBe(true)
+    expect(t.cloud.account()).toBeNull()
+    expect(coinsOf(t.getRaw())).toBe(3)
+    expect(backup()).toMatchObject({ code: `hub:${A.sub}` })
+    expect(coinsOf(backup()!.raw)).toBe(500)
+    // 손님에게는 그 백업이 보이지 않는다
+    expect(t.cloud.backup()).toBeNull()
+  })
+
+  it('손님이거나 시작 맞추기 전에는 하지 않는다', async () => {
+    const server = fakeServer()
+    guestBrowser(server)
+    const guest = setup(server)
+    await guest.cloud.start()
+    expect(await guest.cloud.logout()).toBe(false)
+
+    localStorage.clear()
+    const server2 = fakeServer()
+    accountBrowser(server2)
+    const early = setup(server2)
+    expect(await early.cloud.logout()).toBe(false)
+    expect(early.cloud.account()).toEqual(A)
+  })
+
+  it('나간 뒤 같은 계정으로 다시 로그인하면 계정의 진행을 받는다', async () => {
+    const t = await loggedIn(3)
+    t.setRaw(progress(500))
+    t.cloud.markDirty()
+    await t.cloud.logout()
+    // 로비로 다시 들어온 새 탭 (새 세션)
+    const again = { ...A, session: session('u_a', 2) }
+    t.server.saves.set(`Bearer ${again.session}`, t.server.saves.get(`Bearer ${A.session}`)!)
+    t.server.tokens.set('tok2', again)
+    const t2 = setup(t.server)
+    t2.setRaw(t.getRaw())
+    await t2.cloud.start('tok2')
+    expect(coinsOf(t2.getRaw())).toBe(500)
+    expect(t2.cloud.account()).toEqual(again)
   })
 })

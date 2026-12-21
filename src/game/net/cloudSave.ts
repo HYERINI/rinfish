@@ -13,6 +13,8 @@ export type CloudDeps = {
   base: string
   /** https://…/hub/login. 없으면 허브 로그인을 하지 않는다 */
   loginUrl?: string
+  /** https://…/hub/logout. 로그아웃할 때 서버의 세션도 끊는다 (없으면 이 브라우저에서만 잊는다) */
+  logoutUrl?: string
   fetch: typeof fetch
   storage: Storage | null
   now: () => number
@@ -43,6 +45,12 @@ export type CloudSave = {
   code(): string
   /** 허브 계정으로 저장하고 있으면 그 계정 (복구 코드 대신 쓴다) */
   account(): HubLogin | null
+  /**
+   * 이 브라우저에서 허브 계정을 나간다 (같은 브라우저를 다른 사람이 쓸 때). 지금 진행을 계정에 다 올려 둔 뒤,
+   * 로그인 전 손님 진행(복구 코드의 저장)으로 돌아간다. 손님 저장이 없으면 새로 시작한다. 서버의 세션도 끊는다.
+   * 시작 맞추기 전이거나, 계정에 올려 두지 못했거나, 손님 저장을 읽지 못했으면 false: 그대로 로그인 상태
+   */
+  logout(): Promise<boolean>
   /** 코드로 이어 하기: 확인 창에 보일 그 코드의 저장 */
   preview(input: string): Promise<'bad' | 'none' | 'error' | ServerSave>
   /** 지금 진행을 지금 코드로 올려 두고, 코드를 바꿔 그 저장을 (확인하는 지금 다시 읽어) 받는다 */
@@ -71,6 +79,7 @@ const HUB_ADOPT = '허브 계정의 진행을 불러왔어요'
 const HUB_ADOPT_BACKUP = `${HUB_ADOPT}. 이 브라우저의 이전 진행은 메뉴에서 되돌릴 수 있어요`
 const HUB_FIRST = '허브 계정으로 로그인했어요. 이 브라우저의 진행이 계정에 저장돼요'
 const HUB_FRESH = '허브 계정으로 로그인했어요. 이 계정은 처음이라 새로 시작해요'
+const HUB_OUT = '허브 계정에서 로그아웃했어요. 계정의 진행은 서버에 남아 있어요'
 /** 받기 결과: 백업하고 받음 / 그냥 받음 / 백업을 못 써서 받지 않음 (이 브라우저 진행을 지킨다) */
 type Adopted = 'backup' | 'plain' | 'blocked'
 
@@ -510,6 +519,66 @@ export function createCloudSave(deps: CloudDeps): CloudSave {
         deps.onBackup?.(readBackup(deps.storage, code))
         return true
       }
+    },
+    async logout() {
+      // 시작 맞추기 전에는 지금 진행이 계정에 있는지 모른다. 새로 시작할 방법이 없으면 남의 진행을 손님에게 남기게 되니 하지 않는다
+      const hub = st.hub
+      if (!ready || !hub || !deps.resetLocal) return false
+      deps.flushLocal()
+      let guest: ServerSave | null | 'denied'
+      for (;;) {
+        // 지금 진행을 계정에 다 올려 둔 뒤에만 나간다 (올리는 도중 바뀐 것까지)
+        for (;;) {
+          if (inflight) await inflight
+          if (expired || !st.dirty || !deps.readSave()) break
+          if (await push()) continue
+          // 올리다 세션이 끝난 것을 알았으면 아래에서 백업하고 나간다
+          if (!expired) return false
+        }
+        // 로그인하기 전의 손님 진행 (그때 복구 코드로 올려 둔 것)
+        const got = await getSave(st.code)
+        if (got === 'error') return false
+        deps.flushLocal()
+        if (!expired && st.dirty && deps.readSave()) continue
+        guest = got
+        break
+      }
+      // 세션이 끝나 계정에 못 올린 진행은 그 계정 이름으로 백업한다 (다시 로그인하면 메뉴에서 되돌린다). 백업을 못 쓰면 나가지 않는다
+      if (expired && st.dirty) {
+        const raw = deps.readSave()
+        if (raw && !setBackup({ code: idKey(), savedAt: deps.now(), raw })) return false
+      }
+      // 서버의 세션을 끊는다. 못 닿아도 이 브라우저에서는 잊는다 (세션은 60일 뒤 스스로 끝난다)
+      if (deps.logoutUrl) {
+        const ctl = new AbortController()
+        const t = setTimeout(() => ctl.abort(), GET_TIMEOUT_MS)
+        try {
+          await deps.fetch(deps.logoutUrl, { method: 'POST', signal: ctl.signal, headers: { Authorization: authHeader(hub.session) } })
+        } catch {
+          // 못 닿음·시간 초과
+        } finally {
+          clearTimeout(t)
+        }
+      }
+      clearTimer()
+      // 복구 코드가 깨져 있었으면(401) 새 코드로 시작한다
+      st = { ...st, code: guest === 'denied' ? makeCode() : st.code, hub: null, next: null, syncedRev: 0, dirty: false, pending: null }
+      expired = false
+      firstDirtyAt = null
+      persist()
+      deps.onAccount?.(null)
+      if (guest && guest !== 'denied') await adopt(guest, false)
+      else {
+        // 손님 저장이 없다: 계정의 진행을 손님에게 남기지 않고 새로 시작해, 그것을 손님의 첫 저장으로 올린다
+        deps.resetLocal()
+        deps.flushLocal()
+        st = { ...st, dirty: true }
+        persist()
+        await push()
+      }
+      deps.onBackup?.(readBackup(deps.storage, idKey()))
+      deps.notify(HUB_OUT)
+      return true
     },
     backup: () => readBackup(deps.storage, idKey()),
     async restoreBackup() {

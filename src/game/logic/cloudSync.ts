@@ -31,6 +31,11 @@ export function hubLoginUrl(roomServer: string): string {
   return saveUrl(roomServer).replace(/\/save$/, '/hub/login')
 }
 
+/** 방 서버 주소(wss://…)에서 허브 로그아웃 주소(https://…/hub/logout) */
+export function hubLogoutUrl(roomServer: string): string {
+  return saveUrl(roomServer).replace(/\/save$/, '/hub/logout')
+}
+
 /** 허브 로그인 (docs/hub/game-entry-contract.md v4): 계정 ID, 방 서버가 준 세션, 표시용 이름 */
 export type HubLogin = { sub: string; session: string; name: string | null }
 /**

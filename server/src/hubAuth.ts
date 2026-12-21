@@ -82,6 +82,11 @@ export function loginHub(state: HubState, tokenHash: string, tokenExp: number, s
   return { sessions, used }
 }
 
+/** 세션 하나를 끊는다 (그 브라우저에서 로그아웃). 다른 기기의 세션과 쓴 토큰 기억은 그대로. 없는 세션이면 같은 상태 */
+export function logoutHub(state: HubState, secretHash: string): HubState {
+  return { ...state, sessions: state.sessions.filter((s) => s.hash !== secretHash) }
+}
+
 /** 이 세션이 살아 있나 */
 export function sessionAlive(state: HubState, secretHash: string, now: number): boolean {
   return state.sessions.some((s) => s.hash === secretHash && s.exp > now)

@@ -1,9 +1,9 @@
 // 허브 로그인 확인 (docs/hub/game-entry-contract.md v4 자가 점검 중 hub_token 을 쓰는 게임의 항목): 헤드리스 Chrome 으로
 // 손님 진행 → 로비 토큰으로 들어오면 계정으로 올라감 · 주소창에 토큰이 안 남음 · 다른 브라우저에서 같은 계정으로 이어 함 ·
-// 토큰 없이 다시 열어도 계정 · 엉터리 토큰과 이미 쓴 토큰은 오류 없이 손님.
+// 토큰 없이 다시 열어도 계정 · 엉터리 토큰과 이미 쓴 토큰은 오류 없이 손님 · ESC 메뉴에서 로그아웃.
 // 준비: npx wrangler dev --config server/wrangler.toml --port 8797 --var HUB_ORIGIN:http://127.0.0.1:8791 --var HUB_GAME_ID:rinfish
 //       VITE_ROOM_SERVER=ws://127.0.0.1:8797 npx vite --host 127.0.0.1 --port 5190 --strictPort
-// 사용: node tools/hub-login-check.mjs [게임 주소] [스크린샷 폴더]   (가짜 로비는 이 스크립트가 8791 에 띄운다. Chrome 자리는 CHROME 환경 변수)
+// 사용: node tools/hub-login-check.mjs [게임 주소] [스크린샷 폴더]   (가짜 로비는 이 스크립트가 8791 에 띄운다. Chrome 자리는 CHROME, 창 크기는 WINDOW 환경 변수)
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -17,6 +17,8 @@ const OUT = process.argv[3] ?? join(tmpdir(), 'hub-login-check')
 const SAVE_URL = process.env.SAVE_URL ?? 'http://127.0.0.1:8797/save'
 const HUB_PORT = Number(process.env.HUB_PORT ?? 8791)
 const HUB = `http://127.0.0.1:${HUB_PORT}`
+/** 창 크기. 그래픽 카드 없이 그리는 PC 는 게임 그리기에 밀려 요청이 몇 초씩 늦는다: 작게 하면(예: WINDOW=360,280) 덜 밀린다 */
+const WINDOW = process.env.WINDOW ?? '1000,700'
 const CHROME = process.env.CHROME ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => existsSync(p))
 mkdirSync(OUT, { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -95,7 +97,7 @@ async function attach(target) {
 
 /** Chrome 하나를 띄우고 첫 탭에 CDP 로 붙는다 (프로필은 매번 새것 = 빈 저장소) */
 async function browser(port) {
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cc-'))}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1000,700', '--no-first-run', 'about:blank'], { stdio: 'ignore' })
+  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cc-'))}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--window-size=${WINDOW}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' })
   let target
   for (let i = 0; i < 50 && !target; i++) {
     await wait(200)
@@ -202,6 +204,40 @@ try {
   await wait(5000)
   check((await C.evaluate(`(${cloudKey})?.hub ?? null`)) === null, '   이미 쓴 토큰(다른 브라우저가 주워도) → 손님')
   await C.shot('5-guest')
+
+  // 6) 로그아웃: ESC 메뉴에서 나가면 로그인 전 손님 진행으로 돌아가고, 계정의 진행은 서버에 남고, 그 세션은 더 통하지 않는다
+  const CCODE = await C.evaluate(`(${cloudKey}).code`)
+  await setLook(C)
+  await setCoins(C, 77)
+  check(await serverCoins(CCODE, 77), '6) 손님 진행(코인 77)이 복구 코드로 서버에 있다')
+  const SUB2 = `${SUB}_out`
+  await C.goto(enter(await token(SUB2, '영희')))
+  check(await C.until(`(${cloudKey})?.hub?.sub === ${JSON.stringify(SUB2)}`, 60000), '   다른 계정으로 로그인')
+  const CSESSION = await C.evaluate(`(${cloudKey}).hub.session`)
+  check(await serverCoins(CSESSION, 77), '   계정의 첫 저장 = 손님 진행(코인 77)')
+  await setCoins(C, 2222)
+  check(await serverCoins(CSESSION, 2222), '   계정에서 더 한 진행(코인 2222)')
+  // 게임 안으로 들어가 ESC 메뉴를 연다
+  await C.evaluate(`__click('혼자 하기')`)
+  check(await C.until(`__click('메뉴 (ESC)') || __hasButton('이 브라우저에서 로그아웃')`, 60000) && (await C.until(`__hasButton('이 브라우저에서 로그아웃')`, 20000)), '   ESC 메뉴에 로그아웃 버튼이 보인다')
+  check((await C.evaluate(`document.body.innerText`)).includes('허브 계정 (영희)에 저장돼요'), '   메뉴에 계정 이름이 보인다')
+  await C.shot('6-menu-account')
+  await C.evaluate(`__click('🚪 이 브라우저에서 로그아웃')`)
+  check(await C.until(`document.body.innerText.includes('로그아웃할까요?')`, 10000), '   한 번 더 물어본다')
+  check((await C.evaluate(`(${cloudKey})?.hub?.sub`)) === SUB2, '   물어보는 동안은 아직 로그인 상태')
+  await C.shot('6-menu-confirm')
+  await C.evaluate(`__click('로그아웃')`)
+  check(await C.until(`(${cloudKey})?.hub === null && (${copy})?.state?.coins === 77`, 60000), '   로그아웃하면 이 브라우저는 손님 진행(코인 77)으로 돌아간다')
+  check((await C.evaluate(account)) === null && (await C.evaluate(`(${cloudKey}).code`)) === CCODE, '   계정 표시가 없어지고 복구 코드는 그대로')
+  check(await C.until(`!__hasButton('이 브라우저에서 로그아웃') && __hasButton('코드로 이어 하기')`, 10000), '   메뉴가 복구 코드 화면으로 바뀐다')
+  check(!JSON.stringify(await C.evaluate(`({ ...localStorage, ...sessionStorage })`)).includes(CSESSION), '   세션은 브라우저 저장소에 남지 않는다')
+  const dead = await fetch(SAVE_URL, { headers: { Authorization: `Bearer ${CSESSION}`, Origin: new URL(GAME).origin } })
+  check(dead.status === 401, `   끊은 세션으로는 서버가 저장을 주지 않는다 (${dead.status})`)
+  check((await serverGet(CCODE))?.data?.state?.coins === 77, '   손님 코드의 저장은 그대로 77')
+  await C.shot('6-logged-out')
+  // 같은 계정으로 다시 들어오면 계정의 진행이 그대로 있다
+  await C.goto(enter(await token(SUB2, '영희')))
+  check(await C.until(`(${cloudKey})?.hub?.sub === ${JSON.stringify(SUB2)} && (${copy})?.state?.coins === 2222`, 60000), '   다시 로그인하면 계정의 진행(코인 2222)을 받는다')
 } catch (e) {
   console.log('FAIL', e.message)
   failed++

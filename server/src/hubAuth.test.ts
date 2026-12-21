@@ -1,6 +1,6 @@
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK, type JWTVerifyGetKey } from 'jose'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { NO_HUB_STATE, SESSION_MAX, SESSION_MS, bearerSession, formatSession, hubObjectName, hubOrigin, loginHub, makeSecret, sessionAlive, verifyHubToken } from './hubAuth'
+import { NO_HUB_STATE, SESSION_MAX, SESSION_MS, bearerSession, formatSession, hubObjectName, hubOrigin, loginHub, logoutHub, makeSecret, sessionAlive, verifyHubToken } from './hubAuth'
 
 const HUB = 'https://lobby.example'
 const GAME = 'rinfish'
@@ -144,6 +144,28 @@ describe('loginHub · sessionAlive', () => {
     expect(sessionAlive(s, `s${SESSION_MAX}`, T + 100)).toBe(true)
     const after = loginHub(s, 'late', exp, 'new', T + SESSION_MS + 100)!
     expect(after.sessions.map((x) => x.hash)).toEqual(['new'])
+  })
+})
+
+describe('logoutHub', () => {
+  const T = 1_800_000_000_000
+  const exp = Math.floor(T / 1000) + 60
+
+  it('그 세션만 끊는다. 다른 기기의 세션은 살아 있고, 쓴 토큰은 여전히 다시 못 쓴다', () => {
+    const two = loginHub(loginHub(NO_HUB_STATE, 't1', exp, 's1', T)!, 't2', exp, 's2', T + 1)!
+    const out = logoutHub(two, 's1')
+    expect(sessionAlive(out, 's1', T + 2)).toBe(false)
+    expect(sessionAlive(out, 's2', T + 2)).toBe(true)
+    expect(loginHub(out, 't1', exp, 's3', T + 2)).toBeNull()
+    // 원래 상태는 그대로 (새 상태를 돌려준다)
+    expect(sessionAlive(two, 's1', T + 2)).toBe(true)
+  })
+
+  it('없는 세션을 끊어도 달라지지 않는다 (두 번 보내도 같다)', () => {
+    const one = loginHub(NO_HUB_STATE, 't1', exp, 's1', T)!
+    expect(logoutHub(one, 'nope')).toEqual(one)
+    expect(logoutHub(logoutHub(one, 's1'), 's1').sessions).toEqual([])
+    expect(logoutHub(NO_HUB_STATE, 's1')).toEqual(NO_HUB_STATE)
   })
 })
 
