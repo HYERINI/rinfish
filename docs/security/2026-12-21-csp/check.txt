@@ -1,0 +1,25 @@
+■ https://127.0.0.1:5300
+OK   페이지에 정책이 들어 있다
+    default-src 'self'
+    script-src 'self' 'wasm-unsafe-eval'
+    style-src 'self' 'unsafe-inline'
+    img-src 'self' blob: data:
+    connect-src 'self' blob: http://127.0.0.1:8797 ws://127.0.0.1:8797
+    object-src 'none'
+    base-uri 'self'
+    form-action 'self'
+OK   정책이 코드·스타일을 부르는 태그보다 앞에 있다
+OK   로딩이 끝나고 시작 창이 뜬다
+OK   게임 화면을 그린다 (드로우 콜 218)
+OK   측정 자리 6곳을 돌았다
+OK   게임을 하는 동안 정책에 막힌 것 0 (실제 0건, 0종)
+OK   페이지 오류 0 (실제 0)
+OK   끼워 넣은 <script> 글은 돌지 않는다
+OK   끼워 넣은 onerror= 속성은 돌지 않는다
+OK   eval, new Function, 글자 타이머는 막힌다
+OK   다른 서버의 스크립트 파일은 막힌다
+OK   다른 서버로 보내기(fetch)는 막힌다
+OK   다른 서버로 웹소켓 열기는 막힌다
+OK   다른 서버 그림 주소로 값 실어 보내기는 막힌다
+
+모두 통과

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import type { Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { contentSecurityPolicy } from './buildtime/csp.ts'
 
 /** 내용 지문을 붙일 public/ 파일 (three.js 로더로 받는 모델·그림) */
 const HASHED = /\.(glb|gltf|bin|png|jpe?g|webp|ktx2)$/i
@@ -69,9 +70,34 @@ function rapierWasmFile(): Plugin {
   }
 }
 
+/**
+ * 빌드한 index.html 맨 앞에 내용 보안 정책(CSP)을 <meta> 로 넣는다 (정책 내용과 까닭은 buildtime/csp.ts).
+ * 서버 헤더(vercel.json)가 아니라 여기서 넣는 까닭: 방 서버 주소가 빌드 환경 변수라, 빌드할 때 같이 넣어야 주소가 바뀌어도 어긋나지 않는다.
+ * 개발 서버에는 넣지 않는다 (Vite 가 고친 코드를 바로 끼워 넣는 방식이 이 정책에 막힌다)
+ */
+function cspMeta(): Plugin {
+  const CHARSET = /<meta charset="UTF-8" ?\/?>/i
+  let room: string | undefined
+  return {
+    name: 'csp-meta',
+    apply: 'build',
+    configResolved(c) {
+      room = c.env.VITE_ROOM_SERVER as string | undefined
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        // 글자 판 선언 바로 뒤, 코드를 부르는 태그보다 앞. 자리를 못 찾으면 정책 없이 나가지 않게 빌드를 멈춘다
+        if (!CHARSET.test(html)) throw new Error('index.html 에서 <meta charset> 을 못 찾아 CSP 를 넣지 못했다')
+        return html.replace(CHARSET, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(room)}" />`)
+      },
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), publicHashes(), rapierWasmFile()],
+  plugins: [react(), publicHashes(), rapierWasmFile(), cspMeta()],
   test: {
     exclude: [...configDefaults.exclude, '.claude/**', 'tools/**'],
   },
