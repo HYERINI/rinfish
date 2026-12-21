@@ -1,6 +1,6 @@
 import type { RawItemId } from '../data/meadowItems'
 import { NET } from '../data/net'
-import { herdAt, pushHerd, type HerdSample } from '../logic/animalInterp'
+import { herdAt, initialHerdDelay, nextHerdDelay, pushHerd, type HerdSample } from '../logic/animalInterp'
 import { calmHerd, herdViews, newHerd, type AnimalView, type Herd } from '../logic/animalSim'
 import { dropLoot, type Loot } from '../logic/loot'
 import { useProgressStore } from '../stores/progressStore'
@@ -8,7 +8,7 @@ import { useProgressStore } from '../stores/progressStore'
 /**
  * 들판 동물과 전리품. 매 프레임 읽고 바뀌는 값이라 React 상태가 아닌 모듈 객체에 둔다 (net/remoteRig 와 같은 방식).
  * - 혼자: 내 화면이 무리(solo)를 돌린다 (scene/animals/HerdRunner). 저장하지 않는다 (은지 그대로)
- * - 같이: 서버가 보낸 목록(들판 근처 사람이 있으면 5Hz)을 쌓아 두고 다른 사람처럼 NET.interpDelay 늦게 이어 그린다
+ * - 같이: 서버가 보낸 목록(들판 근처 사람이 있으면 5Hz)을 쌓아 두고 다른 사람처럼 늦게 이어 그린다 (늦춤은 받는 간격에 맞춘다: nextHerdDelay)
  * 전리품은 잡은 사람 화면에만 있다 (혼자든 같이든)
  */
 
@@ -28,11 +28,15 @@ export function markMilked(id: number, day: number) {
 /** 장면에 그려 둔 동물 수 (scene/animals/Animals 가 매 프레임 적는다. 헤드리스 점검이 모델이 붙었는지 본다) */
 export const herdDrawn = { count: 0 }
 
+/** 지금 동물을 늦게 그리는 시간(초, 측정 창·점검용) */
+export const roomHerdDelay = () => roomDelay.delay
+
 /** 혼자 할 때 시뮬레이션 속 내 id */
 export const ME = 'me'
 
 let solo: Herd | null = null
 let room: HerdSample[] = []
+let roomDelay = initialHerdDelay()
 let loot: Loot[] = []
 let lootKey = 1
 
@@ -53,17 +57,20 @@ export function calmSolo() {
 
 /** 서버가 보낸 동물 목록 (now: 받은 때, netNow 초) */
 export function receiveAnimals(list: AnimalView[], now: number) {
+  const last = room[room.length - 1]
+  if (last) roomDelay = nextHerdDelay(roomDelay, now - last.at)
   room = pushHerd(room, { at: now, list }, NET.bufferSize)
 }
 
 /** 방을 나오거나 새로 들어가면 받은 동물을 지운다 */
 export function forgetRoomAnimals() {
   room = []
+  roomDelay = initialHerdDelay()
 }
 
 /** 그릴(그리고 때릴) 동물. online: 같이 하는 중 (받은 목록을 늦게 이어 그린다), now: netNow 초 */
 export function animalViews(online: boolean, now: number): AnimalView[] {
-  if (online) return herdAt(room, now - NET.interpDelay)
+  if (online) return herdAt(room, now - roomDelay.delay)
   return solo ? herdViews(solo) : []
 }
 

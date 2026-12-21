@@ -23,12 +23,23 @@ export const NET = {
   /** 모습에 싣는 체력 단위 (이름표 체력 막대. 회복 중 모습을 덜 보낸다) */
   hpStep: 5,
   /**
-   * 다른 사람·동물은 조금 늦은 시점을 그린다 (받은 state 두 개 사이를 잇는다). interpDelay: 가장 늦을 때(초), 동물은 늘 이 값.
+   * 다른 사람·동물은 조금 늦은 시점을 그린다 (받은 state 두 개 사이를 잇는다). interpDelay: 사람을 가장 늦게 그릴 때(초). 동물은 아래 herdDelay*.
    * 사람은 그 사람 state 가 오는 간격에 맞춘다: 간격 + interpPad, interpMin 보다 작지 않게 (net/remoteRig).
    * interpShift: 늦는 시간을 바꾸는 빠르기 (초당 초. 한꺼번에 바꾸면 움직임이 튄다), interpGapMax: 이보다 긴 간격은 멈춰 있던 것으로 보고 세지 않는다,
    * extrapolateMax: state 가 늦게 오면 마지막 빠르기로 이만큼(초)까지 앞질러 그린다 (그 뒤엔 멈춘다)
    */
   interpDelay: 0.25,
+  /**
+   * 동물은 서버가 사람 메시지에 맞춰 움직여 보내 간격이 들쭉날쭉하다 (배포 서버에서 0.15~0.8초, 1분에 14~16번 0.25초 넘음).
+   * 그래서 늦춤을 최근 herdGapWindow 개 간격 중 가장 긴 것 + herdDelayPad 로 맞춘다 [herdDelayMin, herdDelayMax] (바꾸는 빠르기는 interpShift).
+   * 최대는 서버 명중 여유(hitSlack)가 정한다: 가장 빠른 동물(5m/s) × (0.4 + 통신) ≈ 2.25m < 2.5m.
+   * herdGapIgnore 보다 긴 간격은 아무도 안 보내 멈춰 있던 것으로 보고 세지 않는다
+   */
+  herdDelayMin: 0.25,
+  herdDelayMax: 0.4,
+  herdDelayPad: 0.03,
+  herdGapWindow: 30,
+  herdGapIgnore: 1,
   interpMin: 0.06,
   interpPad: 0.02,
   interpShift: 0.15,
@@ -69,7 +80,7 @@ export const NET = {
   animalEvery: 0.2,
   /** 동물 목록 최대 수 (받는 쪽 검사) */
   maxAnimals: 64,
-  /** 서버 명중 검사: 사거리 + 판정 원에 더해 주는 여유(m). 내 모습(5Hz)과 남이 보는 동물(0.25초 늦음)이 어긋나는 만큼 */
+  /** 서버 명중 검사: 사거리 + 판정 원에 더해 주는 여유(m). 내 모습(5Hz)과 남이 보는 동물(0.25~0.4초 늦음, herdDelay*)이 어긋나는 만큼 */
   hitSlack: 2.5,
   /** 서버 명중 검사: 공격 종류를 바꿀 때 최소 간격에서 빼 주는 여유(초, 메시지가 몰려 닿는 만큼) */
   hitTimingSlack: 0.1,
