@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GET_TIMEOUT_MS, PUT_TIMEOUT_MS, hubLoginUrl, parseHubLogin, parsePutReply, parseServerSave, pushDelay, retryDelay, saveUrl, startupStep, summarize } from './cloudSync'
+import { GET_TIMEOUT_MS, PUT_TIMEOUT_MS, hubLoginUrl, hubLogoutUrl, parseHubLogin, parsePutReply, parseServerSave, pushDelay, retryDelay, saveUrl, startupStep, summarize } from './cloudSync'
 import { SAVE_VERSION } from './saveMigration'
 import { INITIAL_PROGRESS } from '../stores/progressStore'
 
@@ -124,6 +124,7 @@ describe('허브 로그인', () => {
   it('로그인 주소는 저장 주소 옆에 있다', () => {
     expect(hubLoginUrl('wss://rooms.example.dev')).toBe('https://rooms.example.dev/hub/login')
     expect(hubLoginUrl('ws://127.0.0.1:8787/')).toBe('http://127.0.0.1:8787/hub/login')
+    expect(hubLogoutUrl('wss://rooms.example.dev')).toBe('https://rooms.example.dev/hub/logout')
   })
 
   it('로그인 응답에서 계정 ID·세션·이름을 꺼낸다', () => {

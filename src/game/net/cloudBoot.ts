@@ -1,4 +1,4 @@
-import { LOGIN_WAIT_MS, STARTUP_WAIT_MS, hubLoginUrl, saveUrl } from '../logic/cloudSync'
+import { LOGIN_WAIT_MS, STARTUP_WAIT_MS, hubLoginUrl, hubLogoutUrl, saveUrl } from '../logic/cloudSync'
 import { SAVE_KEY, flushProgressSave, onProgressSaved, useProgressStore } from '../stores/progressStore'
 import { useCloudStore } from '../stores/cloudStore'
 import { useSessionStore } from '../stores/sessionStore'
@@ -18,6 +18,7 @@ export const cloud: CloudSave | null = ROOM_SERVER
   ? createCloudSave({
       base: saveUrl(ROOM_SERVER),
       loginUrl: hubLoginUrl(ROOM_SERVER),
+      logoutUrl: hubLogoutUrl(ROOM_SERVER),
       fetch: (...a) => fetch(...a),
       storage: localStore(),
       now: () => Date.now(),

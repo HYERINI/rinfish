@@ -6,7 +6,7 @@ import { useCloudStore } from '../stores/cloudStore'
 import { useNetStore } from '../stores/netStore'
 import { useProgressStore } from '../stores/progressStore'
 import { useSessionStore } from '../stores/sessionStore'
-import { BackupRow } from './CloudBackup'
+import { BackupRow, HubLogoutRow } from './CloudBackup'
 import { copyCode } from './copyCode'
 import { button } from './styles'
 
@@ -33,6 +33,7 @@ export function CloudCodeSection() {
         <p style={{ margin: 0, fontSize: 15 }}>👤 허브 계정{account.name ? ` (${account.name})` : ''}에 저장돼요</p>
         <p style={note}>허브 로비에서 로그인하고 들어오면 어느 기기에서든 이어 할 수 있어요.</p>
         {backup && !online && <BackupRow backup={backup} onRestore={() => cloud!.restoreBackup()} onClear={() => cloud!.clearBackup()} />}
+        {!online && <HubLogoutRow onLogout={() => cloud!.logout()} />}
       </div>
     )
   }

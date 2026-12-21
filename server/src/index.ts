@@ -1,6 +1,6 @@
 import type { Env } from './room'
 import { HUB_TOKEN_MAX, bearerSession, formatSession, hubKeys, hubObjectName, hubOrigin, sha256Hex, verifyHubToken } from './hubAuth'
-import { HUB_LOGIN_PATH, HUB_SESSION_HEADER } from './save'
+import { HUB_LOGIN_PATH, HUB_LOGOUT_PATH, HUB_SESSION_HEADER } from './save'
 import { allowOrigin, bearerCode, contentTooLarge, readLimited, saveObjectName } from './saveRules'
 
 export { Room } from './room'
@@ -83,12 +83,30 @@ async function hubLogin(request: Request, env: Env): Promise<Response> {
   return withCors(Response.json({ session: formatSession(user.sub, secret), sub: user.sub, name: user.name }), origin)
 }
 
-/** /rooms/<방 id 32자> 는 그 방(Durable Object)으로, /save 는 진행 저장으로, /hub/login 은 허브 로그인으로 */
+/**
+ * /hub/logout: 이 브라우저의 세션을 끊는다 (POST, Authorization: Bearer hub.…). 끊은 뒤 그 세션으로는 저장을 읽고 쓸 수 없다.
+ * 세션 모양이 아니면 401, 이미 끊긴 세션이어도 204. 계정의 저장과 다른 기기의 세션은 그대로다
+ */
+async function hubLogout(request: Request, env: Env): Promise<Response> {
+  const origin = allowOrigin(request.headers.get('Origin'))
+  if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }), origin)
+  if (request.method !== 'POST') return withCors(Response.json({}, { status: 405 }), origin)
+  if (await tooMany(request, env)) return withCors(Response.json({}, { status: 429 }), origin)
+  const session = bearerSession(request.headers.get('Authorization'))
+  if (!session) return withCors(Response.json({}, { status: 401 }), origin)
+  const done = await env.SAVE.get(env.SAVE.idFromName(hubObjectName(session.sub))).fetch(
+    new Request(`https://save${HUB_LOGOUT_PATH}`, { method: 'POST', headers: { [HUB_SESSION_HEADER]: session.secret } }),
+  )
+  return withCors(new Response(null, { status: done.status }), origin)
+}
+
+/** /rooms/<방 id 32자> 는 그 방(Durable Object)으로, /save 는 진행 저장으로, /hub/login·/hub/logout 은 허브 로그인·로그아웃으로 */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname
     if (path === '/save') return save(request, env)
     if (path === '/hub/login') return hubLogin(request, env)
+    if (path === '/hub/logout') return hubLogout(request, env)
     const match = path.match(/^\/rooms\/([0-9a-f]{32})$/)
     if (!match) return new Response('not found', { status: 404 })
     return env.ROOM.get(env.ROOM.idFromName(match[1])).fetch(request)

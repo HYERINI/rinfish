@@ -1,5 +1,5 @@
 // 로컬 방 서버의 허브 로그인 확인 (docs/hub/game-entry-contract.md v4 "로그인 연동"): 가짜 로비(공개키만 내주는 서버)를 띄우고
-// 서명한 토큰으로 로그인 → 세션으로 저장·읽기 → 같은 토큰 두 번째 거절 → 틀린 토큰(서명·aud·iss·만료·알고리즘) 거절 → 세션 위조 거절.
+// 서명한 토큰으로 로그인 → 세션으로 저장·읽기 → 같은 토큰 두 번째 거절 → 틀린 토큰(서명·aud·iss·만료·알고리즘) 거절 → 세션 위조 거절 → 로그아웃.
 // 준비: npx wrangler dev --config server/wrangler.toml --port 8797 --var HUB_ORIGIN:http://127.0.0.1:8791 --var HUB_GAME_ID:rinfish
 // 사용: node tools/hub-login-smoke.mjs [http://127.0.0.1:8797] [가짜 로비 포트 8791]
 import { createServer } from 'node:http'
@@ -98,6 +98,28 @@ try {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
   assert((await login({ token: `${b64({ alg: 'none' })}.${b64({ iss: HUB, aud: GAME, sub, exp: now() + 60 })}.` })).status === 401, 'alg none → 401')
   assert((await login({ token: await token({ sub, exp: now() - 20, iat: now() - 80 }) })).status === 200, '만료 뒤 30초 안(시계 오차)은 통한다')
+
+  // 로그아웃: 그 세션만 끊긴다. 계정의 진행과 다른 기기의 세션은 그대로
+  const logout = (session, method = 'POST', o = origin) => fetch(`${base}/hub/logout`, { method, headers: { Origin: o, ...(session && { Authorization: `Bearer ${session}` }) } })
+  const b2Secret = b2.session.split('.')[2]
+  const b2Flipped = b2Secret.slice(0, -1) + (b2Secret.at(-1) === 'A' ? 'B' : 'A')
+  assert((await logout(`hub.${subPart}.${b2Flipped}`)).status === 204 && (await save('GET', b2.session)).status === 200, '비밀값이 한 글자 다른 로그아웃은 아무것도 못 끊는다')
+  assert((await logout(`hub.${otherSub}.${b2Secret}`)).status === 204 && (await save('GET', b2.session)).status === 200, '남의 계정 ID 를 붙인 로그아웃도 못 끊는다')
+  const out = await logout(b1.session)
+  assert(out.status === 204 && out.headers.get('access-control-allow-origin') === origin, `로그아웃 → 204 (${out.status})`)
+  assert((await save('GET', b1.session)).status === 401, '로그아웃한 세션으로 읽기 → 401')
+  assert((await save('PUT', b1.session, { baseRev: 1, data: data(9) })).status === 401, '로그아웃한 세션으로 쓰기 → 401')
+  const kept = await save('GET', b2.session)
+  assert(kept.status === 200 && (await kept.json()).data?.state.coins === 7, '다른 기기의 세션은 그대로 통하고 계정의 진행도 그대로')
+  assert((await logout(b1.session)).status === 204, '같은 세션을 또 로그아웃해도 204')
+  assert((await logout(null)).status === 401 && (await logout('abc')).status === 401, '세션 없이, 모양이 틀린 값으로 로그아웃 → 401')
+  assert((await logout(b2.session, 'GET')).status === 405, '로그아웃 GET → 405')
+  const preOut = await fetch(`${base}/hub/logout`, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization' } })
+  assert(preOut.status === 204 && /authorization/i.test(preOut.headers.get('access-control-allow-headers') ?? ''), '로그아웃 OPTIONS 미리 요청에 Authorization 허용')
+  // 로그아웃한 뒤에도 로비로 다시 들어오면 새 세션을 받는다
+  const r3 = await login({ token: await token({ sub }) })
+  const b3 = await r3.json()
+  assert(r3.status === 200 && (await (await save('GET', b3.session)).json()).data?.state.coins === 7, '로그아웃 뒤 다시 로그인 → 새 세션으로 같은 진행')
 
   // 요청 모양
   assert((await login({})).status === 400, '토큰 없이 → 400')
