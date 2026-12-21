@@ -100,3 +100,4 @@ src/
   - 다시 로그인은 로비에서만 한다.
 - **설정** (`server/wrangler.toml` `[vars]`): `HUB_ORIGIN` = 로비 출처(끝에 `/` 없음), `HUB_GAME_ID` = 로비에 등록한 id. `HUB_ORIGIN` 을 비우면 허브 로그인을 받지 않는다. **서버는 git 으로 배포되지 않는다**: 바꾼 뒤 `npm run server:deploy` 를 따로 해야 한다 (서버 먼저, 그다음 main 머지).
 - 확인: `node tools/hub-login-smoke.mjs` (서버: 틀린 서명·aud·iss·만료·재사용·세션 위조 거절, 로그아웃), `node tools/hub-login-check.mjs` (브라우저: 로그인·로그아웃). 둘 다 가짜 로비를 직접 띄운다. 준비는 스크립트 머리말.
+- **내용 보안 정책(CSP)**: 세션이 브라우저 저장소에 있어, 누가 페이지에 스크립트를 끼워 넣으면(XSS) 훔쳐 갈 수 있다. 빌드할 때 `index.html` 에 정책을 `<meta>` 로 넣어 같은 서버의 코드만 돌고 같은 서버와 방 서버로만 나가게 한다 (`buildtime/csp.ts`, 방 서버 주소는 `VITE_ROOM_SERVER` 에서). 개발 서버에는 넣지 않는다. 새 외부 주소(글꼴·그림·API)를 쓰게 되면 여기에 더해야 한다. 확인: 빌드 → `node tools/serve-dist.mjs dist 5300` → `node tools/csp-check.mjs`. 줄마다 까닭과 확인 결과는 [docs/security/2026-12-21-csp](docs/security/2026-12-21-csp/README.md)
