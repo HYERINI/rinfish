@@ -1,0 +1,1127 @@
+{
+  "note": "FPS 는 화면 주사율(60)에 막힌다. 비교는 드로우 콜과 그리기 CPU 시간(renderMs)으로",
+  "at": "2026-12-20T23:44:43.379Z",
+  "game": "http://127.0.0.1:5190",
+  "mode": "desktop",
+  "cpuSlowdown": 1,
+  "gpu": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "env": {
+    "w": 984,
+    "h": 705,
+    "dpr": 1,
+    "pixelRatio": 1,
+    "coarse": false,
+    "shadows": true
+  },
+  "glbAtStart": 108,
+  "glbAfter": 156,
+  "batchMemory": {
+    "meshes": 58,
+    "bytes": 3951964
+  },
+  "results": [
+    {
+      "name": "초원 시작 자리",
+      "sunT": 0.25,
+      "runs": [
+        221,
+        222,
+        220
+      ],
+      "base": {
+        "calls": 220,
+        "triangles": 338440,
+        "lines": 0,
+        "geometries": 172,
+        "textures": 87,
+        "renderMs": 51.10000002384186
+      },
+      "frames": {
+        "fps": 11,
+        "p50": 83.4,
+        "p95": 100.1,
+        "renderMs": 53.4,
+        "renderP95": 69.2
+      },
+      "est": {
+        "mainCalls": 125,
+        "shadowCalls": 97,
+        "objects": 139,
+        "casters": 113,
+        "instanced": 17,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 104,
+            "shadow": 79
+          },
+          "섬": {
+            "main": 21,
+            "shadow": 18
+          }
+        },
+        "top": [
+          {
+            "key": "초원 · static-batch [메시]",
+            "n": 19,
+            "main": 14,
+            "shadow": 12
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red [메시]",
+            "n": 8,
+            "main": 7,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red_1 [메시]",
+            "n": 8,
+            "main": 7,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · (이름 없음 Box #8a5a34) [메시]",
+            "n": 6,
+            "main": 6,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · (이름 없음 Buffer #73eddd) [묶음]",
+            "n": 6,
+            "main": 6,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/beard [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_1 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_2 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 122,
+        "triangles": 211943,
+        "lines": 0,
+        "geometries": 172,
+        "textures": 87,
+        "renderMs": 38.89999997615814,
+        "frames": {
+          "fps": 14,
+          "p50": 66.7,
+          "p95": 83.4,
+          "renderMs": 36.7,
+          "renderP95": 40.8
+        }
+      },
+      "hide초원": {
+        "calls": 53,
+        "triangles": 88378,
+        "lines": 0,
+        "geometries": 182,
+        "textures": 101,
+        "renderMs": 8.700000047683716,
+        "frames": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "renderMs": 7,
+          "renderP95": 8.3
+        }
+      },
+      "hide섬": {
+        "calls": 202,
+        "triangles": 340436,
+        "lines": 0,
+        "geometries": 182,
+        "textures": 102,
+        "renderMs": 54.300000071525574,
+        "frames": {
+          "fps": 12,
+          "p50": 83.3,
+          "p95": 100,
+          "renderMs": 56.2,
+          "renderP95": 69.6
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    },
+    {
+      "name": "초원 한가운데",
+      "sunT": 0.25,
+      "runs": [
+        341,
+        341,
+        341
+      ],
+      "base": {
+        "calls": 342,
+        "triangles": 414944,
+        "lines": 48,
+        "geometries": 243,
+        "textures": 138,
+        "renderMs": 60.39999997615814
+      },
+      "frames": {
+        "fps": 9,
+        "p50": 116.7,
+        "p95": 133.3,
+        "renderMs": 63,
+        "renderP95": 101.7
+      },
+      "est": {
+        "mainCalls": 240,
+        "shadowCalls": 105,
+        "objects": 249,
+        "casters": 183,
+        "instanced": 18,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 217,
+            "shadow": 85
+          },
+          "섬": {
+            "main": 23,
+            "shadow": 20
+          }
+        },
+        "top": [
+          {
+            "key": "초원 · static-batch [메시]",
+            "n": 43,
+            "main": 40,
+            "shadow": 17
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red [메시]",
+            "n": 15,
+            "main": 15,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red_1 [메시]",
+            "n": 15,
+            "main": 15,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · (이름 없음 Plane #ffffff) [메시]",
+            "n": 9,
+            "main": 9,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · (이름 없음 Buffer #73eddd) [묶음]",
+            "n": 6,
+            "main": 6,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/beard [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_1 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_2 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 236,
+        "triangles": 260392,
+        "lines": 48,
+        "geometries": 243,
+        "textures": 138,
+        "renderMs": 44.299999952316284,
+        "frames": {
+          "fps": 11,
+          "p50": 83.4,
+          "p95": 100.1,
+          "renderMs": 43,
+          "renderP95": 79.1
+        }
+      },
+      "hide초원": {
+        "calls": 37,
+        "triangles": 44038,
+        "lines": 0,
+        "geometries": 243,
+        "textures": 138,
+        "renderMs": 6,
+        "frames": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "renderMs": 6.1,
+          "renderP95": 7.1
+        }
+      },
+      "hide섬": {
+        "calls": 300,
+        "triangles": 368649,
+        "lines": 48,
+        "geometries": 243,
+        "textures": 138,
+        "renderMs": 102.20000004768372,
+        "frames": {
+          "fps": 8,
+          "p50": 116.7,
+          "p95": 150.1,
+          "renderMs": 62.8,
+          "renderP95": 107.4
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    },
+    {
+      "name": "초원 서쪽 물가",
+      "sunT": 0.25,
+      "runs": [
+        268,
+        268,
+        269
+      ],
+      "base": {
+        "calls": 269,
+        "triangles": 376558,
+        "lines": 0,
+        "geometries": 298,
+        "textures": 145,
+        "renderMs": 69
+      },
+      "frames": {
+        "fps": 10,
+        "p50": 100,
+        "p95": 100.1,
+        "renderMs": 66.9,
+        "renderP95": 85.1
+      },
+      "est": {
+        "mainCalls": 123,
+        "shadowCalls": 148,
+        "objects": 185,
+        "casters": 164,
+        "instanced": 12,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 100,
+            "shadow": 122
+          },
+          "바다": {
+            "main": 0,
+            "shadow": 6
+          },
+          "섬": {
+            "main": 23,
+            "shadow": 20
+          }
+        },
+        "top": [
+          {
+            "key": "초원 · static-batch [메시]",
+            "n": 18,
+            "main": 8,
+            "shadow": 15
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red [메시]",
+            "n": 6,
+            "main": 5,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red_1 [메시]",
+            "n": 6,
+            "main": 5,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · (이름 없음 Buffer #73eddd) [묶음]",
+            "n": 6,
+            "main": 6,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/beard [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_1 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_2 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · rock-a/rock-a_1 [메시]",
+            "n": 3,
+            "main": 2,
+            "shadow": 3
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 122,
+        "triangles": 231263,
+        "lines": 0,
+        "geometries": 298,
+        "textures": 145,
+        "renderMs": 38.700000047683716,
+        "frames": {
+          "fps": 14,
+          "p50": 66.7,
+          "p95": 83.3,
+          "renderMs": 42.4,
+          "renderP95": 60.7
+        }
+      },
+      "hide초원": {
+        "calls": 43,
+        "triangles": 44110,
+        "lines": 0,
+        "geometries": 298,
+        "textures": 145,
+        "renderMs": 5.900000095367432,
+        "frames": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "renderMs": 6,
+          "renderP95": 7.6
+        }
+      },
+      "hide섬": {
+        "calls": 229,
+        "triangles": 331343,
+        "lines": 0,
+        "geometries": 298,
+        "textures": 145,
+        "renderMs": 69,
+        "frames": {
+          "fps": 11,
+          "p50": 99.9,
+          "p95": 100.1,
+          "renderMs": 61,
+          "renderP95": 81.9
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    },
+    {
+      "name": "섬 가운데",
+      "sunT": 0.25,
+      "runs": [
+        358,
+        358,
+        358
+      ],
+      "base": {
+        "calls": 354,
+        "triangles": 450421,
+        "lines": 0,
+        "geometries": 384,
+        "textures": 159,
+        "renderMs": 164.5
+      },
+      "frames": {
+        "fps": 5,
+        "p50": 183.3,
+        "p95": 200,
+        "renderMs": 154.7,
+        "renderP95": 172.6
+      },
+      "est": {
+        "mainCalls": 170,
+        "shadowCalls": 186,
+        "objects": 233,
+        "casters": 190,
+        "instanced": 26,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 42,
+            "shadow": 41
+          },
+          "섬": {
+            "main": 128,
+            "shadow": 145
+          }
+        },
+        "top": [
+          {
+            "key": "섬 · (이름 없음 Box #8d7b6c) [메시]",
+            "n": 14,
+            "main": 12,
+            "shadow": 12
+          },
+          {
+            "key": "섬 · (이름 없음 Box #8d6e63) [메시]",
+            "n": 10,
+            "main": 2,
+            "shadow": 10
+          },
+          {
+            "key": "섬 · (이름 없음 Buffer #62b345) [묶음]",
+            "n": 8,
+            "main": 8,
+            "shadow": 4
+          },
+          {
+            "key": "섬 · (이름 없음 Cylinder #6d4c41) [메시]",
+            "n": 6,
+            "main": 3,
+            "shadow": 6
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "섬 · fish-large/fish-large_1 [메시]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Dodecahedron #7a7166) [메시]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Cylinder #3e2723) [메시]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Box #fafafa) [메시]",
+            "n": 5,
+            "main": 1,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 2,
+            "main": 2,
+            "shadow": 2
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 170,
+        "triangles": 302621,
+        "lines": 0,
+        "geometries": 384,
+        "textures": 159,
+        "renderMs": 105.10000002384186,
+        "frames": {
+          "fps": 7,
+          "p50": 150,
+          "p95": 199.9,
+          "renderMs": 117.7,
+          "renderP95": 130.6
+        }
+      },
+      "hide초원": {
+        "calls": 275,
+        "triangles": 265327,
+        "lines": 0,
+        "geometries": 384,
+        "textures": 159,
+        "renderMs": 149.60000002384186,
+        "frames": {
+          "fps": 6,
+          "p50": 166.7,
+          "p95": 183.4,
+          "renderMs": 136.9,
+          "renderP95": 156.4
+        }
+      },
+      "hide섬": {
+        "calls": 83,
+        "triangles": 186846,
+        "lines": 0,
+        "geometries": 384,
+        "textures": 159,
+        "renderMs": 7.5,
+        "frames": {
+          "fps": 57,
+          "p50": 16.7,
+          "p95": 16.8,
+          "renderMs": 8.6,
+          "renderP95": 11.8
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    },
+    {
+      "name": "섬 동쪽 끝",
+      "sunT": 0.25,
+      "runs": [
+        250,
+        254,
+        254
+      ],
+      "base": {
+        "calls": 254,
+        "triangles": 444508,
+        "lines": 0,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 124.19999992847443
+      },
+      "frames": {
+        "fps": 7,
+        "p50": 150,
+        "p95": 166.7,
+        "renderMs": 112.4,
+        "renderP95": 122
+      },
+      "est": {
+        "mainCalls": 116,
+        "shadowCalls": 140,
+        "objects": 166,
+        "casters": 141,
+        "instanced": 20,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 42,
+            "shadow": 41
+          },
+          "섬": {
+            "main": 74,
+            "shadow": 99
+          }
+        },
+        "top": [
+          {
+            "key": "섬 · (이름 없음 Buffer #62b345) [묶음]",
+            "n": 8,
+            "main": 8,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "섬 · (이름 없음 Cylinder #6d4c41) [메시]",
+            "n": 6,
+            "main": 2,
+            "shadow": 6
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Box #9e958a) [메시]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Box #5d4037) [메시]",
+            "n": 4,
+            "main": 2,
+            "shadow": 3
+          },
+          {
+            "key": "섬 · (이름 없음 Dodecahedron #78909c) [메시]",
+            "n": 3,
+            "main": 3,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 2,
+            "main": 2,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · Armature/beard [뼈대]",
+            "n": 2,
+            "main": 2,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_1 [뼈대]",
+            "n": 2,
+            "main": 2,
+            "shadow": 2
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_2 [뼈대]",
+            "n": 2,
+            "main": 2,
+            "shadow": 2
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 114,
+        "triangles": 297932,
+        "lines": 0,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 69.30000007152557,
+        "frames": {
+          "fps": 9,
+          "p50": 116.6,
+          "p95": 116.7,
+          "renderMs": 72.3,
+          "renderP95": 92.8
+        }
+      },
+      "hide초원": {
+        "calls": 171,
+        "triangles": 257662,
+        "lines": 0,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 91.39999997615814,
+        "frames": {
+          "fps": 7,
+          "p50": 133.3,
+          "p95": 150,
+          "renderMs": 91.2,
+          "renderP95": 101.3
+        }
+      },
+      "hide섬": {
+        "calls": 83,
+        "triangles": 186846,
+        "lines": 0,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 8.800000071525574,
+        "frames": {
+          "fps": 58,
+          "p50": 16.7,
+          "p95": 16.8,
+          "renderMs": 8.8,
+          "renderP95": 11.5
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    },
+    {
+      "name": "초원 집 안",
+      "sunT": 0.25,
+      "runs": [
+        252,
+        257,
+        258
+      ],
+      "base": {
+        "calls": 259,
+        "triangles": 392786,
+        "lines": 48,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 53.10000002384186
+      },
+      "frames": {
+        "fps": 7,
+        "p50": 133.4,
+        "p95": 150.1,
+        "renderMs": 59.3,
+        "renderP95": 129.4
+      },
+      "est": {
+        "mainCalls": 159,
+        "shadowCalls": 102,
+        "objects": 175,
+        "casters": 143,
+        "instanced": 17,
+        "shadowLights": [
+          "DirectionalLight"
+        ],
+        "regions": {
+          "초원": {
+            "main": 136,
+            "shadow": 82
+          },
+          "섬": {
+            "main": 23,
+            "shadow": 20
+          }
+        },
+        "top": [
+          {
+            "key": "초원 · static-batch [메시]",
+            "n": 20,
+            "main": 17,
+            "shadow": 11
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red [메시]",
+            "n": 11,
+            "main": 11,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · mushroom_red/Mesh_mushroom_red_1 [메시]",
+            "n": 11,
+            "main": 11,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/head [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyes [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/eyebrows [뼈대]",
+            "n": 5,
+            "main": 5,
+            "shadow": 5
+          },
+          {
+            "key": "초원 · Armature/peasant_body [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_legs [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · Armature/peasant_feet [뼈대]",
+            "n": 4,
+            "main": 4,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · (이름 없음 Box #8a5a3c) [메시]",
+            "n": 4,
+            "main": 2,
+            "shadow": 4
+          },
+          {
+            "key": "초원 · (이름 없음 Buffer #73eddd) [묶음]",
+            "n": 6,
+            "main": 6,
+            "shadow": 0
+          },
+          {
+            "key": "초원 · Armature/hair_simpleParted [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · Armature/beard [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_1 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          },
+          {
+            "key": "초원 · peasant_arms/peasant_arms_2 [뼈대]",
+            "n": 3,
+            "main": 3,
+            "shadow": 3
+          }
+        ]
+      },
+      "noShadow": {
+        "calls": 157,
+        "triangles": 243778,
+        "lines": 48,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 48.700000047683716,
+        "frames": {
+          "fps": 9,
+          "p50": 116.6,
+          "p95": 116.8,
+          "renderMs": 41.9,
+          "renderP95": 99.2
+        }
+      },
+      "hide초원": {
+        "calls": 41,
+        "triangles": 45790,
+        "lines": 0,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 6.099999904632568,
+        "frames": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.8,
+          "renderMs": 6.2,
+          "renderP95": 7.5
+        }
+      },
+      "hide섬": {
+        "calls": 218,
+        "triangles": 347276,
+        "lines": 48,
+        "geometries": 386,
+        "textures": 159,
+        "renderMs": 55.10000002384186,
+        "frames": {
+          "fps": 7,
+          "p50": 133.3,
+          "p95": 150,
+          "renderMs": 56,
+          "renderP95": 75.2
+        }
+      },
+      "sunTAtEnd": 0.25,
+      "sunTDriftMax": 0.0002083333333333104
+    }
+  ],
+  "errors": []
+}
